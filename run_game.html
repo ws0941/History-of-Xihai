@@ -236,8 +236,8 @@
     <!-- TOP HEADER -->
     <header class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur px-4 py-3 rounded-2xl shadow-sm border-2 border-emerald-100">
       <div class="flex items-center gap-3">
-        <!-- School Eco-Airplane Emblem SVG -->
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md shrink-0">
+        <!-- School Eco-Airplane Emblem SVG (Hidden teacher trigger: tap 5 times) -->
+        <div id="secretTeacherTrigger" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md shrink-0 cursor-pointer" title="溪海國小 70 週年">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
           </svg>
@@ -553,17 +553,104 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" id="exportCsvBtn" onclick="exportLeaderboardCSV()" class="text-xs font-black text-sky-800 hover:text-sky-950 px-3 py-1.5 rounded-lg bg-sky-100 border border-sky-300 cursor-pointer">
-                📥 匯出成績單
-              </button>
-              <button type="button" id="clearBoardBtn" onclick="requestClearLeaderboard()" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 cursor-pointer">
-                🗑️ 清空共用排行榜
-              </button>
-            </div>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+              🛡️ 成績已鎖定保護（自動保留最高分）
+            </span>
             <button type="button" onclick="closeLeaderboard()" class="bubble-btn btn-green px-6 py-2 text-sm">
               返回遊戲
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 6: TEACHER ADMIN MODAL (HIDDEN ENTRY + PIN PROTECTED) -->
+      <div id="teacherOverlay" class="game-overlay hidden-overlay">
+        <div class="modal-card">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg sm:text-xl font-black text-emerald-900">🔒 教師專用管理面板</h3>
+            <button type="button" onclick="closeTeacherModal()" class="text-gray-400 hover:text-gray-700 font-black text-xl px-2">✕</button>
+          </div>
+
+          <!-- Step 1: PIN Verification -->
+          <div id="teacherPinSection">
+            <p class="text-xs sm:text-sm text-gray-600 mb-3">
+              此面板僅供老師管理比賽成績使用，請輸入教師密碼以解鎖匯出、刪除與密碼設定功能。
+            </p>
+            <div class="flex gap-2 mb-2">
+              <input
+                type="password"
+                id="teacherPinInput"
+                inputmode="numeric"
+                maxlength="12"
+                placeholder="請輸入教師密碼"
+                autocomplete="off"
+                class="flex-1 px-3 py-2 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none text-sm font-bold text-gray-800 bg-white"
+              />
+              <button type="button" onclick="verifyTeacherPin()" class="bubble-btn btn-green px-5 py-2 text-sm shrink-0">
+                解鎖
+              </button>
+            </div>
+            <div id="teacherPinError" class="hidden text-xs font-bold text-rose-600 mb-2">
+              ⚠️ 密碼錯誤，請再試一次！
+            </div>
+            <div class="text-[11px] text-slate-600 bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5">
+              🔐 學生遊玩畫面已完全隱藏管理與刪除功能；連續輸入錯誤 3 次將暫時鎖定 30 秒。
+            </div>
+          </div>
+
+          <!-- Step 2: Unlocked Teacher Controls -->
+          <div id="teacherPanelSection" class="hidden space-y-3">
+            <!-- Export CSV (Teacher Only) -->
+            <div class="bg-emerald-50 p-2.5 rounded-xl border-2 border-emerald-200 flex items-center justify-between gap-2">
+              <div class="text-xs font-black text-emerald-900">📊 匯出成績單（Excel CSV）</div>
+              <button type="button" onclick="exportLeaderboardCSV()" class="text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg cursor-pointer shrink-0">
+                📥 匯出成績單
+              </button>
+            </div>
+
+            <!-- Single Record Removal -->
+            <div class="bg-white p-2.5 rounded-xl border-2 border-emerald-100">
+              <div class="text-xs font-black text-emerald-900 mb-1.5">🧹 刪除單筆紀錄（可移除測試或亂打的姓名）</div>
+              <div id="teacherRecordList" class="divide-y divide-gray-100 max-h-[120px] overflow-y-auto text-xs"></div>
+            </div>
+
+            <!-- Batch Clear Controls -->
+            <div class="bg-rose-50 p-2.5 rounded-xl border-2 border-rose-200">
+              <div class="text-xs font-black text-rose-900 mb-1.5">⚠️ 批次清空成績（需二次確認）</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="clearClassBtn" onclick="requestTeacherClear('class')" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                  🗑️ 清空目前篩選班級
+                </button>
+                <button type="button" id="clearAllCloudBtn" onclick="requestTeacherClear('all')" class="text-xs font-bold text-rose-700 bg-white hover:bg-rose-100 border border-rose-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                  🗑️ 清空全校所有成績
+                </button>
+              </div>
+            </div>
+
+            <!-- Change PIN -->
+            <div class="bg-sky-50 p-2.5 rounded-xl border-2 border-sky-200">
+              <div class="text-xs font-black text-sky-900 mb-1.5">🔑 修改教師管理密碼（建議活動前更改）</div>
+              <div class="flex gap-2">
+                <input
+                  type="password"
+                  id="newTeacherPinInput"
+                  maxlength="12"
+                  placeholder="輸入 4～12 碼新密碼"
+                  autocomplete="off"
+                  class="flex-1 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white text-xs font-bold focus:outline-none focus:border-sky-500"
+                />
+                <button type="button" onclick="updateTeacherPin()" class="text-xs font-black text-white bg-sky-600 hover:bg-sky-700 px-3 py-1.5 rounded-lg cursor-pointer shrink-0">
+                  儲存新密碼
+                </button>
+              </div>
+              <div id="pinChangeFeedback" class="hidden text-[11px] font-bold mt-1"></div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="closeTeacherModal()" class="bubble-btn btn-green px-5 py-2 text-sm">
+                🔒 鎖定並返回排行榜
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -775,7 +862,11 @@
       leaderboard: [],
       leaderboardSort: 'score',
       leaderboardClassFilter: 'all',
-      clearConfirmPending: false
+      teacherPin: '1957',
+      teacherUnlocked: false,
+      teacherPinAttempts: 0,
+      teacherLockUntil: 0,
+      teacherClearPending: null // null | 'class' | 'all'
     };
 
     const player = {
@@ -826,61 +917,64 @@
     }
 
     // =========================================================================
-    // 5. PLAYER CONTROLS & UI NAVIGATION
+    // 5. PLAYER CONTROLS, STUDENT LOGIN & TOASTS
     // =========================================================================
-    function selectAvatar(type) {
-      game.avatar = type === 'girl' ? 'girl' : 'boy';
-      document.getElementById('avatarBoy').classList.toggle('selected', game.avatar === 'boy');
-      document.getElementById('avatarGirl').classList.toggle('selected', game.avatar === 'girl');
-      playSound('collect');
+    let stageToastTimer = null;
+
+    function showStageToast(msg) {
+      const toast = document.getElementById('stageToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      if (stageToastTimer) clearTimeout(stageToastTimer);
+      stageToastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2400);
     }
 
-    function doJump() {
-      if (game.status !== 'playing') return;
-      if (player.jumpsLeft > 0) {
-        const isFirst = player.jumpsLeft === 2;
-        player.vy = isFirst ? -575 : -515;
-        player.onGround = false;
-        player.jumpsLeft -= 1;
-        playSound(isFirst ? 'jump' : 'doubleJump');
-        spawnParticles(
-          player.x + player.w * 0.5,
-          player.y + player.h,
-          isFirst ? '#fde047' : '#38bdf8',
-          6
-        );
+    function selectAvatar(choice) {
+      game.avatar = choice === 'girl' ? 'girl' : 'boy';
+      const boyBtn = document.getElementById('avatarBoy');
+      const girlBtn = document.getElementById('avatarGirl');
+      if (boyBtn) boyBtn.classList.toggle('selected', game.avatar === 'boy');
+      if (girlBtn) girlBtn.classList.toggle('selected', game.avatar === 'girl');
+    }
+
+    function updateHeaderPlayer() {
+      const nameEl = document.getElementById('headerPlayerName');
+      const badgeEl = document.getElementById('currentPlayerBadge');
+      if (nameEl) {
+        const display = game.studentName
+          ? (game.studentClass ? `${game.studentClass} ${game.studentName}` : game.studentName)
+          : '尚未登入';
+        nameEl.textContent = display;
+      }
+      if (badgeEl && game.studentName) {
+        badgeEl.classList.remove('hidden');
       }
     }
 
     function startGame() {
-      const classInput = document.getElementById('studentClassInput');
       const nameInput = document.getElementById('studentNameInput');
-      const errMsg = document.getElementById('nameErrorMsg');
-      const typedClass = classInput ? classInput.value.trim() : '';
-      const typedName = nameInput ? nameInput.value.trim() : '';
-      const activeName = typedName || game.studentName;
-      const activeClass = typedClass || game.studentClass || '未分班';
+      const classInput = document.getElementById('studentClassInput');
+      const errEl = document.getElementById('nameErrorMsg');
 
-      if (!activeName) {
-        if (errMsg) errMsg.classList.remove('hidden');
-        if (nameInput) nameInput.focus();
-        return;
+      // Validate student name when starting from the start menu
+      if (game.status === 'start' || !game.studentName) {
+        const enteredName = nameInput ? nameInput.value.trim() : '';
+        const enteredClass = classInput ? classInput.value.trim() : '';
+        if (!enteredName) {
+          if (errEl) errEl.classList.remove('hidden');
+          if (nameInput) nameInput.focus();
+          return;
+        }
+        game.studentName = enteredName;
+        game.studentClass = enteredClass || '未分班';
+        if (errEl) errEl.classList.add('hidden');
+        updateHeaderPlayer();
       }
 
-      if (errMsg) errMsg.classList.add('hidden');
-      game.studentClass = activeClass;
-      game.studentName = activeName;
-      if (classInput && activeClass !== '未分班') classInput.value = activeClass;
-      if (nameInput) nameInput.value = activeName;
-
-      const headerNameEl = document.getElementById('headerPlayerName');
-      const badgeEl = document.getElementById('currentPlayerBadge');
-      if (headerNameEl) {
-        headerNameEl.textContent = game.studentClass !== '未分班'
-          ? `${game.studentClass} ${game.studentName}`
-          : game.studentName;
-      }
-      if (badgeEl) badgeEl.classList.remove('hidden');
+      ensureAudioReady();
 
       // Reset run state
       game.status = 'playing';
@@ -891,11 +985,16 @@
       game.speed = game.baseSpeed;
       game.invincibleTimer = 0;
       game.hurtTimer = 0;
-      game.spawnObstacleTimer = 1.6;
+      game.spawnObstacleTimer = 1.4;
       game.spawnItemTimer = 0.7;
       game.badges = { read: 0, eco: 0, tech: 0, global: 0 };
       game.quizUsedCount = 0;
       game.usedQuizIndices = [];
+
+      player.y = groundY - player.h;
+      player.vy = 0;
+      player.onGround = true;
+      player.jumpsLeft = 2;
 
       obstacles = [];
       items = [];
@@ -903,36 +1002,47 @@
       particles = [];
       popups = [];
 
-      player.y = groundY - player.h;
-      player.vy = 0;
-      player.onGround = true;
-      player.jumpsLeft = 2;
-
       document.getElementById('startOverlay').classList.add('hidden-overlay');
       document.getElementById('gameOverOverlay').classList.add('hidden-overlay');
       document.getElementById('quizOverlay').classList.add('hidden-overlay');
-      document.getElementById('guideOverlay').classList.add('hidden-overlay');
       document.getElementById('leaderboardOverlay').classList.add('hidden-overlay');
+      document.getElementById('guideOverlay').classList.add('hidden-overlay');
       document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
 
       updateHUD();
-      playSound('flag');
-      showStageToast(`🌱 ${game.studentName} 出發！第一站：溪海操場與花田！`);
+      showStageToast(`🌱 ${game.studentName} 出發！第一站：溪海花田與操場`);
     }
 
     function switchStudent() {
       game.status = 'start';
       game.studentName = '';
+      // Keep the class input populated so classmates can take turns quickly
+      const nameInput = document.getElementById('studentNameInput');
+      if (nameInput) nameInput.value = '';
+      const errEl = document.getElementById('nameErrorMsg');
+      if (errEl) errEl.classList.add('hidden');
+      updateHeaderPlayer();
+
       document.getElementById('gameOverOverlay').classList.add('hidden-overlay');
       document.getElementById('startOverlay').classList.remove('hidden-overlay');
-      // Keep the class input filled so classmates on the same tablet can take turns quickly
-      const nameInput = document.getElementById('studentNameInput');
-      if (nameInput) {
-        nameInput.value = '';
-        nameInput.focus();
+      if (nameInput) setTimeout(() => nameInput.focus(), 60);
+    }
+
+    function doJump() {
+      if (game.status !== 'playing') return;
+      if (player.jumpsLeft > 0) {
+        const isFirst = player.jumpsLeft === 2;
+        player.vy = isFirst ? -590 : -530;
+        player.onGround = false;
+        player.jumpsLeft -= 1;
+        playSound(isFirst ? 'jump' : 'doubleJump');
+        spawnParticles(
+          player.x + player.w / 2,
+          player.y + player.h,
+          isFirst ? '#fde047' : '#38bdf8',
+          isFirst ? 5 : 8
+        );
       }
-      const headerNameEl = document.getElementById('headerPlayerName');
-      if (headerNameEl) headerNameEl.textContent = '尚未登入';
     }
 
     function togglePause() {
@@ -963,248 +1073,128 @@
     }
 
     // =========================================================================
-    // 6.5 STUDENT LEADERBOARD & SORTING (WITH CLOUD SYNC)
+    // 6. LEADERBOARD, CLASS FILTERING, CSV EXPORT & CLOUD CALLBACKS
     // =========================================================================
-    let stageToastTimer = null;
-    function showStageToast(message) {
-      const toast = document.getElementById('stageToast');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.style.opacity = '1';
-      if (stageToastTimer) clearTimeout(stageToastTimer);
-      stageToastTimer = setTimeout(() => {
-        toast.style.opacity = '0';
-      }, 2600);
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    // Callback invoked by the cloud sync module whenever shared scores update
-    window.onCloudLeaderboardUpdate = function (entries) {
-      game.leaderboard = Array.isArray(entries)
-        ? entries.map(e => ({ ...e, className: e.className || '未分班' }))
-        : [];
-      const sorted = getSortedLeaderboard('score', 'all');
-      if (sorted.length > 0) {
-        game.bestScore = Math.max(game.bestScore, sorted[0].score);
-      } else {
-        game.bestScore = 0;
+    function getSortedLeaderboard(sortBy = 'score', classFilter = 'all') {
+      let list = [...game.leaderboard];
+      if (classFilter && classFilter !== 'all') {
+        list = list.filter(e => (e.className || '未分班') === classFilter);
       }
-      updateClassFilterOptions();
-      updateHUD();
-      renderLeaderboard();
-
-      // Keep the end-screen rank text fresh if currently visible
-      if (game.status === 'gameover' && game.studentName) {
-        const rank = sorted.findIndex(e => e.name === game.studentName && e.className === game.studentClass) + 1;
-        const rankEl = document.getElementById('endRankText');
-        if (rankEl && rank > 0) {
-          rankEl.textContent = `🏅 ${game.studentName}，你目前在全校排行榜第 ${rank} 名（共 ${game.leaderboard.length} 位同學參賽）！`;
+      list.sort((a, b) => {
+        if (sortBy === 'distance') {
+          if (b.distance !== a.distance) return b.distance - a.distance;
+          return b.score - a.score;
         }
-      }
-    };
+        if (b.score !== a.score) return b.score - a.score;
+        return b.distance - a.distance;
+      });
+      return list;
+    }
 
     function recordStudentScore(badgesCount) {
-      if (!game.studentName) return 1;
-      const distInt = Math.floor(game.distance);
-      const activeClass = game.studentClass || '未分班';
+      const cls = game.studentClass || '未分班';
+      const name = game.studentName || '溪海小農夫';
+      const dist = Math.floor(game.distance);
       const record = {
-        className: activeClass,
-        name: game.studentName,
+        className: cls,
+        name,
         avatar: game.avatar,
         score: game.score,
-        distance: distInt,
+        distance: dist,
         badgesCount,
         updatedAt: Date.now()
       };
 
-      const existing = game.leaderboard.find(
-        entry => entry.name === game.studentName && (entry.className || '未分班') === activeClass
+      // Update local array keeping the student's best score
+      const existingIdx = game.leaderboard.findIndex(
+        e => e.name === name && (e.className || '未分班') === cls
       );
-      if (existing) {
-        // Keep the student's best score (and best distance on tie)
-        if (record.score > existing.score || (record.score === existing.score && record.distance > existing.distance)) {
-          existing.score = record.score;
-          existing.distance = record.distance;
-          existing.badgesCount = Math.max(existing.badgesCount, badgesCount);
-          existing.avatar = record.avatar;
-          existing.updatedAt = record.updatedAt;
-        }
+
+      if (existingIdx >= 0) {
+        const prev = game.leaderboard[existingIdx];
+        const isBetter =
+          record.score > prev.score ||
+          (record.score === prev.score && record.distance > prev.distance);
+        game.leaderboard[existingIdx] = {
+          ...prev,
+          avatar: isBetter ? record.avatar : prev.avatar,
+          score: Math.max(prev.score, record.score),
+          distance: isBetter ? record.distance : prev.distance,
+          badgesCount: Math.max(prev.badgesCount || 0, record.badgesCount),
+          updatedAt: isBetter ? record.updatedAt : prev.updatedAt
+        };
       } else {
         game.leaderboard.push(record);
       }
 
-      updateClassFilterOptions();
-
-      // Sync to shared cloud leaderboard across all tablets & computers
+      // Sync to cloud leaderboard if available
       if (window.cloudLeaderboard && typeof window.cloudLeaderboard.saveScore === 'function') {
         window.cloudLeaderboard.saveScore(record);
       }
 
-      // Sort by score descending, then distance descending
-      const sortedByScore = getSortedLeaderboard('score', 'all');
-      if (sortedByScore.length > 0) {
-        game.bestScore = Math.max(game.bestScore, sortedByScore[0].score);
-      }
-      return sortedByScore.findIndex(
-        entry => entry.name === game.studentName && (entry.className || '未分班') === activeClass
-      ) + 1;
-    }
-
-    function getSortedLeaderboard(mode, classFilter = game.leaderboardClassFilter) {
-      const filtered = classFilter === 'all'
-        ? [...game.leaderboard]
-        : game.leaderboard.filter(entry => (entry.className || '未分班') === classFilter);
-
-      if (mode === 'distance') {
-        filtered.sort((a, b) => (b.distance - a.distance) || (b.score - a.score) || (a.updatedAt - b.updatedAt));
-      } else {
-        filtered.sort((a, b) => (b.score - a.score) || (b.distance - a.distance) || (a.updatedAt - b.updatedAt));
-      }
-      return filtered;
+      updateClassFilterOptions();
+      const sorted = getSortedLeaderboard('score', 'all');
+      const rank = sorted.findIndex(e => e.name === name && (e.className || '未分班') === cls) + 1;
+      return rank > 0 ? rank : sorted.length;
     }
 
     function updateClassFilterOptions() {
       const selectEl = document.getElementById('classFilterSelect');
       if (!selectEl) return;
 
-      const classCounts = new Map();
-      game.leaderboard.forEach(entry => {
-        const cls = entry.className || '未分班';
-        classCounts.set(cls, (classCounts.get(cls) || 0) + 1);
+      const counts = {};
+      game.leaderboard.forEach(e => {
+        const cls = e.className || '未分班';
+        counts[cls] = (counts[cls] || 0) + 1;
       });
 
-      const classes = Array.from(classCounts.keys()).sort((a, b) =>
-        a.localeCompare(b, 'zh-Hant-TW', { numeric: true })
-      );
-
-      // Reset filter to 'all' if previously selected class no longer exists
-      if (game.leaderboardClassFilter !== 'all' && !classCounts.has(game.leaderboardClassFilter)) {
-        game.leaderboardClassFilter = 'all';
-      }
+      const classNames = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+      const current = game.leaderboardClassFilter;
 
       selectEl.innerHTML = `<option value="all">全部班級（${game.leaderboard.length}人）</option>` +
-        classes.map(cls =>
-          `<option value="${escapeHtml(cls)}">${escapeHtml(cls)}（${classCounts.get(cls)}人）</option>`
+        classNames.map(cls =>
+          `<option value="${escapeHtml(cls)}">${escapeHtml(cls)}（${counts[cls]}人）</option>`
         ).join('');
+
+      if (current !== 'all' && !counts[current]) {
+        game.leaderboardClassFilter = 'all';
+      }
       selectEl.value = game.leaderboardClassFilter;
     }
 
-    function setClassFilter(classVal) {
-      game.leaderboardClassFilter = classVal || 'all';
+    function setClassFilter(val) {
+      game.leaderboardClassFilter = val || 'all';
       renderLeaderboard();
-    }
-
-    function exportLeaderboardCSV() {
-      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
-      if (sorted.length === 0) {
-        showStageToast('⚠️ 目前篩選條件下沒有成績可以匯出喔！');
-        return;
+      if (game.teacherUnlocked) {
+        resetTeacherClearButtons();
+        renderTeacherRecordList();
       }
-
-      const headers = ['名次', '班級', '姓名', '最高分數', '奔跑距離(m)', '榮譽徽章數', '更新時間'];
-      const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-
-      const rows = sorted.map((entry, idx) => {
-        const timeStr = entry.updatedAt
-          ? new Date(entry.updatedAt).toLocaleString('zh-TW', { hour12: false })
-          : '';
-        return [
-          idx + 1,
-          entry.className || '未分班',
-          entry.name,
-          entry.score,
-          entry.distance,
-          entry.badgesCount,
-          timeStr
-        ].map(csvEscape).join(',');
-      });
-
-      // Add UTF-8 BOM so Excel opens Traditional Chinese characters cleanly
-      const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-
-      const now = new Date();
-      const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-      const scopeTag = game.leaderboardClassFilter === 'all' ? '全校' : game.leaderboardClassFilter;
-      const filename = `溪海國小_小農夫成績單_${scopeTag}_${dateTag}.csv`;
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      showStageToast(`📥 已匯出「${scopeTag}」成績單（共 ${sorted.length} 筆）！`);
     }
 
     function setLeaderboardSort(mode) {
-      game.leaderboardSort = mode;
+      game.leaderboardSort = mode === 'distance' ? 'distance' : 'score';
       const scoreBtn = document.getElementById('sortScoreBtn');
       const distBtn = document.getElementById('sortDistBtn');
-      if (mode === 'score') {
-        scoreBtn.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer';
-        distBtn.className = 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
-      } else {
-        distBtn.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer';
-        scoreBtn.className = 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
+
+      if (scoreBtn && distBtn) {
+        const isScore = game.leaderboardSort === 'score';
+        scoreBtn.className = isScore
+          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
+        distBtn.className = !isScore
+          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
       }
       renderLeaderboard();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderLeaderboard() {
-      const listEl = document.getElementById('leaderboardList');
-      const countEl = document.getElementById('filteredCountLabel');
-      if (!listEl) return;
-
-      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
-      if (countEl) {
-        const scopeText = game.leaderboardClassFilter === 'all' ? '全校' : game.leaderboardClassFilter;
-        countEl.textContent = `${scopeText}共 ${sorted.length} 位選手`;
-      }
-
-      if (sorted.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-6 text-center text-xs sm:text-sm font-bold text-gray-400">
-            目前還沒有參賽紀錄喔！快輸入班級與姓名開始奔跑吧 🏃
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = sorted.map((entry, idx) => {
-        const rank = idx + 1;
-        const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `${rank}`));
-        const entryClass = entry.className || '未分班';
-        const isCurrent = entry.name === game.studentName && entryClass === (game.studentClass || '未分班');
-        const rowBg = isCurrent ? 'bg-amber-50' : 'bg-white';
-        const avatarIcon = entry.avatar === 'girl' ? '🎀' : '🧢';
-        return `
-          <div class="flex items-center justify-between px-3 py-2 ${rowBg} text-xs sm:text-sm">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-6 text-center font-black ${rank <= 3 ? 'text-base' : 'text-emerald-700'} shrink-0">${medal}</span>
-              <span class="text-base shrink-0">${avatarIcon}</span>
-              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">${escapeHtml(entryClass)}</span>
-              <span class="font-black text-gray-900 truncate">${escapeHtml(entry.name)}</span>
-              ${isCurrent ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 shrink-0">你</span>' : ''}
-            </div>
-            <div class="flex items-center gap-2.5 shrink-0 font-bold">
-              <span class="text-amber-700">${entry.score} 分</span>
-              <span class="text-sky-700">${entry.distance} m</span>
-              <span class="hidden sm:inline text-emerald-700">🏅×${entry.badgesCount}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     function openLeaderboard() {
@@ -1212,9 +1202,6 @@
         game.status = 'paused';
         document.getElementById('pauseBtn').innerHTML = '▶️ 繼續';
       }
-      game.clearConfirmPending = false;
-      const clearBtn = document.getElementById('clearBoardBtn');
-      if (clearBtn) clearBtn.textContent = '🗑️ 清空共用排行榜';
       updateClassFilterOptions();
       renderLeaderboard();
       document.getElementById('leaderboardOverlay').classList.remove('hidden-overlay');
@@ -1228,25 +1215,321 @@
       }
     }
 
-    async function requestClearLeaderboard() {
-      const clearBtn = document.getElementById('clearBoardBtn');
-      if (!game.clearConfirmPending) {
-        game.clearConfirmPending = true;
-        if (clearBtn) clearBtn.textContent = '⚠️ 再點一次確認清空';
+    function renderLeaderboard() {
+      const listEl = document.getElementById('leaderboardList');
+      const countEl = document.getElementById('filteredCountLabel');
+      if (!listEl) return;
+
+      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
+      if (countEl) {
+        countEl.textContent = game.leaderboardClassFilter === 'all'
+          ? `共 ${sorted.length} 位同學`
+          : `${game.leaderboardClassFilter}：${sorted.length} 位同學`;
+      }
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = '<div class="py-8 text-center text-xs sm:text-sm font-bold text-gray-400">目前還沒有挑戰紀錄，快當第一位登上溪海排行榜的小農夫吧！🌱</div>';
         return;
       }
-      game.clearConfirmPending = false;
-      if (clearBtn) clearBtn.textContent = '🗑️ 清空共用排行榜';
 
-      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearAll === 'function') {
-        await window.cloudLeaderboard.clearAll();
+      const medals = ['🥇', '🥈', '🥉'];
+      listEl.innerHTML = sorted.map((entry, idx) => {
+        const rankBadge = idx < 3
+          ? `<span class="text-lg leading-none">${medals[idx]}</span>`
+          : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black">${idx + 1}</span>`;
+        const isMe = entry.name === game.studentName && (entry.className || '未分班') === (game.studentClass || '未分班');
+        const avatarIcon = entry.avatar === 'girl' ? '🎀' : '🧢';
+        const clsTag = escapeHtml(entry.className || '未分班');
+        const safeName = escapeHtml(entry.name);
+
+        return `
+          <div class="flex items-center justify-between px-3 py-2 ${isMe ? 'bg-amber-50/80' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 text-center shrink-0">${rankBadge}</div>
+              <span class="text-base shrink-0">${avatarIcon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">${clsTag}</span>
+                  <span class="text-sm font-black text-gray-900 truncate">${safeName}</span>
+                </div>
+                <div class="text-[11px] font-bold text-gray-500">
+                  🏅 徽章 ${entry.badgesCount || 0}/4
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <div class="text-sm font-black text-emerald-800">${entry.score} 分</div>
+              <div class="text-[11px] font-bold text-sky-700">${entry.distance} m</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportLeaderboardCSV() {
+      if (!game.teacherUnlocked) return;
+      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
+      const headers = ['名次', '班級', '學生姓名', '最高分數', '奔跑距離(m)', '榮譽徽章數', '更新時間'];
+      const rows = sorted.map((e, idx) => {
+        const timeStr = e.updatedAt ? new Date(e.updatedAt).toLocaleString('zh-TW') : '';
+        return [
+          idx + 1,
+          e.className || '未分班',
+          e.name,
+          e.score,
+          e.distance,
+          e.badgesCount || 0,
+          timeStr
+        ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const scopeTag = game.leaderboardClassFilter === 'all' ? '全校' : game.leaderboardClassFilter;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `溪海國小遊戲成績單_${scopeTag}_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStageToast(`📥 已匯出「${scopeTag}」成績單（共 ${sorted.length} 筆）！`);
+    }
+
+    // Callbacks invoked by the Firebase cloud sync module
+    window.onCloudLeaderboardUpdate = function (entries) {
+      game.leaderboard = Array.isArray(entries) ? entries : [];
+      const topScore = game.leaderboard.reduce((max, e) => Math.max(max, Number(e.score) || 0), 0);
+      if (topScore > game.bestScore) {
+        game.bestScore = topScore;
       }
-      game.leaderboard = [];
-      game.bestScore = 0;
-      game.leaderboardClassFilter = 'all';
       updateClassFilterOptions();
       updateHUD();
       renderLeaderboard();
+      if (game.teacherUnlocked) {
+        renderTeacherRecordList();
+      }
+    };
+
+    window.onCloudTeacherPinUpdate = function (pin) {
+      if (pin) {
+        game.teacherPin = String(pin).trim();
+      }
+    };
+
+    // =========================================================================
+    // 6.6 TEACHER ADMIN PANEL (HIDDEN ENTRY & PIN LOCKED)
+    // =========================================================================
+    function openTeacherModal() {
+      if (game.status === 'playing') {
+        game.status = 'paused';
+        document.getElementById('pauseBtn').innerHTML = '▶️ 繼續';
+      }
+      game.teacherUnlocked = false;
+      game.teacherClearPending = null;
+      document.getElementById('teacherPinSection').classList.remove('hidden');
+      document.getElementById('teacherPanelSection').classList.add('hidden');
+      document.getElementById('teacherPinError').classList.add('hidden');
+      const pinInput = document.getElementById('teacherPinInput');
+      if (pinInput) pinInput.value = '';
+      document.getElementById('teacherOverlay').classList.remove('hidden-overlay');
+      if (pinInput) setTimeout(() => pinInput.focus(), 60);
+    }
+
+    function closeTeacherModal() {
+      game.teacherUnlocked = false;
+      game.teacherClearPending = null;
+      document.getElementById('teacherOverlay').classList.add('hidden-overlay');
+      const lbHidden = document.getElementById('leaderboardOverlay').classList.contains('hidden-overlay');
+      if (game.status === 'paused' && lbHidden) {
+        game.status = 'playing';
+        document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
+      }
+    }
+
+    function verifyTeacherPin() {
+      const pinInput = document.getElementById('teacherPinInput');
+      const errEl = document.getElementById('teacherPinError');
+      const now = Date.now();
+
+      // Prevent brute-force guessing with a 30-second cooldown after 3 wrong tries
+      if (now < game.teacherLockUntil) {
+        const remainSec = Math.ceil((game.teacherLockUntil - now) / 1000);
+        if (errEl) {
+          errEl.textContent = `⏳ 密碼錯誤次數過多，請等待 ${remainSec} 秒後再試。`;
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const entered = pinInput ? pinInput.value.trim() : '';
+
+      if (entered === game.teacherPin) {
+        game.teacherUnlocked = true;
+        game.teacherPinAttempts = 0;
+        game.teacherClearPending = null;
+        if (errEl) errEl.classList.add('hidden');
+        document.getElementById('teacherPinSection').classList.add('hidden');
+        document.getElementById('teacherPanelSection').classList.remove('hidden');
+        document.getElementById('pinChangeFeedback').classList.add('hidden');
+        resetTeacherClearButtons();
+        renderTeacherRecordList();
+      } else {
+        game.teacherPinAttempts += 1;
+        if (game.teacherPinAttempts >= 3) {
+          game.teacherLockUntil = now + 30000;
+          game.teacherPinAttempts = 0;
+          if (errEl) {
+            errEl.textContent = '⏳ 連續錯誤 3 次，已暫時鎖定 30 秒。';
+            errEl.classList.remove('hidden');
+          }
+        } else if (errEl) {
+          errEl.textContent = `⚠️ 密碼錯誤，請再試一次！（還剩 ${3 - game.teacherPinAttempts} 次機會）`;
+          errEl.classList.remove('hidden');
+        }
+        if (pinInput) {
+          pinInput.value = '';
+          pinInput.focus();
+        }
+      }
+    }
+
+    function resetTeacherClearButtons() {
+      const clsBtn = document.getElementById('clearClassBtn');
+      const allBtn = document.getElementById('clearAllCloudBtn');
+      if (clsBtn) {
+        if (game.leaderboardClassFilter === 'all') {
+          clsBtn.textContent = '🗑️ 請先在排行榜選擇單一班級';
+          clsBtn.disabled = true;
+          clsBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+          clsBtn.textContent = `🗑️ 清空「${game.leaderboardClassFilter}」成績`;
+          clsBtn.disabled = false;
+          clsBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }
+      if (allBtn) {
+        allBtn.textContent = '🗑️ 清空全校所有成績';
+      }
+    }
+
+    function renderTeacherRecordList() {
+      const listEl = document.getElementById('teacherRecordList');
+      if (!listEl) return;
+      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
+      if (sorted.length === 0) {
+        listEl.innerHTML = '<div class="py-3 text-center text-gray-400 font-bold">目前無成績紀錄</div>';
+        return;
+      }
+      listEl.innerHTML = sorted.map(entry => {
+        const cls = entry.className || '未分班';
+        const safeDocId = escapeHtml(entry.docId || '');
+        const safeClass = escapeHtml(cls);
+        const safeName = escapeHtml(entry.name);
+        return `
+          <div class="flex items-center justify-between py-1.5 px-1 gap-2">
+            <div class="truncate font-bold text-gray-800">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 mr-1">${safeClass}</span>
+              ${safeName}（${entry.score}分）
+            </div>
+            <button
+              type="button"
+              onclick="deleteSingleStudent('${safeDocId}', '${safeClass}', '${safeName}')"
+              class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded cursor-pointer shrink-0"
+            >
+              刪除
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteSingleStudent(docId, className, name) {
+      if (!game.teacherUnlocked) return;
+      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.deleteRecord === 'function') {
+        await window.cloudLeaderboard.deleteRecord(docId, className, name);
+      }
+      game.leaderboard = game.leaderboard.filter(
+        e => !(e.name === name && (e.className || '未分班') === className)
+      );
+      updateClassFilterOptions();
+      updateHUD();
+      renderLeaderboard();
+      renderTeacherRecordList();
+      showStageToast(`🧹 已移除「${className} ${name}」的成績紀錄`);
+    }
+
+    async function requestTeacherClear(scope) {
+      if (!game.teacherUnlocked) return;
+      if (scope === 'class' && game.leaderboardClassFilter === 'all') return;
+
+      if (game.teacherClearPending !== scope) {
+        game.teacherClearPending = scope;
+        resetTeacherClearButtons();
+        if (scope === 'class') {
+          const clsBtn = document.getElementById('clearClassBtn');
+          if (clsBtn) clsBtn.textContent = `⚠️ 再點一次確認清空「${game.leaderboardClassFilter}」`;
+        } else {
+          const allBtn = document.getElementById('clearAllCloudBtn');
+          if (allBtn) allBtn.textContent = '⚠️ 再點一次確認清空全校';
+        }
+        return;
+      }
+
+      game.teacherClearPending = null;
+
+      if (scope === 'class') {
+        const targetClass = game.leaderboardClassFilter;
+        if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearClass === 'function') {
+          await window.cloudLeaderboard.clearClass(targetClass);
+        }
+        game.leaderboard = game.leaderboard.filter(e => (e.className || '未分班') !== targetClass);
+        game.leaderboardClassFilter = 'all';
+        showStageToast(`🗑️ 已清空「${targetClass}」的所有成績！`);
+      } else {
+        if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearAll === 'function') {
+          await window.cloudLeaderboard.clearAll();
+        }
+        game.leaderboard = [];
+        game.bestScore = 0;
+        game.leaderboardClassFilter = 'all';
+        showStageToast('🗑️ 已清空全校共用排行榜！');
+      }
+
+      updateClassFilterOptions();
+      updateHUD();
+      renderLeaderboard();
+      resetTeacherClearButtons();
+      renderTeacherRecordList();
+    }
+
+    async function updateTeacherPin() {
+      if (!game.teacherUnlocked) return;
+      const input = document.getElementById('newTeacherPinInput');
+      const fb = document.getElementById('pinChangeFeedback');
+      const newPin = input ? input.value.trim() : '';
+
+      if (newPin.length < 4) {
+        if (fb) {
+          fb.textContent = '⚠️ 新密碼至少需要 4 個字元喔！';
+          fb.className = 'text-[11px] font-bold mt-1 text-rose-600';
+          fb.classList.remove('hidden');
+        }
+        return;
+      }
+
+      game.teacherPin = newPin;
+      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.saveTeacherPin === 'function') {
+        await window.cloudLeaderboard.saveTeacherPin(newPin);
+      }
+      if (input) input.value = '';
+      if (fb) {
+        fb.textContent = '✅ 教師密碼已更新並同步至所有裝置！';
+        fb.className = 'text-[11px] font-bold mt-1 text-emerald-700';
+        fb.classList.remove('hidden');
+      }
     }
 
     // =========================================================================
@@ -2111,6 +2394,36 @@
     // 13. EVENT LISTENERS (Keyboard, Mouse, Touch)
     // =========================================================================
     document.getElementById('startGameBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+    document.getElementById('switchStudentBtn').addEventListener('click', switchStudent);
+    document.getElementById('pauseBtn').addEventListener('click', togglePause);
+    document.getElementById('guideBtn').addEventListener('click', openGuide);
+    document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+
+    // Hidden Teacher Trigger: tap the top-left school airplane icon 5 times within 2.5 seconds
+    let teacherTapCount = 0;
+    let teacherTapTimer = null;
+    document.getElementById('secretTeacherTrigger').addEventListener('click', () => {
+      teacherTapCount += 1;
+      if (teacherTapTimer) clearTimeout(teacherTapTimer);
+      if (teacherTapCount >= 5) {
+        teacherTapCount = 0;
+        openTeacherModal();
+      } else {
+        teacherTapTimer = setTimeout(() => {
+          teacherTapCount = 0;
+        }, 2500);
+      }
+    });
+
+    // Allow pressing Enter inside teacher PIN input to unlock
+    document.getElementById('teacherPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyTeacherPin();
+      }
+    });
+
     // Allow pressing Enter inside student name or class input to proceed smoothly
     document.getElementById('studentClassInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -2152,18 +2465,23 @@
 
     // Keyboard controls
     window.addEventListener('keydown', (e) => {
+      // Hidden Teacher Shortcut: Ctrl + Shift + T
+      if (e.ctrlKey && e.shiftKey && e.code === 'KeyT') {
+        e.preventDefault();
+        openTeacherModal();
+        return;
+      }
       // Do not intercept keys while student is typing their name or selecting a class
       if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
         return;
       }
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
-    // Deterministic, safe document ID per class + student name so repeat runs update their best record
-    function makeStudentDocId(className, name) {
-      const safeClass = encodeURIComponent(String(className || '未分班').trim()).replace(/\./g, '%2E');
-      const safeName = encodeURIComponent(String(name).trim()).replace(/\./g, '%2E');
-      return `student_${safeClass}_${safeName}`;
-    }
+        if (game.status === 'playing') {
+          doJump();
+        } else if (game.status === 'start') {
+          startGame();
+        }
       } else if (e.code === 'KeyP' || e.code === 'Escape') {
         if (game.status === 'playing' || game.status === 'paused') {
           togglePause();
@@ -2209,76 +2527,10 @@
       statusBadge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${colorClass}`;
     }
 
-    // Deterministic, safe document ID per student name so repeat runs update their best record
-    function makeStudentDocId(name) {
-      return 'student_' + encodeURIComponent(String(name).trim()).replace(/\./g, '%2E');
-    }
-
-    async function initCloudLeaderboard() {
-      if (!rawConfig) {
-        setSyncBadge('📴 單機模式', 'bg-gray-100 text-gray-600');
-        if (userIdLabel) userIdLabel.textContent = '目前為本機展示模式';
-        return;
-      }
-
-      try {
-        const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        // RULE 3: Authenticate FIRST before any Firestore operation
-        if (initialAuthToken) {
-          const cred = await signInWithCustomToken(auth, initialAuthToken);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
-        if (!currentUser) return;
-
-        const userId = auth.currentUser?.uid || crypto.randomUUID();
-        if (userIdLabel) userIdLabel.textContent = userId;
-
-        // RULE 1 & RULE 2: Strict public data path, simple collection listener (sort in JS memory)
-        const leaderboardCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
-        onSnapshot(
-          leaderboardCol,
-          (snapshot) => {
-            const entries = [];
-            const ids = [];
-            snapshot.forEach((docSnap) => {
-              ids.push(docSnap.id);
-              const data = docSnap.data();
-              if (data && data.name) {
-                entries.push({
-                  docId: docSnap.id,
-                  className: data.className ? String(data.className) : '未分班',
-                  name: String(data.name),
-                  avatar: data.avatar === 'girl' ? 'girl' : 'boy',
-                  score: Number(data.score) || 0,
-                  distance: Number(data.distance) || 0,
-                  badgesCount: Number(data.badgesCount) || 0,
-                  updatedAt: Number(data.updatedAt) || 0
-                });
-              }
-            });
-            cachedDocIds = ids;
-            setSyncBadge('☁️ 已跨裝置同步', 'bg-emerald-100 text-emerald-800');
-            if (typeof window.onCloudLeaderboardUpdate === 'function') {
-              window.onCloudLeaderboardUpdate(entries);
-            }
-          },
-          (error) => {
-            console.error('Cloud leaderboard listener error:', error);
-            setSyncBadge('⚠️ 同步暫時中斷', 'bg-amber-100 text-amber-800');
-          }
-        );
-      } catch (err) {
-        console.error('Cloud leaderboard init error:', err);
-        setSyncBadge('⚠️ 連線失敗', 'bg-rose-100 text-rose-800');
-      }
+    // Deterministic, safe document ID per class + student name so repeat runs update their best record
+    function makeStudentDocId(className, name) {
+      const normalized = `${String(className || '未分班').trim()}__${String(name || '').trim()}`;
+      return 'stu_' + encodeURIComponent(normalized).replace(/%/g, '_').slice(0, 120);
     }
 
     // Expose safe cloud actions to the main game script
@@ -2292,25 +2544,26 @@
           const existingSnap = await getDoc(docRef);
 
           if (existingSnap.exists()) {
-            const prev = existingSnap.data();
+            const prev = existingSnap.data() || {};
             const prevScore = Number(prev.score) || 0;
             const prevDist = Number(prev.distance) || 0;
             const prevBadges = Number(prev.badgesCount) || 0;
-            // Only overwrite if the new run beats or ties score with longer distance
             const isBetter =
               record.score > prevScore ||
               (record.score === prevScore && record.distance > prevDist);
-            if (!isBetter) return;
+
+            if (!isBetter && record.badgesCount <= prevBadges) {
+              return;
+            }
 
             await setDoc(docRef, {
               className,
               name: record.name,
-              avatar: record.avatar,
-              score: record.score,
-              distance: record.distance,
+              avatar: isBetter ? record.avatar : (prev.avatar || record.avatar),
+              score: Math.max(prevScore, record.score),
+              distance: isBetter ? record.distance : prevDist,
               badgesCount: Math.max(prevBadges, record.badgesCount),
-              updatedAt: record.updatedAt,
-              submittedBy: currentUser.uid
+              updatedAt: Date.now()
             });
           } else {
             await setDoc(docRef, {
@@ -2320,29 +2573,146 @@
               score: record.score,
               distance: record.distance,
               badgesCount: record.badgesCount,
-              updatedAt: record.updatedAt,
-              submittedBy: currentUser.uid
+              updatedAt: record.updatedAt || Date.now()
             });
           }
         } catch (err) {
-          console.error('Failed to save cloud score:', err);
+          console.error('Failed to save score to cloud:', err);
+        }
+      },
+
+      async deleteRecord(docId, className, name) {
+        if (!currentUser || !db) return;
+        try {
+          const targetId = docId || makeStudentDocId(className, name);
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', targetId);
+          await deleteDoc(docRef);
+        } catch (err) {
+          console.error('Failed to delete record from cloud:', err);
+        }
+      },
+
+      async clearClass(targetClass) {
+        if (!currentUser || !db || !targetClass) return;
+        try {
+          const targets = cachedDocIds.filter(item => item.className === targetClass);
+          await Promise.all(
+            targets.map(item =>
+              deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', item.docId))
+            )
+          );
+        } catch (err) {
+          console.error('Failed to clear class records:', err);
         }
       },
 
       async clearAll() {
-        if (!currentUser || !db || cachedDocIds.length === 0) return;
+        if (!currentUser || !db) return;
         try {
-          const deletions = cachedDocIds.map((docId) =>
-            deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId))
+          await Promise.all(
+            cachedDocIds.map(item =>
+              deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', item.docId))
+            )
           );
-          await Promise.all(deletions);
         } catch (err) {
-          console.error('Failed to clear cloud leaderboard:', err);
+          console.error('Failed to clear all records:', err);
+        }
+      },
+
+      async saveTeacherPin(newPin) {
+        if (!currentUser || !db || !newPin) return;
+        try {
+          const pinDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacherConfig');
+          await setDoc(pinDocRef, { pin: String(newPin).trim(), updatedAt: Date.now() }, { merge: true });
+        } catch (err) {
+          console.error('Failed to save teacher PIN:', err);
         }
       }
     };
 
-    initCloudLeaderboard();
+    async function initCloudSync() {
+      if (!rawConfig) {
+        setSyncBadge('📱 本機模式', 'bg-amber-100 text-amber-800');
+        if (userIdLabel) userIdLabel.textContent = '本機裝置';
+        return;
+      }
+
+      try {
+        const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (initialAuthToken) {
+          const cred = await signInWithCustomToken(auth, initialAuthToken);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (userIdLabel && currentUser) {
+          userIdLabel.textContent = currentUser.uid.slice(0, 12);
+        }
+        setSyncBadge('☁️ 已跨裝置同步', 'bg-emerald-100 text-emerald-800');
+
+        // Listen to shared leaderboard in real time
+        const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+        onSnapshot(
+          lbCol,
+          (snapshot) => {
+            const entries = [];
+            const ids = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              const cls = data.className || '未分班';
+              ids.push({ docId: docSnap.id, className: cls });
+              entries.push({
+                docId: docSnap.id,
+                className: cls,
+                name: data.name || '無名選手',
+                avatar: data.avatar || 'boy',
+                score: Number(data.score) || 0,
+                distance: Number(data.distance) || 0,
+                badgesCount: Number(data.badgesCount) || 0,
+                updatedAt: Number(data.updatedAt) || 0
+              });
+            });
+            cachedDocIds = ids;
+            if (typeof window.onCloudLeaderboardUpdate === 'function') {
+              window.onCloudLeaderboardUpdate(entries);
+            }
+          },
+          (err) => {
+            console.error('Leaderboard listener error:', err);
+            setSyncBadge('⚠️ 同步暫時中斷', 'bg-rose-100 text-rose-800');
+          }
+        );
+
+        // Listen to shared teacher PIN config
+        const pinDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacherConfig');
+        onSnapshot(
+          pinDocRef,
+          (docSnap) => {
+            if (docSnap.exists()) {
+              const data = docSnap.data() || {};
+              if (data.pin && typeof window.onCloudTeacherPinUpdate === 'function') {
+                window.onCloudTeacherPinUpdate(data.pin);
+              }
+            }
+          },
+          (err) => {
+            console.error('Teacher PIN listener error:', err);
+          }
+        );
+      } catch (err) {
+        console.error('Cloud sync initialization failed:', err);
+        setSyncBadge('📱 本機模式', 'bg-amber-100 text-amber-800');
+        if (userIdLabel) userIdLabel.textContent = '離線模式';
+      }
+    }
+
+    initCloudSync();
   </script>
 </body>
 </html>
