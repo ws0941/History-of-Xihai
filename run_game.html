@@ -31,7 +31,7 @@
       user-select: none;
     }
 
-    input, textarea {
+    input, textarea, select {
       user-select: text;
       -webkit-user-select: text;
     }
@@ -258,7 +258,7 @@
           <span class="text-sm">🧑‍🎓</span>
           <div class="text-left">
             <div class="text-[10px] font-bold text-emerald-700 leading-none">目前選手</div>
-            <div id="headerPlayerName" class="text-sm font-black text-emerald-950 leading-tight max-w-[96px] truncate">尚未登入</div>
+            <div id="headerPlayerName" class="text-sm font-black text-emerald-950 leading-tight max-w-[110px] truncate">尚未登入</div>
           </div>
         </div>
         <div class="bg-amber-50 border-2 border-amber-200 rounded-xl px-3 py-1.5 text-center">
@@ -317,7 +317,7 @@
     <div class="canvas-shell" id="canvasShell">
       <canvas id="gameCanvas" aria-label="與飛機賽跑的溪海小農夫遊戲畫面"></canvas>
 
-      <!-- STAGE BANNER TOAST (In-canvas subtle non-blocking toast) -->
+      <!-- STAGE BANNER TOAST -->
       <div id="stageToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-emerald-800/90 text-white text-xs sm:text-sm font-bold shadow-lg opacity-0 transition-opacity duration-300 z-10 whitespace-nowrap">
         🌱 歡迎來到溪海操場與花田！
       </div>
@@ -333,7 +333,7 @@
             點擊畫面或按空白鍵跳躍（可<b>二段跳</b>！），收集溪海校園寶物、躲開塑膠垃圾與石頭，挑戰解鎖四大徽章！
           </p>
 
-          <!-- Student Name Login Input -->
+          <!-- Student Name & Class Login Input -->
           <div class="mb-3 text-left bg-white p-2.5 rounded-xl border-2 border-emerald-200">
             <label for="studentNameInput" class="block text-xs font-black text-emerald-900 mb-1.5">
               🧑‍🎓 請輸入班級與學生姓名：
@@ -509,12 +509,12 @@
         </div>
       </div>
 
-      <!-- OVERLAY 5: STUDENT LEADERBOARD -->
+      <!-- OVERLAY 5: STUDENT LEADERBOARD (TOP 10) -->
       <div id="leaderboardOverlay" class="game-overlay hidden-overlay">
         <div class="modal-card">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-xl font-black text-emerald-900">🏆 溪海小農夫排行榜</h3>
+              <h3 class="text-xl font-black text-emerald-900">🏆 溪海小農夫前 10 名排行榜</h3>
               <span id="cloudSyncStatus" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">
                 ☁️ 雲端連線中...
               </span>
@@ -522,7 +522,7 @@
             <button type="button" onclick="closeLeaderboard()" class="text-gray-400 hover:text-gray-700 font-black text-xl px-2">✕</button>
           </div>
 
-          <!-- Sort Controls -->
+          <!-- Sort & Class Filter Controls -->
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex items-center gap-1.5 flex-wrap">
               <button type="button" id="sortScoreBtn" onclick="setLeaderboardSort('score')" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer">
@@ -550,7 +550,7 @@
             <div class="font-black text-emerald-800 shrink-0" id="myStandingScore"></div>
           </div>
 
-          <!-- Ranked List -->
+          <!-- Ranked List (Top 10) -->
           <div id="leaderboardList" class="bg-white rounded-xl border-2 border-emerald-100 divide-y divide-emerald-50 max-h-[190px] overflow-y-auto mb-2.5">
             <!-- Populated dynamically -->
           </div>
@@ -562,7 +562,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-              🛡️ 成績已鎖定保護（自動保留最高分）
+              🛡️ 成績已鎖定保護（保留前 10 名）
             </span>
             <button type="button" onclick="closeLeaderboard()" class="bubble-btn btn-green px-6 py-2 text-sm">
               返回遊戲
@@ -656,7 +656,7 @@
 
             <div class="flex justify-end">
               <button type="button" onclick="closeTeacherModal()" class="bubble-btn btn-green px-5 py-2 text-sm">
-                🔒 鎖定並返回排行榜
+                🔒 鎖定並返回遊戲
               </button>
             </div>
           </div>
@@ -684,6 +684,7 @@
 
   </div>
 
+  <!-- MAIN GAME ENGINE SCRIPT -->
   <script>
     // =========================================================================
     // 1. AUDIO SYSTEM (Tone.js Synthesized Sound Effects)
@@ -746,7 +747,7 @@
     }
 
     // =========================================================================
-    // 2. XIHAI EDUCATIONAL DATA (Quizzes, Collectibles, Obstacles)
+    // 2. XIHAI EDUCATIONAL DATA (Quizzes, Collectibles, Obstacles, Milestones)
     // =========================================================================
     const XIHAI_QUIZZES = [
       {
@@ -800,19 +801,27 @@
     ];
 
     const ITEM_TYPES = [
-      { id: 'book',       pillar: 'read',   emoji: '📚', label: '愛閱書本',   points: 20, color: '#0284c7' },
-      { id: 'strawberry', pillar: 'eco',    emoji: '🍓', label: '乾王草莓',   points: 20, color: '#e11d48' },
-      { id: 'cucumber',   pillar: 'eco',    emoji: '🥒', label: '有機小黃瓜', points: 20, color: '#16a34a' },
+      { id: 'book',       pillar: 'read',   emoji: '📚', label: '愛閱書本',    points: 20, color: '#0284c7' },
+      { id: 'strawberry', pillar: 'eco',    emoji: '🍓', label: '乾王草莓',    points: 20, color: '#e11d48' },
+      { id: 'cucumber',   pillar: 'eco',    emoji: '🥒', label: '有機小黃瓜',  points: 20, color: '#16a34a' },
       { id: 'rice',       pillar: 'eco',    emoji: '🌾', label: '桃園3號香米', points: 25, color: '#d97706' },
-      { id: 'water',      pillar: 'tech',   emoji: '💧', label: '智慧滴灌',   points: 25, color: '#0ea5e9' },
-      { id: 'plane',      pillar: 'global', emoji: '✈️', label: '國際友誼',   points: 30, color: '#6366f1' },
-      { id: 'flag',       pillar: 'flag',   emoji: '🚩', label: '生態綠旗',   points: 40, color: '#15803d' }
+      { id: 'water',      pillar: 'tech',   emoji: '💧', label: '智慧滴灌',    points: 25, color: '#0ea5e9' },
+      { id: 'plane',      pillar: 'global', emoji: '✈️', label: '國際友誼',    points: 30, color: '#6366f1' },
+      { id: 'flag',       pillar: 'flag',   emoji: '🚩', label: '生態綠旗',    points: 40, color: '#15803d' }
     ];
 
     const OBSTACLE_TYPES = [
       { emoji: '🗑️', w: 36, h: 38, label: '垃圾桶' },
       { emoji: '🪨', w: 38, h: 32, label: '大石頭' },
       { emoji: '🛍️', w: 34, h: 36, label: '塑膠袋' }
+    ];
+
+    const MILESTONE_SIGNS = [
+      { dist: 50,  year: '1957', label: '溪海獨立設校' },
+      { dist: 160, year: '2010', label: '玉山圖書館' },
+      { dist: 280, year: '2017', label: '台韓姊妹校' },
+      { dist: 400, year: '2023', label: '生態綠旗認證' },
+      { dist: 520, year: '2027', label: '溪海 70 週年' }
     ];
 
     // =========================================================================
@@ -824,7 +833,7 @@
 
     let W = 800;
     let H = 380;
-    let groundY = 310;
+    let groundY = 300;
 
     function resizeCanvas() {
       const rect = canvasShell.getBoundingClientRect();
@@ -864,6 +873,7 @@
       hurtTimer: 0,
       spawnObstacleTimer: 1.5,
       spawnItemTimer: 0.75,
+      nextMilestoneIdx: 0,
       badges: { read: 0, eco: 0, tech: 0, global: 0 },
       quizUsedCount: 0,
       usedQuizIndices: [],
@@ -879,7 +889,7 @@
 
     const player = {
       x: 84,
-      y: 250,
+      y: 244,
       w: 44,
       h: 56,
       vy: 0,
@@ -889,7 +899,7 @@
     };
 
     const plane = {
-      x: -140,
+      x: -160,
       y: 54,
       speed: 78,
       bob: 0
@@ -908,7 +918,7 @@
       for (let i = 0; i < 5; i++) {
         clouds.push({
           x: Math.random() * W,
-          y: 26 + Math.random() * (H * 0.28),
+          y: 24 + Math.random() * (H * 0.26),
           scale: 0.65 + Math.random() * 0.55,
           speed: 14 + Math.random() * 18
         });
@@ -967,7 +977,6 @@
       const classInput = document.getElementById('studentClassInput');
       const errEl = document.getElementById('nameErrorMsg');
 
-      // Validate student name when starting from the start menu
       if (game.status === 'start' || !game.studentName) {
         const enteredName = nameInput ? nameInput.value.trim() : '';
         const enteredClass = classInput ? classInput.value.trim() : '';
@@ -984,7 +993,6 @@
 
       ensureAudioReady();
 
-      // Reset run state
       game.status = 'playing';
       game.score = 0;
       game.distance = 0;
@@ -995,6 +1003,7 @@
       game.hurtTimer = 0;
       game.spawnObstacleTimer = 1.4;
       game.spawnItemTimer = 0.7;
+      game.nextMilestoneIdx = 0;
       game.badges = { read: 0, eco: 0, tech: 0, global: 0 };
       game.quizUsedCount = 0;
       game.usedQuizIndices = [];
@@ -1015,6 +1024,7 @@
       document.getElementById('quizOverlay').classList.add('hidden-overlay');
       document.getElementById('leaderboardOverlay').classList.add('hidden-overlay');
       document.getElementById('guideOverlay').classList.add('hidden-overlay');
+      document.getElementById('teacherOverlay').classList.add('hidden-overlay');
       document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
 
       updateHUD();
@@ -1024,7 +1034,6 @@
     function switchStudent() {
       game.status = 'start';
       game.studentName = '';
-      // Keep the class input populated so classmates can take turns quickly
       const nameInput = document.getElementById('studentNameInput');
       if (nameInput) nameInput.value = '';
       const errEl = document.getElementById('nameErrorMsg');
@@ -1081,12 +1090,14 @@
     }
 
     // =========================================================================
-    // 6. LEADERBOARD HELPERS, LOCAL BACKUP & SCORE RECORDING
+    // 6. LEADERBOARD HELPERS, LOCAL BACKUP & TOP 10 RETENTION
     // =========================================================================
     const LOCAL_STORAGE_KEY = 'xihai_runner_leaderboard_v1';
+    const LOCAL_PIN_KEY = 'xihai_runner_teacher_pin_v1';
+    const TOP_RANK_LIMIT = 10;
 
     function escapeHtml(str) {
-      return String(str ?? '')
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1094,44 +1105,50 @@
         .replace(/'/g, '&#39;');
     }
 
+    function loadLocalLeaderboard() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            game.leaderboard = parsed;
+            syncBestScoreDisplay();
+          }
+        }
+        const savedPin = localStorage.getItem(LOCAL_PIN_KEY);
+        if (savedPin && savedPin.length >= 4) {
+          game.teacherPin = savedPin;
+        }
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
     function saveLocalLeaderboard() {
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(game.leaderboard));
       } catch (err) {
-        // Ignore storage quota or privacy-mode errors
+        // Ignore storage errors
       }
     }
 
-    function loadLocalLeaderboard() {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && game.leaderboard.length === 0) {
-          game.leaderboard = parsed;
-          const topScore = parsed.reduce((max, e) => Math.max(max, Number(e.score) || 0), 0);
-          if (topScore > game.bestScore) game.bestScore = topScore;
-          updateClassFilterOptions();
-          updateHUD();
-        }
-      } catch (err) {
-        // Ignore malformed local storage
-      }
+    function syncBestScoreDisplay() {
+      const topScore = game.leaderboard.reduce((max, item) => Math.max(max, Number(item.score) || 0), game.bestScore);
+      game.bestScore = topScore;
+      const el = document.getElementById('bestScoreDisplay');
+      if (el) el.textContent = game.bestScore;
     }
 
-    function getSortedLeaderboard(sortMode, classFilter) {
-      const filter = classFilter || 'all';
-      const filtered = filter === 'all'
+    function getSortedLeaderboard(sortBy = game.leaderboardSort, classFilter = game.leaderboardClassFilter) {
+      const filtered = classFilter === 'all'
         ? [...game.leaderboard]
-        : game.leaderboard.filter(e => (e.className || '未分班') === filter);
+        : game.leaderboard.filter(e => (e.className || '未分班') === classFilter);
 
       filtered.sort((a, b) => {
-        if (sortMode === 'distance') {
-          if ((b.distance || 0) !== (a.distance || 0)) return (b.distance || 0) - (a.distance || 0);
-          return (b.score || 0) - (a.score || 0);
+        if (sortBy === 'distance') {
+          return (b.distance - a.distance) || (b.score - a.score);
         }
-        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
-        return (b.distance || 0) - (a.distance || 0);
+        return (b.score - a.score) || (b.distance - a.distance);
       });
       return filtered;
     }
@@ -1140,7 +1157,33 @@
       const el = document.getElementById('saveStatusBadge');
       if (!el) return;
       el.textContent = text;
-      el.className = `text-[11px] font-bold mb-3 ${colorClass}`;
+      el.className = `text-[11px] font-bold mb-3 ${colorClass || 'text-sky-700'}`;
+    }
+
+    function updateClassFilterOptions() {
+      const sel = document.getElementById('classFilterSelect');
+      if (!sel) return;
+
+      const counts = {};
+      game.leaderboard.forEach(e => {
+        const cls = e.className || '未分班';
+        counts[cls] = (counts[cls] || 0) + 1;
+      });
+      const classes = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+
+      const currentVal = game.leaderboardClassFilter;
+      let html = `<option value="all">全部班級（前 ${TOP_RANK_LIMIT} 名）</option>`;
+      classes.forEach(cls => {
+        html += `<option value="${escapeHtml(cls)}">${escapeHtml(cls)}（${Math.min(counts[cls], TOP_RANK_LIMIT)}人）</option>`;
+      });
+      sel.innerHTML = html;
+
+      if (currentVal !== 'all' && !counts[currentVal]) {
+        game.leaderboardClassFilter = 'all';
+        sel.value = 'all';
+      } else {
+        sel.value = currentVal;
+      }
     }
 
     function recordStudentScore(badgesCount) {
@@ -1159,7 +1202,6 @@
         updatedAt: Date.now()
       };
 
-      // Update local array keeping the student's best score & incrementing play count
       const existingIdx = game.leaderboard.findIndex(
         e => e.name === name && (e.className || '未分班') === cls
       );
@@ -1184,88 +1226,66 @@
         game.leaderboard.push(record);
       }
 
-      saveLocalLeaderboard();
+      // Enforce Top 10 retention per class
+      const sameClassEntries = game.leaderboard
+        .filter(e => (e.className || '未分班') === cls)
+        .sort((a, b) => (b.score - a.score) || (b.distance - a.distance));
+      const otherClassEntries = game.leaderboard.filter(e => (e.className || '未分班') !== cls);
+      const keptClassEntries = sameClassEntries.slice(0, TOP_RANK_LIMIT);
+      game.leaderboard = [...otherClassEntries, ...keptClassEntries];
 
-      // Sync to cloud leaderboard with visual confirmation
-      updateSaveStatusBadge('☁️ 正在儲存成績到排行榜...', 'text-sky-700');
+      saveLocalLeaderboard();
+      syncBestScoreDisplay();
+
+      const allSorted = getSortedLeaderboard('score', 'all');
+      const allTop10 = allSorted.slice(0, TOP_RANK_LIMIT);
+      const rankInAll = allTop10.findIndex(e => e.name === name && (e.className || '未分班') === cls) + 1;
+      const inClassTop10 = keptClassEntries.some(e => e.name === name);
+      const inTop10 = rankInAll > 0;
+      const tenthScore = allTop10.length >= TOP_RANK_LIMIT ? allTop10[TOP_RANK_LIMIT - 1].score : 0;
+      const pointsToTop10 = inTop10 ? 0 : Math.max(1, tenthScore - game.score + 1);
+
+      updateSaveStatusBadge('☁️ 正在儲存成績到前 10 名排行榜...', 'text-sky-700');
       if (window.cloudLeaderboard && typeof window.cloudLeaderboard.saveScore === 'function') {
         window.cloudLeaderboard.saveScore(record).then((res) => {
           if (res && res.mode === 'cloud') {
-            updateSaveStatusBadge(
-              isNewBest
-                ? '✅ 成績已雲端儲存！🎉 恭喜創下個人新紀錄！'
-                : '✅ 成績已雲端儲存（排行榜已自動保留你的最高分）',
-              'text-emerald-700'
-            );
+            if (res.inTop10 === false) {
+              updateSaveStatusBadge(
+                `💪 本次未進入班級前 ${TOP_RANK_LIMIT} 名，再多拿一點分數就能上榜喔！`,
+                'text-amber-700'
+              );
+            } else {
+              updateSaveStatusBadge(
+                isNewBest
+                  ? `✅ 成績已雲端儲存！🎉 恭喜創下個人新紀錄（保留前 ${TOP_RANK_LIMIT} 名）！`
+                  : `✅ 成績已雲端儲存（已保留前 ${TOP_RANK_LIMIT} 名與你的最高分）`,
+                'text-emerald-700'
+              );
+            }
           } else if (res && res.mode === 'queued') {
             updateSaveStatusBadge('⏳ 連線中，已排入自動儲存佇列...', 'text-amber-700');
           } else {
             updateSaveStatusBadge(
-              isNewBest
-                ? '✅ 成績已儲存至本場排行榜！🎉 創下個人新紀錄！'
-                : '✅ 成績已儲存至本場排行榜（自動保留最高分）',
-              'text-emerald-700'
+              inClassTop10
+                ? (isNewBest
+                    ? `✅ 成績已儲存至前 ${TOP_RANK_LIMIT} 名排行榜！🎉 創下個人新紀錄！`
+                    : `✅ 成績已儲存至前 ${TOP_RANK_LIMIT} 名排行榜！`)
+                : `💪 本次未進入前 ${TOP_RANK_LIMIT} 名，再挑戰一次吧！`,
+              inClassTop10 ? 'text-emerald-700' : 'text-amber-700'
             );
           }
         });
       } else {
-        updateSaveStatusBadge('✅ 成績已儲存至本場排行榜！', 'text-emerald-700');
+        updateSaveStatusBadge(
+          inClassTop10
+            ? `✅ 成績已儲存至前 ${TOP_RANK_LIMIT} 名排行榜！`
+            : `💪 本次未進入前 ${TOP_RANK_LIMIT} 名，再挑戰一次吧！`,
+          inClassTop10 ? 'text-emerald-700' : 'text-amber-700'
+        );
       }
 
       updateClassFilterOptions();
-      const sorted = getSortedLeaderboard('score', 'all');
-      const rank = sorted.findIndex(e => e.name === name && (e.className || '未分班') === cls) + 1;
-      return { rank: rank > 0 ? rank : sorted.length, isNewBest };
-    }
-
-    function updateClassFilterOptions() {
-      const selectEl = document.getElementById('classFilterSelect');
-      if (!selectEl) return;
-
-      const counts = {};
-      game.leaderboard.forEach(e => {
-        const cls = e.className || '未分班';
-        counts[cls] = (counts[cls] || 0) + 1;
-      });
-
-      const classNames = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
-      const current = game.leaderboardClassFilter;
-
-      selectEl.innerHTML = `<option value="all">全部班級（${game.leaderboard.length}人）</option>` +
-        classNames.map(cls =>
-          `<option value="${escapeHtml(cls)}">${escapeHtml(cls)}（${counts[cls]}人）</option>`
-        ).join('');
-
-      if (current !== 'all' && !counts[current]) {
-        game.leaderboardClassFilter = 'all';
-      }
-      selectEl.value = game.leaderboardClassFilter;
-    }
-
-    function setClassFilter(val) {
-      game.leaderboardClassFilter = val || 'all';
-      renderLeaderboard();
-      if (game.teacherUnlocked) {
-        resetTeacherClearButtons();
-        renderTeacherRecordList();
-      }
-    }
-
-    function setLeaderboardSort(mode) {
-      game.leaderboardSort = mode === 'distance' ? 'distance' : 'score';
-      const scoreBtn = document.getElementById('sortScoreBtn');
-      const distBtn = document.getElementById('sortDistBtn');
-
-      if (scoreBtn && distBtn) {
-        const isScore = game.leaderboardSort === 'score';
-        scoreBtn.className = isScore
-          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
-          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
-        distBtn.className = !isScore
-          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
-          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
-      }
-      renderLeaderboard();
+      return { rank: rankInAll, inTop10, inClassTop10, pointsToTop10 };
     }
 
     function openLeaderboard() {
@@ -1286,6 +1306,28 @@
       }
     }
 
+    function setLeaderboardSort(sortBy) {
+      game.leaderboardSort = sortBy === 'distance' ? 'distance' : 'score';
+      const scoreBtn = document.getElementById('sortScoreBtn');
+      const distBtn = document.getElementById('sortDistBtn');
+      if (scoreBtn && distBtn) {
+        const isScore = game.leaderboardSort === 'score';
+        scoreBtn.className = isScore
+          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
+        distBtn.className = !isScore
+          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
+      }
+      renderLeaderboard();
+    }
+
+    function setClassFilter(val) {
+      game.leaderboardClassFilter = val || 'all';
+      renderLeaderboard();
+      if (game.teacherUnlocked) renderTeacherRecordList();
+    }
+
     function renderLeaderboard() {
       const listEl = document.getElementById('leaderboardList');
       const countEl = document.getElementById('filteredCountLabel');
@@ -1295,13 +1337,14 @@
       if (!listEl) return;
 
       const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
+      const topList = sorted.slice(0, TOP_RANK_LIMIT);
+
       if (countEl) {
         countEl.textContent = game.leaderboardClassFilter === 'all'
-          ? `共 ${sorted.length} 位同學`
-          : `${game.leaderboardClassFilter}：${sorted.length} 位同學`;
+          ? `保留前 ${TOP_RANK_LIMIT} 名（目前 ${topList.length} 名）`
+          : `${game.leaderboardClassFilter} 前 ${TOP_RANK_LIMIT} 名（目前 ${topList.length} 名）`;
       }
 
-      // Show current student's standing summary card if logged in and present
       if (myCardEl && myInfoEl && myScoreEl) {
         const myIdx = game.studentName
           ? sorted.findIndex(
@@ -1310,7 +1353,13 @@
           : -1;
         if (myIdx >= 0) {
           const me = sorted[myIdx];
-          myInfoEl.textContent = `⭐ 我的紀錄：第 ${myIdx + 1} 名｜${me.className || '未分班'} ${me.name}（挑戰 ${me.attempts || 1} 次）`;
+          if (myIdx < TOP_RANK_LIMIT) {
+            myInfoEl.textContent = `⭐ 我的紀錄：第 ${myIdx + 1} 名（前 ${TOP_RANK_LIMIT} 強）｜${me.className || '未分班'} ${me.name}`;
+          } else {
+            const tenth = topList[TOP_RANK_LIMIT - 1];
+            const gap = tenth ? Math.max(1, tenth.score - me.score + 1) : 1;
+            myInfoEl.textContent = `⭐ 目前第 ${myIdx + 1} 名（距前 ${TOP_RANK_LIMIT} 名還差 ${gap} 分）｜${me.name}`;
+          }
           myScoreEl.textContent = `${me.score} 分 / ${me.distance} m`;
           myCardEl.classList.remove('hidden');
         } else {
@@ -1318,13 +1367,13 @@
         }
       }
 
-      if (sorted.length === 0) {
-        listEl.innerHTML = '<div class="py-8 text-center text-xs sm:text-sm font-bold text-gray-400">目前還沒有挑戰紀錄，快當第一位登上溪海排行榜的小農夫吧！🌱</div>';
+      if (topList.length === 0) {
+        listEl.innerHTML = '<div class="py-8 text-center text-xs sm:text-sm font-bold text-gray-400">目前還沒有挑戰紀錄，快當第一位登上溪海前 10 名排行榜的小農夫吧！🌱</div>';
         return;
       }
 
       const medals = ['🥇', '🥈', '🥉'];
-      listEl.innerHTML = sorted.map((entry, idx) => {
+      listEl.innerHTML = topList.map((entry, idx) => {
         const rankBadge = idx < 3
           ? `<span class="text-lg leading-none">${medals[idx]}</span>`
           : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black">${idx + 1}</span>`;
@@ -1358,63 +1407,26 @@
       }).join('');
     }
 
-    function exportLeaderboardCSV() {
-      if (!game.teacherUnlocked) return;
-      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
-      const headers = ['名次', '班級', '學生姓名', '最高分數', '奔跑距離(m)', '榮譽徽章數', '挑戰次數', '更新時間'];
-      const rows = sorted.map((e, idx) => {
-        const timeStr = e.updatedAt ? new Date(e.updatedAt).toLocaleString('zh-TW') : '';
-        return [
-          idx + 1,
-          e.className || '未分班',
-          e.name,
-          e.score,
-          e.distance,
-          e.badgesCount || 0,
-          Number(e.attempts) || 1,
-          timeStr
-        ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',');
-      });
-
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const scopeTag = game.leaderboardClassFilter === 'all' ? '全校' : game.leaderboardClassFilter;
-      const dateStr = new Date().toISOString().slice(0, 10);
-      a.href = url;
-      a.download = `溪海國小遊戲成績單_${scopeTag}_${dateStr}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showStageToast(`📥 已匯出「${scopeTag}」成績單（共 ${sorted.length} 筆）！`);
-    }
-
-    // Callbacks invoked by the Firebase cloud sync module
-    window.onCloudLeaderboardUpdate = function (entries) {
-      game.leaderboard = Array.isArray(entries) ? entries : [];
+    // Cloud Sync Callbacks invoked by the Firebase module
+    window.onCloudLeaderboardUpdated = function(entries) {
+      if (!Array.isArray(entries)) return;
+      game.leaderboard = entries;
       saveLocalLeaderboard();
-      const topScore = game.leaderboard.reduce((max, e) => Math.max(max, Number(e.score) || 0), 0);
-      if (topScore > game.bestScore) {
-        game.bestScore = topScore;
-      }
+      syncBestScoreDisplay();
       updateClassFilterOptions();
-      updateHUD();
       renderLeaderboard();
-      if (game.teacherUnlocked) {
-        renderTeacherRecordList();
-      }
+      if (game.teacherUnlocked) renderTeacherRecordList();
     };
 
-    window.onCloudTeacherPinUpdate = function (pin) {
-      if (pin) {
-        game.teacherPin = String(pin).trim();
+    window.onCloudTeacherPinUpdated = function(pin) {
+      if (typeof pin === 'string' && pin.length >= 4) {
+        game.teacherPin = pin;
+        try { localStorage.setItem(LOCAL_PIN_KEY, pin); } catch (e) {}
       }
     };
 
     // =========================================================================
-    // 6.6 TEACHER ADMIN PANEL (HIDDEN ENTRY & PIN LOCKED)
+    // 7. HIDDEN TEACHER ADMIN PANEL & CSV EXPORT
     // =========================================================================
     function openTeacherModal() {
       if (game.status === 'playing') {
@@ -1423,116 +1435,84 @@
       }
       game.teacherUnlocked = false;
       game.teacherClearPending = null;
+      resetTeacherClearButtons();
+
       document.getElementById('teacherPinSection').classList.remove('hidden');
       document.getElementById('teacherPanelSection').classList.add('hidden');
       document.getElementById('teacherPinError').classList.add('hidden');
       const pinInput = document.getElementById('teacherPinInput');
-      if (pinInput) pinInput.value = '';
+      if (pinInput) {
+        pinInput.value = '';
+        setTimeout(() => pinInput.focus(), 60);
+      }
       document.getElementById('teacherOverlay').classList.remove('hidden-overlay');
-      if (pinInput) setTimeout(() => pinInput.focus(), 60);
     }
 
     function closeTeacherModal() {
       game.teacherUnlocked = false;
       game.teacherClearPending = null;
+      resetTeacherClearButtons();
       document.getElementById('teacherOverlay').classList.add('hidden-overlay');
-      const lbHidden = document.getElementById('leaderboardOverlay').classList.contains('hidden-overlay');
-      if (game.status === 'paused' && lbHidden) {
+      if (game.status === 'paused') {
         game.status = 'playing';
         document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
       }
     }
 
     function verifyTeacherPin() {
-      const pinInput = document.getElementById('teacherPinInput');
       const errEl = document.getElementById('teacherPinError');
+      const pinInput = document.getElementById('teacherPinInput');
       const now = Date.now();
 
-      // Prevent brute-force guessing with a 30-second cooldown after 3 wrong tries
       if (now < game.teacherLockUntil) {
-        const remainSec = Math.ceil((game.teacherLockUntil - now) / 1000);
-        if (errEl) {
-          errEl.textContent = `⏳ 密碼錯誤次數過多，請等待 ${remainSec} 秒後再試。`;
-          errEl.classList.remove('hidden');
-        }
+        const secs = Math.ceil((game.teacherLockUntil - now) / 1000);
+        errEl.textContent = `⏳ 輸入錯誤次數過多，請於 ${secs} 秒後再試。`;
+        errEl.classList.remove('hidden');
         return;
       }
 
       const entered = pinInput ? pinInput.value.trim() : '';
-
-      if (entered === game.teacherPin) {
+      if (entered && entered === game.teacherPin) {
         game.teacherUnlocked = true;
         game.teacherPinAttempts = 0;
-        game.teacherClearPending = null;
-        if (errEl) errEl.classList.add('hidden');
+        errEl.classList.add('hidden');
         document.getElementById('teacherPinSection').classList.add('hidden');
         document.getElementById('teacherPanelSection').classList.remove('hidden');
-        document.getElementById('pinChangeFeedback').classList.add('hidden');
-        resetTeacherClearButtons();
         renderTeacherRecordList();
       } else {
         game.teacherPinAttempts += 1;
         if (game.teacherPinAttempts >= 3) {
-          game.teacherLockUntil = now + 30000;
+          game.teacherLockUntil = Date.now() + 30000;
           game.teacherPinAttempts = 0;
-          if (errEl) {
-            errEl.textContent = '⏳ 連續錯誤 3 次，已暫時鎖定 30 秒。';
-            errEl.classList.remove('hidden');
-          }
-        } else if (errEl) {
-          errEl.textContent = `⚠️ 密碼錯誤，請再試一次！（還剩 ${3 - game.teacherPinAttempts} 次機會）`;
-          errEl.classList.remove('hidden');
-        }
-        if (pinInput) {
-          pinInput.value = '';
-          pinInput.focus();
-        }
-      }
-    }
-
-    function resetTeacherClearButtons() {
-      const clsBtn = document.getElementById('clearClassBtn');
-      const allBtn = document.getElementById('clearAllCloudBtn');
-      if (clsBtn) {
-        if (game.leaderboardClassFilter === 'all') {
-          clsBtn.textContent = '🗑️ 請先在排行榜選擇單一班級';
-          clsBtn.disabled = true;
-          clsBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          errEl.textContent = '🔒 連續輸入錯誤 3 次，已暫時鎖定 30 秒。';
         } else {
-          clsBtn.textContent = `🗑️ 清空「${game.leaderboardClassFilter}」成績`;
-          clsBtn.disabled = false;
-          clsBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          errEl.textContent = `⚠️ 密碼錯誤，請再試一次！（還剩 ${3 - game.teacherPinAttempts} 次機會）`;
         }
-      }
-      if (allBtn) {
-        allBtn.textContent = '🗑️ 清空全校所有成績';
+        errEl.classList.remove('hidden');
       }
     }
 
     function renderTeacherRecordList() {
-      const listEl = document.getElementById('teacherRecordList');
-      if (!listEl) return;
-      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
+      const container = document.getElementById('teacherRecordList');
+      if (!container) return;
+      const sorted = getSortedLeaderboard('score', game.leaderboardClassFilter);
       if (sorted.length === 0) {
-        listEl.innerHTML = '<div class="py-3 text-center text-gray-400 font-bold">目前無成績紀錄</div>';
+        container.innerHTML = '<div class="py-3 text-center text-gray-400 font-bold">目前無任何紀錄</div>';
         return;
       }
-      listEl.innerHTML = sorted.map(entry => {
-        const cls = entry.className || '未分班';
-        const safeDocId = escapeHtml(entry.docId || '');
-        const safeClass = escapeHtml(cls);
-        const safeName = escapeHtml(entry.name);
+      container.innerHTML = sorted.map((entry) => {
+        const cls = escapeHtml(entry.className || '未分班');
+        const name = escapeHtml(entry.name);
+        const safeClsArg = encodeURIComponent(entry.className || '未分班');
+        const safeNameArg = encodeURIComponent(entry.name);
         return `
           <div class="flex items-center justify-between py-1.5 px-1 gap-2">
-            <div class="truncate font-bold text-gray-800">
-              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 mr-1">${safeClass}</span>
-              ${safeName}（${entry.score}分）
+            <div class="truncate">
+              <span class="font-black text-emerald-800">[${cls}]</span>
+              <span class="font-bold text-gray-800">${name}</span>
+              <span class="text-gray-500">(${entry.score}分)</span>
             </div>
-            <button
-              type="button"
-              onclick="deleteSingleStudent('${safeDocId}', '${safeClass}', '${safeName}')"
-              class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded cursor-pointer shrink-0"
-            >
+            <button type="button" onclick="deleteSingleRecord('${safeClsArg}', '${safeNameArg}')" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 shrink-0 cursor-pointer">
               刪除
             </button>
           </div>
@@ -1540,65 +1520,77 @@
       }).join('');
     }
 
-    async function deleteSingleStudent(docId, className, name) {
+    async function deleteSingleRecord(encodedClass, encodedName) {
       if (!game.teacherUnlocked) return;
-      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.deleteRecord === 'function') {
-        await window.cloudLeaderboard.deleteRecord(docId, className, name);
-      }
+      const cls = decodeURIComponent(encodedClass);
+      const name = decodeURIComponent(encodedName);
+
       game.leaderboard = game.leaderboard.filter(
-        e => !(e.name === name && (e.className || '未分班') === className)
+        e => !(e.name === name && (e.className || '未分班') === cls)
       );
       saveLocalLeaderboard();
+      syncBestScoreDisplay();
       updateClassFilterOptions();
-      updateHUD();
       renderLeaderboard();
       renderTeacherRecordList();
-      showStageToast(`🧹 已移除「${className} ${name}」的成績紀錄`);
+
+      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.deleteRecord === 'function') {
+        await window.cloudLeaderboard.deleteRecord(cls, name);
+      }
+    }
+
+    function resetTeacherClearButtons() {
+      const classBtn = document.getElementById('clearClassBtn');
+      const allBtn = document.getElementById('clearAllCloudBtn');
+      if (classBtn) classBtn.textContent = '🗑️ 清空目前篩選班級';
+      if (allBtn) allBtn.textContent = '🗑️ 清空全校所有成績';
     }
 
     async function requestTeacherClear(scope) {
       if (!game.teacherUnlocked) return;
-      if (scope === 'class' && game.leaderboardClassFilter === 'all') return;
+      const classBtn = document.getElementById('clearClassBtn');
+      const allBtn = document.getElementById('clearAllCloudBtn');
+
+      if (scope === 'class' && game.leaderboardClassFilter === 'all') {
+        showStageToast('⚠️ 請先在排行榜選擇單一班級，或按「清空全校所有成績」');
+        return;
+      }
 
       if (game.teacherClearPending !== scope) {
         game.teacherClearPending = scope;
         resetTeacherClearButtons();
-        if (scope === 'class') {
-          const clsBtn = document.getElementById('clearClassBtn');
-          if (clsBtn) clsBtn.textContent = `⚠️ 再點一次確認清空「${game.leaderboardClassFilter}」`;
-        } else {
-          const allBtn = document.getElementById('clearAllCloudBtn');
-          if (allBtn) allBtn.textContent = '⚠️ 再點一次確認清空全校';
+        if (scope === 'class' && classBtn) {
+          classBtn.textContent = `⚠️ 再按一次確認清空「${game.leaderboardClassFilter}」`;
+        } else if (scope === 'all' && allBtn) {
+          allBtn.textContent = '⚠️ 再按一次確認清空全校成績';
         }
         return;
       }
 
+      // Confirmed second click
       game.teacherClearPending = null;
+      resetTeacherClearButtons();
 
       if (scope === 'class') {
         const targetClass = game.leaderboardClassFilter;
+        game.leaderboard = game.leaderboard.filter(e => (e.className || '未分班') !== targetClass);
         if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearClass === 'function') {
           await window.cloudLeaderboard.clearClass(targetClass);
         }
-        game.leaderboard = game.leaderboard.filter(e => (e.className || '未分班') !== targetClass);
-        game.leaderboardClassFilter = 'all';
-        saveLocalLeaderboard();
-        showStageToast(`🗑️ 已清空「${targetClass}」的所有成績！`);
+        showStageToast(`🧹 已清空「${targetClass}」成績`);
       } else {
+        game.leaderboard = [];
+        game.bestScore = 0;
         if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearAll === 'function') {
           await window.cloudLeaderboard.clearAll();
         }
-        game.leaderboard = [];
-        game.bestScore = 0;
-        game.leaderboardClassFilter = 'all';
-        saveLocalLeaderboard();
-        showStageToast('🗑️ 已清空全校共用排行榜！');
+        showStageToast('🧹 已清空全校排行榜成績');
       }
 
+      saveLocalLeaderboard();
+      syncBestScoreDisplay();
       updateClassFilterOptions();
-      updateHUD();
       renderLeaderboard();
-      resetTeacherClearButtons();
       renderTeacherRecordList();
     }
 
@@ -1607,153 +1599,208 @@
       const input = document.getElementById('newTeacherPinInput');
       const fb = document.getElementById('pinChangeFeedback');
       const newPin = input ? input.value.trim() : '';
-
-      if (newPin.length < 4) {
-        if (fb) {
-          fb.textContent = '⚠️ 新密碼至少需要 4 個字元喔！';
-          fb.className = 'text-[11px] font-bold mt-1 text-rose-600';
-          fb.classList.remove('hidden');
-        }
+      if (newPin.length < 4 || newPin.length > 12) {
+        fb.textContent = '⚠️ 請輸入 4～12 碼新密碼';
+        fb.className = 'text-[11px] font-bold mt-1 text-rose-600';
+        fb.classList.remove('hidden');
         return;
       }
-
       game.teacherPin = newPin;
+      try { localStorage.setItem(LOCAL_PIN_KEY, newPin); } catch (e) {}
       if (window.cloudLeaderboard && typeof window.cloudLeaderboard.saveTeacherPin === 'function') {
         await window.cloudLeaderboard.saveTeacherPin(newPin);
       }
-      if (input) input.value = '';
-      if (fb) {
-        fb.textContent = '✅ 教師密碼已更新並同步至所有裝置！';
-        fb.className = 'text-[11px] font-bold mt-1 text-emerald-700';
-        fb.classList.remove('hidden');
-      }
+      input.value = '';
+      fb.textContent = '✅ 新密碼已儲存並同步！';
+      fb.className = 'text-[11px] font-bold mt-1 text-emerald-700';
+      fb.classList.remove('hidden');
+    }
+
+    function exportLeaderboardCSV() {
+      if (!game.teacherUnlocked) return;
+      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter).slice(0, TOP_RANK_LIMIT);
+      const headers = ['名次', '班級', '學生姓名', '最高分數', '奔跑距離(m)', '榮譽徽章數', '挑戰次數', '更新時間'];
+      const rows = sorted.map((e, i) => {
+        const dt = e.updatedAt ? new Date(e.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
+        return [
+          i + 1,
+          e.className || '未分班',
+          e.name || '',
+          e.score || 0,
+          e.distance || 0,
+          `${e.badgesCount || 0}/4`,
+          Number(e.attempts) || 1,
+          dt
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const scopeTag = game.leaderboardClassFilter === 'all' ? '全校前10名' : `${game.leaderboardClassFilter}_前10名`;
+      a.href = url;
+      a.download = `溪海國小_與飛機賽跑_${scopeTag}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStageToast('📥 成績單 CSV 已下載！');
     }
 
     // =========================================================================
-    // 7. QUIZ REVIVE SYSTEM (Educational & Forgiving for Kids)
+    // 8. HUD, PARTICLES, POPUPS, QUIZ & GAME OVER
     // =========================================================================
+    function updateHUD() {
+      const heartsEl = document.getElementById('heartsDisplay');
+      if (heartsEl) {
+        heartsEl.textContent = '❤️'.repeat(Math.max(0, game.hearts)) + '🤍'.repeat(Math.max(0, game.maxHearts - game.hearts));
+      }
+      document.getElementById('scoreDisplay').textContent = game.score;
+      document.getElementById('distanceDisplay').textContent = `${Math.floor(game.distance)} m`;
+      if (game.score > game.bestScore) {
+        game.bestScore = game.score;
+        document.getElementById('bestScoreDisplay').textContent = game.bestScore;
+      }
+
+      const targets = { read: 3, eco: 3, tech: 3, global: 2 };
+      Object.keys(targets).forEach(key => {
+        const val = Math.min(game.badges[key], targets[key]);
+        const cntEl = document.getElementById(`cnt-${key}`);
+        const badgeEl = document.getElementById(`badge-${key}`);
+        if (cntEl) cntEl.textContent = `${val}/${targets[key]}`;
+        if (badgeEl) badgeEl.classList.toggle('unlocked', val >= targets[key]);
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 70 + Math.random() * 140;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7,
+          size: 3 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    function spawnPopup(x, y, text, color = '#15803d') {
+      popups.push({ x, y, text, color, life: 0.95 });
+    }
+
     function triggerReviveQuiz() {
       game.status = 'quiz';
       game.quizUsedCount += 1;
 
-      // Pick an unused question
-      let available = XIHAI_QUIZZES.map((_, idx) => idx).filter(i => !game.usedQuizIndices.includes(i));
-      if (available.length === 0) {
-        game.usedQuizIndices = [];
-        available = XIHAI_QUIZZES.map((_, idx) => idx);
+      const available = [];
+      for (let i = 0; i < XIHAI_QUIZZES.length; i++) {
+        if (!game.usedQuizIndices.includes(i)) available.push(i);
       }
-      const qIdx = available[Math.floor(Math.random() * available.length)];
+      const qIdx = available.length > 0
+        ? available[Math.floor(Math.random() * available.length)]
+        : Math.floor(Math.random() * XIHAI_QUIZZES.length);
       game.usedQuizIndices.push(qIdx);
       const quiz = XIHAI_QUIZZES[qIdx];
 
       document.getElementById('quizQuestion').textContent = quiz.q;
       const choicesEl = document.getElementById('quizChoices');
       const feedbackEl = document.getElementById('quizFeedback');
-      const contBtn = document.getElementById('quizContinueBtn');
+      const continueBtn = document.getElementById('quizContinueBtn');
 
       feedbackEl.classList.add('hidden');
-      contBtn.classList.add('hidden');
+      continueBtn.classList.add('hidden');
       choicesEl.innerHTML = '';
 
       quiz.choices.forEach((choiceText, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'quiz-choice text-sm sm:text-base';
+        btn.className = 'quiz-choice';
         btn.textContent = `${['A', 'B', 'C'][idx]}. ${choiceText}`;
-        btn.onclick = () => handleQuizAnswer(idx, quiz, btn);
+        btn.onclick = () => {
+          const allBtns = choicesEl.querySelectorAll('button');
+          allBtns.forEach((b, bi) => {
+            b.disabled = true;
+            if (bi === quiz.answer) b.classList.add('correct');
+            else if (bi === idx) b.classList.add('wrong');
+          });
+
+          const isRight = idx === quiz.answer;
+          if (isRight) {
+            playSound('correct');
+            game.hearts = 1;
+            game.score += 50;
+            game.hurtTimer = 2.0;
+            obstacles = [];
+            feedbackEl.textContent = `🎉 答對了！${quiz.explain}（恢復 1 顆 ❤️ + 50 分）`;
+            feedbackEl.className = 'rounded-xl p-2.5 text-xs sm:text-sm font-bold mb-3 bg-emerald-100 text-emerald-900 border border-emerald-300';
+            continueBtn.textContent = '💪 恢復活力，繼續奔跑！';
+            continueBtn.onclick = () => {
+              document.getElementById('quizOverlay').classList.add('hidden-overlay');
+              game.status = 'playing';
+              updateHUD();
+            };
+          } else {
+            playSound('gameover');
+            feedbackEl.textContent = `💡 差一點點！正確答案：${quiz.explain}`;
+            feedbackEl.className = 'rounded-xl p-2.5 text-xs sm:text-sm font-bold mb-3 bg-amber-100 text-amber-900 border border-amber-300';
+            continueBtn.textContent = '📊 查看本次成績單';
+            continueBtn.onclick = () => {
+              document.getElementById('quizOverlay').classList.add('hidden-overlay');
+              finishGame();
+            };
+          }
+          feedbackEl.classList.remove('hidden');
+          continueBtn.classList.remove('hidden');
+        };
         choicesEl.appendChild(btn);
       });
 
       document.getElementById('quizOverlay').classList.remove('hidden-overlay');
     }
 
-    function handleQuizAnswer(selectedIdx, quiz, clickedBtn) {
-      const buttons = document.querySelectorAll('#quizChoices .quiz-choice');
-      buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === quiz.answer) b.classList.add('correct');
-      });
-
-      const feedbackEl = document.getElementById('quizFeedback');
-      const contBtn = document.getElementById('quizContinueBtn');
-      feedbackEl.classList.remove('hidden');
-      contBtn.classList.remove('hidden');
-
-      if (selectedIdx === quiz.answer) {
-        playSound('correct');
-        game.hearts = Math.min(game.maxHearts, game.hearts + 1);
-        game.score += 50;
-        game.hurtTimer = 2.0; // safe grace period upon resume
-        obstacles = [];       // clear immediate hazards
-        feedbackEl.className = 'rounded-xl p-2.5 text-xs sm:text-sm font-bold mb-3 bg-emerald-100 text-emerald-900 border border-emerald-300';
-        feedbackEl.textContent = '🎉 ' + quiz.explain + '（恢復 1 顆活力 ❤️ + 50分！）';
-        contBtn.textContent = '💪 滿血復活，繼續奔跑！';
-        contBtn.onclick = () => {
-          document.getElementById('quizOverlay').classList.add('hidden-overlay');
-          game.status = 'playing';
-          updateHUD();
-        };
-      } else {
-        clickedBtn.classList.add('wrong');
-        playSound('gameover');
-        feedbackEl.className = 'rounded-xl p-2.5 text-xs sm:text-sm font-bold mb-3 bg-rose-100 text-rose-900 border border-rose-300';
-        feedbackEl.textContent = '💡 差一點點！正確答案是「' + quiz.choices[quiz.answer] + '」。' + quiz.explain;
-        contBtn.textContent = '📊 查看本次成績單';
-        contBtn.onclick = () => {
-          document.getElementById('quizOverlay').classList.add('hidden-overlay');
-          showGameOver();
-        };
-      }
-      updateHUD();
-    }
-
-    function showGameOver() {
+    function finishGame() {
       game.status = 'gameover';
-      if (game.score > game.bestScore) {
-        game.bestScore = game.score;
+      playSound('gameover');
+
+      const earned = [];
+      if (game.badges.read >= 3) earned.push('📚 愛閱小博士');
+      if (game.badges.eco >= 3) earned.push('🍓 綠旗小農夫');
+      if (game.badges.tech >= 3) earned.push('💧 智慧科技星');
+      if (game.badges.global >= 2) earned.push('✈️ 國際友誼星');
+
+      const endEmojiEl = document.getElementById('endEmoji');
+      const endTitleEl = document.getElementById('endTitle');
+      if (endEmojiEl) {
+        endEmojiEl.textContent = earned.length >= 3 ? '🏆' : (game.score >= 200 ? '🌟' : '🌱');
+      }
+      if (endTitleEl) {
+        endTitleEl.textContent = earned.length === 4
+          ? `太強了！${game.studentName} 收集滿四大徽章！`
+          : `表現很棒，${game.studentName}！`;
       }
 
       document.getElementById('finalScore').textContent = game.score;
-      document.getElementById('finalDistance').textContent = Math.floor(game.distance) + ' m';
+      document.getElementById('finalDistance').textContent = `${Math.floor(game.distance)} m`;
 
-      // Build earned badges
-      const earned = [];
-      if (game.badges.read >= 3)   earned.push('📚 愛閱小博士');
-      if (game.badges.eco >= 3)    earned.push('🍓 綠旗小農夫');
-      if (game.badges.tech >= 3)   earned.push('💧 智慧科技星');
-      if (game.badges.global >= 2) earned.push('✈️ 國際小尖兵');
+      const badgesContainer = document.getElementById('finalBadges');
+      badgesContainer.innerHTML = earned.length > 0
+        ? earned.map(b => `<span class="px-2.5 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800">${b}</span>`).join('')
+        : '<span class="text-gray-500">繼續加油，下次一定能解鎖徽章喔！🌱</span>';
 
-      // Record student score & compute live rank
       const result = recordStudentScore(earned.length);
       updateHUD();
 
       const rankEl = document.getElementById('endRankText');
       if (rankEl) {
-        rankEl.textContent = `🏅 ${game.studentName}，你目前在排行榜第 ${result.rank} 名（共 ${game.leaderboard.length} 位同學參賽）！`;
-      }
-
-      const badgesContainer = document.getElementById('finalBadges');
-      if (earned.length === 0) {
-        badgesContainer.innerHTML = '<span class="px-2.5 py-1 rounded-full bg-white text-emerald-800 border border-emerald-200">🌱 溪海活力新星（再多收集寶物就能解鎖徽章喔！）</span>';
-      } else {
-        badgesContainer.innerHTML = earned.map(b =>
-          `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">${b}</span>`
-        ).join('');
-      }
-
-      // Dynamic encouraging message
-      const titleEl = document.getElementById('endTitle');
-      const emojiEl = document.getElementById('endEmoji');
-      if (titleEl && emojiEl) {
-        if (earned.length === 4) {
-          emojiEl.textContent = '👑';
-          titleEl.textContent = '溪海全能四冠王！';
-        } else if (game.score >= 300) {
-          emojiEl.textContent = '🏆';
-          titleEl.textContent = '太強了！與飛機並肩齊飛！';
+        if (result.inTop10) {
+          rankEl.textContent = `🏆 恭喜 ${game.studentName} 進入全校前 ${TOP_RANK_LIMIT} 名！目前第 ${result.rank} 名！`;
         } else {
-          emojiEl.textContent = '🌟';
-          titleEl.textContent = '表現很棒，溪海小農夫！';
+          rankEl.textContent = `💪 ${game.studentName} 加油！距離全校前 ${TOP_RANK_LIMIT} 名還差 ${result.pointsToTop10} 分！`;
         }
       }
 
@@ -1761,885 +1808,710 @@
     }
 
     // =========================================================================
-    // 8. HUD UPDATES
+    // 9. PHYSICS & UPDATE LOOP
     // =========================================================================
-    function updateHUD() {
-      document.getElementById('scoreDisplay').textContent = game.score;
-      document.getElementById('bestScoreDisplay').textContent = game.bestScore;
-      document.getElementById('distanceDisplay').textContent = Math.floor(game.distance) + ' m';
-
-      let heartsStr = '';
-      for (let i = 0; i < game.maxHearts; i++) {
-        heartsStr += i < game.hearts ? '❤️' : '🤍';
-      }
-      document.getElementById('heartsDisplay').textContent = heartsStr;
-
-      // Update 4 pillar badges
-      updateBadgeUI('read', game.badges.read, 3);
-      updateBadgeUI('eco', game.badges.eco, 3);
-      updateBadgeUI('tech', game.badges.tech, 3);
-      updateBadgeUI('global', game.badges.global, 2);
-    }
-
-    function updateBadgeUI(key, val, target) {
-      const el = document.getElementById('badge-' + key);
-      const cnt = document.getElementById('cnt-' + key);
-      if (cnt) cnt.textContent = `${Math.min(val, target)}/${target}`;
-      if (el) {
-        if (val >= target) el.classList.add('unlocked');
-        else el.classList.remove('unlocked');
-      }
-    }
-
-    // =========================================================================
-    // 9. PARTICLES & POPUPS
-    // =========================================================================
-    function spawnParticles(x, y, color, count) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x,
-          y,
-          vx: (Math.random() - 0.5) * 190,
-          vy: -60 - Math.random() * 140,
-          r: 3 + Math.random() * 4,
-          color,
-          life: 0.45 + Math.random() * 0.35
-        });
-      }
-    }
-
-    function spawnPopup(x, y, text, color) {
-      popups.push({
-        x,
-        y,
-        text,
-        color,
-        life: 0.95
-      });
-    }
-
-    // =========================================================================
-    // 10. PHYSICS & UPDATE LOOP (Delta-Time Based)
-    // =========================================================================
-    const MILESTONE_YEARS = [
-      { dist: 80,  year: '1957', title: '獨立設校' },
-      { dist: 180, year: '1991', title: '中央廚房' },
-      { dist: 280, year: '2010', title: '玉山圖書館' },
-      { dist: 380, year: '2017', title: '韓國姊妹校' },
-      { dist: 480, year: '2023', title: '生態綠旗' },
-      { dist: 600, year: '2027', title: '溪海70週年' }
-    ];
-
-    function update(dt) {
+    function updateGame(dt) {
       game.worldTime += dt;
 
-      // Clouds & airplane always gently animate even on start screen
+      // Ambient airplane flying across the sky
+      plane.x += (plane.speed + (game.status === 'playing' ? 18 : 0)) * dt;
+      plane.bob = Math.sin(game.worldTime * 3) * 4;
+      if (plane.x > W + 240) {
+        plane.x = -220;
+        plane.y = 38 + Math.random() * 44;
+      }
+
+      // Clouds drift
       clouds.forEach(c => {
         c.x -= c.speed * dt;
-        if (c.x < -110) c.x = W + 90;
+        if (c.x < -90) {
+          c.x = W + 70;
+          c.y = 24 + Math.random() * (H * 0.25);
+        }
       });
-
-      plane.bob += dt * 2.4;
-      plane.x += (game.status === 'playing' ? plane.speed * 1.15 : plane.speed * 0.65) * dt;
-      if (plane.x > W + 240) {
-        plane.x = -190;
-        plane.y = 38 + Math.random() * (H * 0.16);
-      }
 
       if (game.status !== 'playing') return;
 
-      // Speed ramps gently with distance
-      const sprintBoost = game.invincibleTimer > 0 ? 130 : 0;
-      const targetBase = Math.min(game.maxSpeed, game.baseSpeed + game.distance * 0.28);
-      game.speed = targetBase + sprintBoost;
+      // Speed & stage progression
+      const boost = game.invincibleTimer > 0 ? 115 : 0;
+      const targetSpeed = Math.min(game.maxSpeed, game.baseSpeed + game.distance * 0.22);
+      game.speed = targetSpeed + boost;
 
-      // Distance & Stage progression
-      const prevDist = game.distance;
-      game.distance += (game.speed * dt) / 28;
+      const distDelta = (game.speed * dt) / 14;
+      game.distance += distDelta;
 
-      if (game.distance >= 220 && game.stageIndex === 0) {
+      // Stage transitions
+      if (game.stageIndex === 0 && game.distance >= 200) {
         game.stageIndex = 1;
-        showStageToast('📚 第二站：玉山圖書館與智慧農園！');
-      } else if (game.distance >= 460 && game.stageIndex === 1) {
+        showStageToast('📚 進入第二站：玉山圖書館與智慧農園！');
+      } else if (game.stageIndex === 1 && game.distance >= 450) {
         game.stageIndex = 2;
-        showStageToast('🎉 第三站：展翼飛向溪海 70 週年！');
+        showStageToast('✈️ 進入第三站：溪海 70 週年夕陽跑道！');
       }
 
-      // Spawn historical milestone signs
-      MILESTONE_YEARS.forEach(m => {
-        if (prevDist < m.dist && game.distance >= m.dist) {
-          milestones.push({ x: W + 80, year: m.year, title: m.title });
-        }
-      });
+      // Spawn milestone signs
+      if (
+        game.nextMilestoneIdx < MILESTONE_SIGNS.length &&
+        game.distance >= MILESTONE_SIGNS[game.nextMilestoneIdx].dist
+      ) {
+        const m = MILESTONE_SIGNS[game.nextMilestoneIdx];
+        milestones.push({ x: W + 40, year: m.year, label: m.label });
+        game.nextMilestoneIdx += 1;
+      }
 
       // Timers
       if (game.invincibleTimer > 0) game.invincibleTimer = Math.max(0, game.invincibleTimer - dt);
       if (game.hurtTimer > 0) game.hurtTimer = Math.max(0, game.hurtTimer - dt);
 
       // Player physics
-      const gravity = 1520;
-      player.vy += gravity * dt;
+      player.vy += 1550 * dt;
       player.y += player.vy * dt;
-
       if (player.y >= groundY - player.h) {
-        if (!player.onGround) {
-          spawnParticles(player.x + player.w * 0.5, groundY, '#86efac', 4);
-        }
         player.y = groundY - player.h;
         player.vy = 0;
         player.onGround = true;
         player.jumpsLeft = 2;
       }
+      if (player.onGround) {
+        player.runCycle += dt * (game.speed / 24);
+      }
 
-      player.runCycle += dt * (game.speed / 26);
-
-      // Background flowers scroll
+      // Flowers & ground scenery scroll
       flowers.forEach(f => {
         f.x -= game.speed * 0.55 * dt;
-        if (f.x < -30) {
-          f.x = W + 20 + Math.random() * 50;
-        }
+        if (f.x < -30) f.x = W + 20 + Math.random() * 40;
       });
 
-      // Milestones scroll
-      for (let i = milestones.length - 1; i >= 0; i--) {
-        milestones[i].x -= game.speed * dt;
-        if (milestones[i].x < -120) milestones.splice(i, 1);
-      }
+      milestones.forEach(m => { m.x -= game.speed * 0.72 * dt; });
+      milestones = milestones.filter(m => m.x > -140);
 
-      // Spawn Obstacles
+      // Spawn obstacles
       game.spawnObstacleTimer -= dt;
       if (game.spawnObstacleTimer <= 0) {
-        const type = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        const obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
         obstacles.push({
-          ...type,
+          ...obsType,
           x: W + 40,
-          y: groundY - type.h
+          y: groundY - obsType.h
         });
-        // Comfortable spacing for kids
         const minGap = Math.max(1.05, 1.85 - game.distance * 0.0012);
-        game.spawnObstacleTimer = minGap + Math.random() * 0.85;
+        game.spawnObstacleTimer = minGap + Math.random() * 0.9;
       }
 
-      // Spawn Collectibles
+      // Spawn collectible items
       game.spawnItemTimer -= dt;
       if (game.spawnItemTimer <= 0) {
-        // 8% chance for Eco Green Flag power-up
+        // Rare flag chance (~8%)
         const isFlag = Math.random() < 0.08 && game.invincibleTimer <= 0;
-        const pool = ITEM_TYPES.filter(t => t.id !== 'flag');
-        const type = isFlag
-          ? ITEM_TYPES.find(t => t.id === 'flag')
+        const pool = ITEM_TYPES.filter(it => it.id !== 'flag');
+        const itemType = isFlag
+          ? ITEM_TYPES.find(it => it.id === 'flag')
           : pool[Math.floor(Math.random() * pool.length)];
 
-        // Place at reachable heights (ground, low jump, or double jump arc)
-        const heights = [groundY - 46, groundY - 102, groundY - 148];
+        const heights = [groundY - 46, groundY - 96, groundY - 140];
         const yPos = heights[Math.floor(Math.random() * heights.length)];
 
         items.push({
-          ...type,
-          x: W + 50,
+          ...itemType,
+          x: W + 40,
           y: yPos,
           baseY: yPos,
           phase: Math.random() * Math.PI * 2,
-          r: 20
+          size: 34
         });
-        game.spawnItemTimer = 0.72 + Math.random() * 0.65;
+        game.spawnItemTimer = 0.75 + Math.random() * 0.65;
       }
 
-      // Update Obstacles & Check Collision
+      // Forgiving player hitbox
+      const px = player.x + 10;
+      const py = player.y + 8;
+      const pw = player.w - 20;
+      const ph = player.h - 12;
+
+      // Update & check items
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.x -= game.speed * dt;
+        it.y = it.baseY + Math.sin(game.worldTime * 5 + it.phase) * 5;
+
+        if (
+          px < it.x + it.size &&
+          px + pw > it.x &&
+          py < it.y + it.size &&
+          py + ph > it.y
+        ) {
+          game.score += it.points;
+          if (it.pillar === 'flag') {
+            game.invincibleTimer = 5.5;
+            playSound('flag');
+            spawnPopup(it.x, it.y - 8, '🚩 生態綠旗無敵衝刺！', '#15803d');
+            spawnParticles(it.x + 16, it.y + 16, '#4ade80', 14);
+          } else {
+            if (game.badges[it.pillar] !== undefined) {
+              game.badges[it.pillar] += 1;
+            }
+            playSound('collect');
+            spawnPopup(it.x, it.y - 6, `+${it.points} ${it.label}`, it.color);
+            spawnParticles(it.x + 16, it.y + 16, it.color, 7);
+          }
+          items.splice(i, 1);
+          updateHUD();
+        } else if (it.x < -60) {
+          items.splice(i, 1);
+        }
+      }
+
+      // Update & check obstacles
       for (let i = obstacles.length - 1; i >= 0; i--) {
-        const o = obstacles[i];
-        o.x -= game.speed * dt;
+        const ob = obstacles[i];
+        ob.x -= game.speed * dt;
 
-        // Forgiving hitbox
-        const hitX = player.x + 10 < o.x + o.w - 6 && player.x + player.w - 10 > o.x + 6;
-        const hitY = player.y + 10 < o.y + o.h - 4 && player.y + player.h - 4 > o.y + 8;
-
-        if (hitX && hitY) {
+        if (
+          px < ob.x + ob.w - 6 &&
+          px + pw > ob.x + 6 &&
+          py < ob.y + ob.h - 4 &&
+          py + ph > ob.y + 6
+        ) {
           if (game.invincibleTimer > 0) {
-            // Eco-Flag smashes through trash!
-            spawnParticles(o.x + o.w / 2, o.y + o.h / 2, '#4ade80', 12);
-            spawnPopup(o.x, o.y - 10, '綠旗淨灘 +15!', '#16a34a');
+            // Smash obstacle during Green Flag dash!
             game.score += 15;
+            spawnPopup(ob.x, ob.y - 10, '💥 清除垃圾 +15', '#15803d');
+            spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, '#facc15', 10);
             playSound('collect');
             obstacles.splice(i, 1);
-            continue;
+            updateHUD();
           } else if (game.hurtTimer <= 0) {
             game.hearts -= 1;
-            game.hurtTimer = 1.6;
+            game.hurtTimer = 1.4;
             playSound('hit');
-            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f87171', 12);
-            spawnPopup(player.x, player.y - 12, '哎呀！小心垃圾', '#dc2626');
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f43f5e', 10);
+            spawnPopup(player.x, player.y - 12, '哎呀！小心垃圾！', '#dc2626');
             obstacles.splice(i, 1);
             updateHUD();
 
             if (game.hearts <= 0) {
-              // Give up to 2 quiz revive chances per run!
               if (game.quizUsedCount < 2) {
                 triggerReviveQuiz();
               } else {
-                playSound('gameover');
-                showGameOver();
+                finishGame();
               }
               return;
             }
-            continue;
           }
+        } else if (ob.x < -60) {
+          obstacles.splice(i, 1);
         }
-
-        if (o.x + o.w < -40) obstacles.splice(i, 1);
       }
 
-      // Update Collectibles & Check Pickup
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        it.x -= game.speed * dt;
-        it.phase += dt * 4;
-        it.y = it.baseY + Math.sin(it.phase) * 6;
-
-        const dx = (player.x + player.w / 2) - it.x;
-        const dy = (player.y + player.h / 2) - it.y;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist < it.r + 24) {
-          game.score += it.points;
-          spawnParticles(it.x, it.y, it.color, 10);
-
-          if (it.pillar === 'flag') {
-            game.invincibleTimer = 5.5;
-            playSound('flag');
-            spawnPopup(it.x, it.y - 16, '🚩 綠旗無敵衝刺！', '#15803d');
-            showStageToast('🚩 啟動台美生態綠旗無敵衝刺！');
-          } else {
-            playSound('collect');
-            spawnPopup(it.x, it.y - 12, `${it.label} +${it.points}`, it.color);
-            if (game.badges[it.pillar] !== undefined) {
-              const prev = game.badges[it.pillar];
-              game.badges[it.pillar] += 1;
-              const target = it.pillar === 'global' ? 2 : 3;
-              if (prev < target && game.badges[it.pillar] === target) {
-                const names = {
-                  read: '📚 解鎖「愛閱小博士」徽章！',
-                  eco: '🍓 解鎖「綠旗小農夫」徽章！',
-                  tech: '💧 解鎖「智慧科技星」徽章！',
-                  global: '✈️ 解鎖「國際小尖兵」徽章！'
-                };
-                showStageToast(names[it.pillar]);
-                playSound('correct');
-              }
-            }
-          }
-
-          items.splice(i, 1);
-          updateHUD();
-          continue;
-        }
-
-        if (it.x < -50) items.splice(i, 1);
-      }
-
-      // Update Particles
+      // Particles & popups
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 420 * dt;
+        p.vy += 320 * dt;
         p.life -= dt;
         if (p.life <= 0) particles.splice(i, 1);
       }
-
-      // Update Popups
       for (let i = popups.length - 1; i >= 0; i--) {
         const pop = popups[i];
-        pop.y -= 48 * dt;
+        pop.y -= 42 * dt;
         pop.life -= dt;
         if (pop.life <= 0) popups.splice(i, 1);
       }
 
-      // Update Distance Display smoothly
-      document.getElementById('distanceDisplay').textContent = Math.floor(game.distance) + ' m';
+      // Update distance & score HUD smoothly
+      document.getElementById('distanceDisplay').textContent = `${Math.floor(game.distance)} m`;
     }
 
     // =========================================================================
-    // 11. CANVAS RENDERING (Storybook Xihai Campus & Farmland)
+    // 10. CANVAS RENDERING
     // =========================================================================
-    function drawSky() {
+    function drawSkyAndScenery() {
       const grad = ctx.createLinearGradient(0, 0, 0, groundY);
       if (game.stageIndex === 0) {
-        // Morning sunny blue
-        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0, '#7dd3fc');
         grad.addColorStop(1, '#e0f2fe');
       } else if (game.stageIndex === 1) {
-        // Warm afternoon
-        grad.addColorStop(0, '#60a5fa');
-        grad.addColorStop(0.65, '#bae6fd');
-        grad.addColorStop(1, '#fef3c7');
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(1, '#fef9c3');
       } else {
-        // 70th Anniversary Golden Sunset
         grad.addColorStop(0, '#fb923c');
         grad.addColorStop(0.55, '#fde68a');
-        grad.addColorStop(1, '#fef9c3');
+        grad.addColorStop(1, '#fef3c7');
       }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, groundY);
 
       // Sun
       ctx.save();
-      const sunX = W * 0.84;
-      const sunY = H * 0.19;
       ctx.fillStyle = game.stageIndex === 2 ? '#f97316' : '#fde047';
       ctx.beginPath();
-      ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, 38 + Math.sin(game.worldTime * 2) * 3, 0, Math.PI * 2);
+      ctx.arc(W - 68, 56, 26, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-    }
 
-    function drawClouds() {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      // Clouds
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       clouds.forEach(c => {
         ctx.save();
         ctx.translate(c.x, c.y);
         ctx.scale(c.scale, c.scale);
         ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
-        ctx.arc(22, -6, 24, 0, Math.PI * 2);
-        ctx.arc(46, 0, 18, 0, Math.PI * 2);
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.arc(18, -6, 22, 0, Math.PI * 2);
+        ctx.arc(38, 0, 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
-    }
 
-    function drawAirplane() {
-      const px = plane.x;
-      const py = plane.y + Math.sin(plane.bob) * 5;
-
-      ctx.save();
-      // Contrail
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.moveTo(px - 10, py + 2);
-      ctx.lineTo(px - 120, py + 4);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Cute trailing banner
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#366948';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(px - 118, py - 11, 92, 22, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#366948';
-      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('溪海 70 展翼飛', px - 72, py);
-
-      // Airplane body
-      ctx.translate(px, py);
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(18, 0, 24, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Tail fin
-      ctx.fillStyle = '#0284c7';
-      ctx.beginPath();
-      ctx.moveTo(-2, -2);
-      ctx.lineTo(-10, -14);
-      ctx.lineTo(4, -5);
-      ctx.closePath();
-      ctx.fill();
-
-      // Wing
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.moveTo(12, 2);
-      ctx.lineTo(2, 14);
-      ctx.lineTo(24, 3);
-      ctx.closePath();
-      ctx.fill();
-
-      // Cockpit window
-      ctx.fillStyle = '#0369a1';
-      ctx.beginPath();
-      ctx.arc(32, -2, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function drawBackgroundHillsAndCampus() {
-      // Distant soft green hills
-      ctx.fillStyle = '#86efac';
+      // Distant hills
+      ctx.fillStyle = game.stageIndex === 2 ? '#86efac' : '#bbf7d0';
       ctx.beginPath();
       ctx.moveTo(0, groundY);
       for (let x = 0; x <= W + 60; x += 60) {
-        const y = groundY - 42 - Math.sin((x + game.distance * 8) * 0.008) * 18;
+        const y = groundY - 26 - Math.sin(x * 0.01 + game.worldTime * 0.4) * 14;
         ctx.lineTo(x, y);
       }
       ctx.lineTo(W, groundY);
       ctx.closePath();
       ctx.fill();
 
-      // Stylized Xihai Campus Building Silhouette (slow parallax)
-      const bldgX = W - ((game.distance * 14) % (W + 260));
-      ctx.save();
-      ctx.translate(bldgX, groundY - 68);
-      // Main building
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(0, 14, 110, 54);
-      // Roof (Eco-green)
-      ctx.fillStyle = '#366948';
-      ctx.beginPath();
-      ctx.moveTo(-6, 16);
-      ctx.lineTo(55, -8);
-      ctx.lineTo(116, 16);
-      ctx.closePath();
-      ctx.fill();
-      // Windows
-      ctx.fillStyle = '#7dd3fc';
-      for (let wx = 12; wx < 95; wx += 24) {
-        ctx.fillRect(wx, 26, 14, 14);
-      }
-      // School label
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('溪海國小', 55, 10);
-      ctx.restore();
+      // Airplane with "溪海 70 展翼飛" banner
+      drawAirplane(plane.x, plane.y + plane.bob);
 
-      // Midground flowers & rice stalks
-      flowers.forEach(f => {
+      // Milestone signs
+      milestones.forEach(m => {
         ctx.save();
-        ctx.translate(f.x, groundY - 2);
-        if (f.kind === 'lily') {
-          // Calla Lily (海芋)
-          ctx.strokeStyle = '#15803d';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(0, -18);
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.ellipse(0, -20, 6, 8, -0.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#facc15';
-          ctx.fillRect(-1.5, -24, 3, 7);
-        } else if (f.kind === 'rice') {
-          // Rice stalk (桃園3號香米)
-          ctx.strokeStyle = '#ca8a04';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(4, -14, 10, -18);
-          ctx.stroke();
-          ctx.fillStyle = '#eab308';
-          ctx.beginPath();
-          ctx.arc(10, -18, 4, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // Grass tuft
-          ctx.strokeStyle = '#22c55e';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, 0); ctx.lineTo(-5, -10);
-          ctx.moveTo(0, 0); ctx.lineTo(0, -13);
-          ctx.moveTo(0, 0); ctx.lineTo(5, -10);
-          ctx.stroke();
-        }
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(m.x + 28, groundY - 52, 6, 52);
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(m.x - 16, groundY - 82, 96, 36, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 11px "Fredoka", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(m.year, m.x + 32, groundY - 67);
+        ctx.fillStyle = '#166534';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillText(m.label, m.x + 32, groundY - 53);
         ctx.restore();
       });
-    }
 
-    function drawGround() {
-      // Lush green grass strip
+      // Ground & track
       ctx.fillStyle = '#4ade80';
       ctx.fillRect(0, groundY, W, 14);
-
-      // Warm campus PU running track / earth path
       ctx.fillStyle = '#d97706';
       ctx.fillRect(0, groundY + 14, W, H - groundY - 14);
 
-      // Track white dashed lines scrolling
-      const offset = (game.distance * 28) % 64;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-      for (let x = -offset; x < W; x += 64) {
-        ctx.fillRect(x, groundY + 34, 32, 4);
+      // Track lane dashes
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      const dashOffset = (game.distance * 18) % 64;
+      for (let x = -dashOffset; x < W + 64; x += 64) {
+        ctx.fillRect(x, groundY + 30, 32, 4);
       }
 
-      // Draw Milestone Signs
-      milestones.forEach(m => {
-        ctx.save();
-        ctx.translate(m.x, groundY);
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(-3, -52, 6, 52);
-        ctx.fillStyle = '#faf6ef';
-        ctx.strokeStyle = '#366948';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(-42, -74, 84, 32, 8);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#b45309';
-        ctx.font = 'bold 11px Fredoka, sans-serif';
+      // Flowers & crops along edge of track
+      flowers.forEach(f => {
+        ctx.font = '18px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(m.year, 0, -61);
-        ctx.fillStyle = '#1f2937';
-        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
-        ctx.fillText(m.title, 0, -48);
-        ctx.restore();
+        const icon = f.kind === 'lily' ? '🌷' : (f.kind === 'rice' ? '🌾' : '🌱');
+        ctx.fillText(icon, f.x, groundY + 6);
       });
     }
 
-    function drawPlayer() {
-      // Blink when recently hurt
-      if (game.hurtTimer > 0 && Math.floor(game.worldTime * 14) % 2 === 0) return;
-
+    function drawAirplane(x, y) {
       ctx.save();
+      ctx.translate(x, y);
+
+      // Trailing banner rope & cloth
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(-34, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-132, -13, 98, 26, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#15803d';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('溪海 70 展翼飛', -83, 0);
+
+      // Airplane fuselage
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(8, 0, 24, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tail fin
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.moveTo(-12, -4);
+      ctx.lineTo(-20, -16);
+      ctx.lineTo(-6, -7);
+      ctx.closePath();
+      ctx.fill();
+
+      // Wing
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(4, 2);
+      ctx.lineTo(-6, 14);
+      ctx.lineTo(14, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cockpit window
+      ctx.fillStyle = '#0ea5e9';
+      ctx.beginPath();
+      ctx.arc(20, -2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      ctx.save();
+
+      // Hurt blink effect
+      if (game.hurtTimer > 0 && Math.floor(game.hurtTimer * 12) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+
       const cx = player.x + player.w / 2;
       const cy = player.y + player.h / 2;
 
+      // Green Flag invincible aura
+      if (game.invincibleTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.28)';
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34 + Math.sin(game.worldTime * 14) * 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Ground shadow
-      const shadowScale = Math.max(0.35, 1 - (groundY - (player.y + player.h)) / 180);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      const shadowScale = Math.max(0.4, 1 - (groundY - (player.y + player.h)) / 180);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
       ctx.beginPath();
       ctx.ellipse(cx, groundY + 4, 18 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Eco-Flag Invincible Aura
-      if (game.invincibleTimer > 0) {
-        ctx.fillStyle = 'rgba(74, 222, 128, 0.32)';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 36 + Math.sin(game.worldTime * 12) * 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#22c55e';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-
-      ctx.translate(player.x, player.y);
-
-      const legSwing = player.onGround ? Math.sin(player.runCycle) * 10 : 7;
-
-      // Backpack
-      ctx.fillStyle = game.avatar === 'boy' ? '#0284c7' : '#f43f5e';
-      ctx.beginPath();
-      ctx.roundRect(2, 22, 12, 18, 4);
-      ctx.fill();
-
-      // Legs
+      // Legs animation
+      const swing = player.onGround ? Math.sin(player.runCycle * 2) * 9 : 7;
       ctx.strokeStyle = '#1e3a8a';
       ctx.lineWidth = 6;
       ctx.lineCap = 'round';
-      // Back leg
       ctx.beginPath();
-      ctx.moveTo(20, 40);
-      ctx.lineTo(20 - legSwing, 53);
-      ctx.stroke();
-      // Front leg
-      ctx.beginPath();
-      ctx.moveTo(25, 40);
-      ctx.lineTo(25 + legSwing, 53);
+      ctx.moveTo(cx - 5, player.y + 38);
+      ctx.lineTo(cx - 5 - swing, player.y + 53);
+      ctx.moveTo(cx + 5, player.y + 38);
+      ctx.lineTo(cx + 5 + swing, player.y + 53);
       ctx.stroke();
 
-      // Body (Xihai school sports shirt)
-      ctx.fillStyle = game.avatar === 'boy' ? '#22c55e' : '#fbbf24';
+      // Shirt / Body
+      ctx.fillStyle = game.avatar === 'girl' ? '#f43f5e' : '#16a34a';
       ctx.beginPath();
-      ctx.roundRect(11, 22, 23, 22, 7);
+      ctx.roundRect(cx - 13, player.y + 21, 26, 20, 8);
       ctx.fill();
-
-      // Arm swinging
-      ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(24, 27);
-      ctx.lineTo(24 - legSwing * 0.8, 36);
-      ctx.stroke();
 
       // Head
-      ctx.fillStyle = '#fed7aa';
+      ctx.fillStyle = '#fde68a';
       ctx.beginPath();
-      ctx.arc(24, 14, 13, 0, Math.PI * 2);
+      ctx.arc(cx, player.y + 13, 13, 0, Math.PI * 2);
       ctx.fill();
 
-      // School Cap (Yellow for boy, Green for girl)
-      ctx.fillStyle = game.avatar === 'boy' ? '#facc15' : '#16a34a';
-      ctx.beginPath();
-      ctx.arc(24, 11, 13.5, Math.PI, 0);
-      ctx.fill();
-      // Cap visor
-      ctx.fillRect(24, 8, 16, 4);
+      // Cap / Ribbon
+      if (game.avatar === 'girl') {
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(cx, player.y + 9, 13, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(cx - 12, player.y + 10, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(cx, player.y + 9, 13, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(cx, player.y + 6, 17, 4);
+      }
 
-      // Cute eyes & smile
+      // Cheerful eyes
       ctx.fillStyle = '#1f2937';
       ctx.beginPath();
-      ctx.arc(29, 14, 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(28, 17, 3.5, 0.1, Math.PI * 0.75);
-      ctx.stroke();
-
-      // Cheek blush
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
-      ctx.beginPath();
-      ctx.arc(25, 17, 2.5, 0, Math.PI * 2);
+      ctx.arc(cx + 5, player.y + 13, 2, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
 
     function drawEntities() {
-      // Draw Obstacles
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      obstacles.forEach(o => {
-        ctx.save();
-        // Subtle danger shadow
-        ctx.fillStyle = 'rgba(220, 38, 38, 0.16)';
-        ctx.beginPath();
-        ctx.ellipse(o.x + o.w / 2, groundY + 3, o.w * 0.48, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.font = '32px sans-serif';
-        ctx.fillText(o.emoji, o.x + o.w / 2, o.y + o.h / 2 + 2);
-        ctx.restore();
-      });
-
-      // Draw Collectibles
+      // Collectibles
       items.forEach(it => {
         ctx.save();
-        // Glowing halo
-        ctx.fillStyle = it.pillar === 'flag'
-          ? 'rgba(74, 222, 128, 0.35)'
-          : 'rgba(255, 255, 255, 0.75)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.beginPath();
-        ctx.arc(it.x, it.y, it.r + 3, 0, Math.PI * 2);
+        ctx.arc(it.x + it.size / 2, it.y + it.size / 2, 18, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.strokeStyle = it.color;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
         ctx.font = '24px sans-serif';
-        ctx.fillText(it.emoji, it.x, it.y + 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.emoji, it.x + it.size / 2, it.y + it.size / 2 + 1);
         ctx.restore();
       });
 
-      // Draw Particles
+      // Obstacles
+      obstacles.forEach(ob => {
+        ctx.save();
+        ctx.font = '32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(ob.emoji, ob.x + ob.w / 2, ob.y + ob.h + 2);
+        ctx.restore();
+      });
+
+      // Particles
       particles.forEach(p => {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
 
-      // Draw Floating Score Popups
+      // Floating Score Popups
       popups.forEach(pop => {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, pop.life);
-        ctx.font = '900 15px "Noto Sans TC", sans-serif';
+        ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+        ctx.font = '900 14px "Fredoka", "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3;
         ctx.strokeStyle = '#ffffff';
         ctx.strokeText(pop.text, pop.x, pop.y);
         ctx.fillStyle = pop.color;
         ctx.fillText(pop.text, pop.x, pop.y);
         ctx.restore();
       });
+
+      // Invincible timer bar at top-right of canvas
+      if (game.invincibleTimer > 0 && game.status === 'playing') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.roundRect(W - 148, 12, 134, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        const ratio = Math.min(1, game.invincibleTimer / 5.5);
+        ctx.beginPath();
+        ctx.roundRect(W - 144, 16, 126 * ratio, 16, 8);
+        ctx.fill();
+        ctx.fillStyle = '#14532d';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🚩 綠旗無敵衝刺', W - 81, 28);
+        ctx.restore();
+      }
     }
 
-    function render() {
+    let lastFrameTime = 0;
+    function gameLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      updateGame(dt);
+
       ctx.clearRect(0, 0, W, H);
-      drawSky();
-      drawClouds();
-      drawAirplane();
-      drawBackgroundHillsAndCampus();
-      drawGround();
+      drawSkyAndScenery();
       drawEntities();
       drawPlayer();
-    }
 
-    // =========================================================================
-    // 12. MAIN ANIMATION LOOP
-    // =========================================================================
-    let lastTime = 0;
-    function gameLoop(timestamp) {
-      if (!lastTime) lastTime = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
-      lastTime = timestamp;
-
-      update(dt);
-      render();
       requestAnimationFrame(gameLoop);
     }
 
     // =========================================================================
-    // 13. EVENT LISTENERS (Keyboard, Mouse, Touch)
+    // 11. EVENT LISTENERS & INITIALIZATION
     // =========================================================================
-    document.getElementById('startGameBtn').addEventListener('click', startGame);
-    document.getElementById('restartBtn').addEventListener('click', startGame);
-    document.getElementById('switchStudentBtn').addEventListener('click', switchStudent);
-    document.getElementById('pauseBtn').addEventListener('click', togglePause);
-    document.getElementById('guideBtn').addEventListener('click', openGuide);
-    document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+    function bindEvents() {
+      window.addEventListener('resize', resizeCanvas);
 
-    // Hidden Teacher Trigger: tap the top-left school airplane icon 5 times within 2.5 seconds
-    let teacherTapCount = 0;
-    let teacherTapTimer = null;
-    document.getElementById('secretTeacherTrigger').addEventListener('click', () => {
-      teacherTapCount += 1;
-      if (teacherTapTimer) clearTimeout(teacherTapTimer);
-      if (teacherTapCount >= 5) {
-        teacherTapCount = 0;
-        openTeacherModal();
-      } else {
-        teacherTapTimer = setTimeout(() => {
-          teacherTapCount = 0;
-        }, 2500);
-      }
-    });
+      // Start & Replay buttons
+      document.getElementById('startGameBtn').addEventListener('click', startGame);
+      document.getElementById('restartBtn').addEventListener('click', startGame);
+      document.getElementById('switchStudentBtn').addEventListener('click', switchStudent);
 
-    // Allow pressing Enter inside teacher PIN input to unlock
-    document.getElementById('teacherPinInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      // External control bar buttons
+      document.getElementById('jumpActionBtn').addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        verifyTeacherPin();
-      }
-    });
-
-    // Allow pressing Enter inside student name or class input to proceed smoothly
-    document.getElementById('studentClassInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        document.getElementById('studentNameInput').focus();
-      }
-    });
-
-    document.getElementById('studentNameInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        startGame();
-      }
-    });
-
-    // Sound toggle
-    document.getElementById('soundToggleBtn').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundText').textContent = soundEnabled ? '音效開' : '靜音';
-      if (soundEnabled) playSound('collect');
-    });
-
-    // Jump Button (Mouse + Touch)
-    const jumpBtn = document.getElementById('jumpActionBtn');
-    jumpBtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (game.status === 'start') startGame();
-      else doJump();
-    });
-
-    // Tap directly on Canvas to jump
-    canvas.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (game.status === 'playing') {
         doJump();
-      }
-    });
+      });
+      document.getElementById('pauseBtn').addEventListener('click', togglePause);
+      document.getElementById('guideBtn').addEventListener('click', openGuide);
+      document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
 
-    // Keyboard controls
-    window.addEventListener('keydown', (e) => {
-      // Hidden Teacher Shortcut: Ctrl + Shift + T
-      if (e.ctrlKey && e.shiftKey && e.code === 'KeyT') {
+      // Sound toggle
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundText').textContent = soundEnabled ? '音效開' : '靜音';
+      });
+
+      // Canvas tap/click to jump
+      canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        openTeacherModal();
-        return;
-      }
-      // Do not intercept keys while student is typing their name or selecting a class
-      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-        return;
-      }
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        e.preventDefault();
-        if (game.status === 'playing') {
-          doJump();
-        } else if (game.status === 'start') {
-          startGame();
+        doJump();
+      });
+
+      // Enter key on student login inputs starts game
+      ['studentNameInput', 'studentClassInput'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              startGame();
+            }
+          });
         }
-      } else if (e.code === 'KeyP' || e.code === 'Escape') {
-        if (game.status === 'playing' || game.status === 'paused') {
+      });
+
+      // Enter key on Teacher PIN input verifies PIN
+      const pinInput = document.getElementById('teacherPinInput');
+      if (pinInput) {
+        pinInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            verifyTeacherPin();
+          }
+        });
+      }
+
+      // Hidden Teacher Entry: tap emblem 5 times quickly
+      let tapCount = 0;
+      let tapTimer = null;
+      const triggerEl = document.getElementById('secretTeacherTrigger');
+      if (triggerEl) {
+        triggerEl.addEventListener('click', () => {
+          tapCount += 1;
+          if (tapTimer) clearTimeout(tapTimer);
+          if (tapCount >= 5) {
+            tapCount = 0;
+            openTeacherModal();
+          } else {
+            tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+          }
+        });
+      }
+
+      // Keyboard controls (protected when typing in inputs)
+      window.addEventListener('keydown', (e) => {
+        // Hidden Teacher Shortcut: Ctrl + Shift + T
+        if (e.ctrlKey && e.shiftKey && (e.key === 'T' || e.key === 't')) {
+          e.preventDefault();
+          openTeacherModal();
+          return;
+        }
+
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+          return;
+        }
+
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          if (game.status === 'playing') {
+            doJump();
+          }
+        } else if (e.code === 'KeyP') {
           togglePause();
         }
-      }
-    });
+      });
+    }
 
-    window.addEventListener('resize', () => {
-      resizeCanvas();
-      render();
-    });
-
-    // Bootstrap on window load
-    window.onload = function () {
+    window.onload = function() {
+      loadLocalLeaderboard();
       resizeCanvas();
       initScenery();
-      loadLocalLeaderboard();
+      bindEvents();
       updateHUD();
+      updateClassFilterOptions();
       requestAnimationFrame(gameLoop);
     };
   </script>
 
-  <!-- Cross-device Cloud Leaderboard Sync Module -->
+  <!-- CROSS-DEVICE CLOUD LEADERBOARD SYNC MODULE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+    const CLOUD_TOP_LIMIT = 10;
 
     let db = null;
-    let auth = null;
     let currentUser = null;
-    let cachedDocIds = [];
+    let cloudAvailable = false;
     let pendingSaves = [];
-    let cloudAvailable = Boolean(rawConfig);
 
-    const statusBadge = document.getElementById('cloudSyncStatus');
-    const userIdLabel = document.getElementById('syncUserId');
-
-    function setSyncBadge(text, colorClass) {
-      if (!statusBadge) return;
-      statusBadge.textContent = text;
-      statusBadge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${colorClass}`;
+    function setSyncBadge(text, bgClass) {
+      const badge = document.getElementById('cloudSyncStatus');
+      if (badge) {
+        badge.textContent = text;
+        badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${bgClass}`;
+      }
     }
 
-    // Deterministic, safe document ID per class + student name so repeat runs update their best record
     function makeStudentDocId(className, name) {
-      const normalized = `${String(className || '未分班').trim()}__${String(name || '').trim()}`;
-      return 'stu_' + encodeURIComponent(normalized).replace(/%/g, '_').slice(0, 120);
+      const key = `${(className || '未分班').trim()}__${(name || '').trim()}`;
+      return 'stu_' + Array.from(key).map(ch => ch.codePointAt(0).toString(16)).join('_').slice(0, 120);
     }
 
     async function writeScoreToFirestore(record) {
       const className = record.className || '未分班';
       const docId = makeStudentDocId(className, record.name);
+      const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
       const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId);
       const existingSnap = await getDoc(docRef);
+
+      const allSnap = await getDocs(lbCol);
+      const classDocs = [];
+      allSnap.forEach((d) => {
+        const data = d.data() || {};
+        if ((data.className || '未分班') === className) {
+          classDocs.push({
+            docId: d.id,
+            score: Number(data.score) || 0,
+            distance: Number(data.distance) || 0
+          });
+        }
+      });
+      classDocs.sort((a, b) => (b.score - a.score) || (b.distance - a.distance));
 
       if (existingSnap.exists()) {
         const prev = existingSnap.data() || {};
@@ -2662,83 +2534,110 @@
           lastScore: record.score,
           updatedAt: Date.now()
         });
-      } else {
-        await setDoc(docRef, {
-          className,
-          name: record.name,
-          avatar: record.avatar,
-          score: record.score,
-          distance: record.distance,
-          badgesCount: record.badgesCount,
-          attempts: 1,
-          lastScore: record.score,
-          updatedAt: record.updatedAt || Date.now()
-        });
+        return { inTop10: true };
       }
+
+      if (classDocs.length >= CLOUD_TOP_LIMIT) {
+        const tenth = classDocs[CLOUD_TOP_LIMIT - 1];
+        const beatsTenth =
+          record.score > tenth.score ||
+          (record.score === tenth.score && record.distance > tenth.distance);
+        if (!beatsTenth) {
+          return { inTop10: false };
+        }
+      }
+
+      await setDoc(docRef, {
+        className,
+        name: record.name,
+        avatar: record.avatar,
+        score: record.score,
+        distance: record.distance,
+        badgesCount: record.badgesCount,
+        attempts: 1,
+        lastScore: record.score,
+        updatedAt: record.updatedAt || Date.now()
+      });
+
+      const updatedClassDocs = [
+        ...classDocs,
+        { docId, score: record.score, distance: record.distance }
+      ].sort((a, b) => (b.score - a.score) || (b.distance - a.distance));
+
+      const toRemove = updatedClassDocs.slice(CLOUD_TOP_LIMIT);
+      if (toRemove.length > 0) {
+        await Promise.all(
+          toRemove.map((item) =>
+            deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', item.docId))
+          )
+        );
+      }
+      return { inTop10: true };
     }
 
-    // Expose safe cloud actions to the main game script
     window.cloudLeaderboard = {
       async saveScore(record) {
         if (!record || !record.name) return { ok: false, mode: 'local' };
         if (!cloudAvailable) return { ok: true, mode: 'local' };
         if (!currentUser || !db) {
-          // Queue score until authentication completes
           pendingSaves.push(record);
           return { ok: true, mode: 'queued' };
         }
         try {
-          await writeScoreToFirestore(record);
-          return { ok: true, mode: 'cloud' };
+          const result = await writeScoreToFirestore(record);
+          return { ok: true, mode: 'cloud', inTop10: result.inTop10 };
         } catch (err) {
           console.error('Failed to save score to cloud:', err);
           return { ok: false, mode: 'local' };
         }
       },
 
-      async deleteRecord(docId, className, name) {
-        if (!currentUser || !db) return;
+      async deleteRecord(className, name) {
+        if (!cloudAvailable || !currentUser || !db) return;
         try {
-          const targetId = docId || makeStudentDocId(className, name);
-          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', targetId);
-          await deleteDoc(docRef);
+          const docId = makeStudentDocId(className, name);
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId));
         } catch (err) {
-          console.error('Failed to delete record from cloud:', err);
+          console.error('Failed to delete cloud record:', err);
         }
       },
 
       async clearClass(targetClass) {
-        if (!currentUser || !db || !targetClass) return;
+        if (!cloudAvailable || !currentUser || !db) return;
         try {
-          const targets = cachedDocIds.filter(item => item.className === targetClass);
-          await Promise.all(
-            targets.map(item =>
-              deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', item.docId))
-            )
-          );
+          const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+          const snap = await getDocs(lbCol);
+          const tasks = [];
+          snap.forEach(d => {
+            const data = d.data() || {};
+            if ((data.className || '未分班') === targetClass) {
+              tasks.push(deleteDoc(d.ref));
+            }
+          });
+          await Promise.all(tasks);
         } catch (err) {
-          console.error('Failed to clear class records:', err);
+          console.error('Failed to clear class:', err);
         }
       },
 
       async clearAll() {
-        if (!currentUser || !db) return;
+        if (!cloudAvailable || !currentUser || !db) return;
         try {
-          await Promise.all(
-            cachedDocIds.map(item =>
-              deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', item.docId))
-            )
-          );
+          const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+          const snap = await getDocs(lbCol);
+          const tasks = [];
+          snap.forEach(d => tasks.push(deleteDoc(d.ref)));
+          await Promise.all(tasks);
         } catch (err) {
-          console.error('Failed to clear all records:', err);
+          console.error('Failed to clear all:', err);
         }
       },
 
       async saveTeacherPin(newPin) {
-        if (!currentUser || !db || !newPin) return;
+        if (!cloudAvailable || !currentUser || !db) return;
         try {
-          const pinDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacherConfig');
-          await setDoc(pinDocRef, { pin: String(newPin).trim(), updatedAt: Date.now() }, { merge: true });
+          const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacher');
+          await setDoc(cfgRef, { pin: newPin, updatedAt: Date.now() });
         } catch (err) {
           console.error('Failed to save teacher PIN:', err);
         }
@@ -2746,17 +2645,19 @@
     };
 
     async function initCloudSync() {
+      const uidEl = document.getElementById('syncUserId');
       if (!rawConfig) {
-        setSyncBadge('📱 本機模式', 'bg-amber-100 text-amber-800');
-        if (userIdLabel) userIdLabel.textContent = '本機裝置';
+        setSyncBadge('💾 本機保存模式', 'bg-amber-100 text-amber-800');
+        if (uidEl) uidEl.textContent = '本機裝置儲存';
         return;
       }
 
       try {
         const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
         const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
+        const auth = getAuth(app);
         db = getFirestore(app);
+        cloudAvailable = true;
 
         if (initialAuthToken) {
           const cred = await signInWithCustomToken(auth, initialAuthToken);
@@ -2766,79 +2667,45 @@
           currentUser = cred.user;
         }
 
-        if (userIdLabel && currentUser) {
-          userIdLabel.textContent = currentUser.uid;
-        }
+        if (uidEl) uidEl.textContent = currentUser ? currentUser.uid.slice(0, 12) : '已連線';
         setSyncBadge('☁️ 已跨裝置同步', 'bg-emerald-100 text-emerald-800');
 
-        // Flush any scores completed before auth finished
+        // Flush any queued scores saved before auth finished
         if (pendingSaves.length > 0) {
           const toFlush = [...pendingSaves];
           pendingSaves = [];
           for (const rec of toFlush) {
-            try {
-              await writeScoreToFirestore(rec);
-            } catch (err) {
-              console.error('Failed to flush pending score:', err);
-            }
+            await writeScoreToFirestore(rec);
           }
         }
 
-        // Listen to shared leaderboard in real time
+        // Realtime leaderboard subscription
         const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
-        onSnapshot(
-          lbCol,
-          (snapshot) => {
-            const entries = [];
-            const ids = [];
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data() || {};
-              const cls = data.className || '未分班';
-              ids.push({ docId: docSnap.id, className: cls });
-              entries.push({
-                docId: docSnap.id,
-                className: cls,
-                name: data.name || '無名選手',
-                avatar: data.avatar || 'boy',
-                score: Number(data.score) || 0,
-                distance: Number(data.distance) || 0,
-                badgesCount: Number(data.badgesCount) || 0,
-                attempts: Number(data.attempts) || 1,
-                lastScore: Number(data.lastScore) || Number(data.score) || 0,
-                updatedAt: Number(data.updatedAt) || 0
-              });
-            });
-            cachedDocIds = ids;
-            if (typeof window.onCloudLeaderboardUpdate === 'function') {
-              window.onCloudLeaderboardUpdate(entries);
-            }
-          },
-          (err) => {
-            console.error('Leaderboard listener error:', err);
-            setSyncBadge('⚠️ 同步暫時中斷', 'bg-rose-100 text-rose-800');
+        onSnapshot(lbCol, (snap) => {
+          const list = [];
+          snap.forEach(d => {
+            const data = d.data();
+            if (data && data.name) list.push(data);
+          });
+          if (typeof window.onCloudLeaderboardUpdated === 'function') {
+            window.onCloudLeaderboardUpdated(list);
           }
-        );
+        }, (err) => {
+          console.error('Leaderboard listener error:', err);
+        });
 
-        // Listen to shared teacher PIN config
-        const pinDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacherConfig');
-        onSnapshot(
-          pinDocRef,
-          (docSnap) => {
-            if (docSnap.exists()) {
-              const data = docSnap.data() || {};
-              if (data.pin && typeof window.onCloudTeacherPinUpdate === 'function') {
-                window.onCloudTeacherPinUpdate(data.pin);
-              }
-            }
-          },
-          (err) => {
-            console.error('Teacher PIN listener error:', err);
+        // Realtime teacher PIN subscription
+        const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacher');
+        onSnapshot(cfgRef, (snap) => {
+          if (snap.exists() && snap.data().pin && typeof window.onCloudTeacherPinUpdated === 'function') {
+            window.onCloudTeacherPinUpdated(snap.data().pin);
           }
-        );
+        });
       } catch (err) {
-        console.error('Cloud sync initialization failed:', err);
-        setSyncBadge('📱 本機模式', 'bg-amber-100 text-amber-800');
-        if (userIdLabel) userIdLabel.textContent = '離線模式';
+        console.error('Cloud sync init failed, using local mode:', err);
+        cloudAvailable = false;
+        setSyncBadge('💾 本機保存模式', 'bg-amber-100 text-amber-800');
+        if (uidEl) uidEl.textContent = '本機裝置儲存';
       }
     }
 
