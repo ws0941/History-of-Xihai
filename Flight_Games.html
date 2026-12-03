@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>溪海70 展翼高飛大冒險 - 桃園市溪海國小</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Tone.js 產生輕快遊戲音效（無需外部音檔） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 載入圓潤可愛的中文字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* 全域字體與防選取設定，讓小朋友點擊與拖曳更順暢 */
+        body {
+            font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+            background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 55%, #dcfce7 100%);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        /* 遊戲畫布容器與畫布樣式 */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 56vh;
+            min-height: 340px;
+            max-height: 540px;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(14, 116, 144, 0.2), inset 0 0 0 4px rgba(255, 255, 255, 0.8);
+            background: #7dd3fc;
+            touch-action: none; /* 防止在畫布上滑動時捲動網頁 */
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        /* 糖果立體感遊戲按鈕 */
+        .game-btn {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+            border-bottom-width: 5px;
+        }
+        .game-btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-2px);
+        }
+        .game-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        /* 彩虹漸層文字（呼應溪海70 LOGO色彩） */
+        .rainbow-text {
+            background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #0ea5e9, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 浮動動畫 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.6s ease-in-out infinite;
+        }
+
+        /* 彈出視窗動畫 */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800">
+
+    <!-- 專為 Google 協作平台設計的乾淨純遊戲主區塊 -->
+    <section id="game-section" class="w-full max-w-4xl flex flex-col items-center">
+        <!-- 頂部校慶主題標題與計分板 -->
+        <header class="w-full mb-2 sm:mb-3">
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl px-4 py-2.5 shadow-md border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🎈</span>
+                    <div>
+                        <h2 class="text-lg sm:text-2xl font-black tracking-tight rainbow-text leading-tight">
+                            溪海70 展翼高飛大冒險
+                        </h2>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span id="playerBadge" class="hidden inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-black border border-sky-300">
+                                👤 尚未登記姓名
+                            </span>
+                            <span id="modeBadge" class="hidden inline-block px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[11px] font-black border border-purple-300">
+                                ✨ 無盡高飛模式
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分數、最高分與愛心生命值 -->
+                <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                    <div class="bg-sky-50 px-3 py-1 rounded-2xl border border-sky-200 text-center">
+                        <div class="text-[10px] font-bold text-sky-600 leading-none">目前分數</div>
+                        <div class="text-base sm:text-lg font-black text-sky-800 leading-tight">
+                            <span id="scoreDisplay">0</span><span id="goalSuffix" class="text-xs font-bold text-sky-500"> / 70</span>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 px-3 py-1 rounded-2xl border border-amber-200 text-center">
+                        <div class="text-[10px] font-bold text-amber-600 leading-none">最高紀錄</div>
+                        <div id="highScoreDisplay" class="text-base sm:text-lg font-black text-amber-700 leading-tight">0</div>
+                    </div>
+                    <div id="heartsDisplay" class="bg-rose-50 px-2.5 py-1.5 rounded-2xl border border-rose-200 text-sm sm:text-base tracking-widest" aria-label="生命值">
+                        ❤️❤️❤️
+                    </div>
+                </div>
+            </div>
+
+            <!-- 70週年目標進度條 -->
+            <div class="mt-2 bg-white/80 rounded-full p-1 shadow-inner border border-sky-200 flex items-center gap-2">
+                <span class="text-xs font-bold text-sky-700 pl-2 whitespace-nowrap">🎯 70週年慶典進度</span>
+                <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full w-0 rounded-full transition-all duration-300" style="background: linear-gradient(90deg, #f97316, #eab308, #22c55e, #0ea5e9, #a855f7);"></div>
+                </div>
+                <span id="progressText" class="text-xs font-black text-amber-600 pr-2 whitespace-nowrap">0%</span>
+            </div>
+        </header>
+
+        <!-- 遊戲主舞台區域 -->
+        <main class="w-full flex-1 flex flex-col items-center justify-center">
+            <div class="canvas-wrapper" id="canvasContainer">
+                <!-- 互動遊戲畫布 -->
+                <canvas id="gameCanvas"></canvas>
+
+                <!-- 1. 開始畫面覆蓋層 -->
+                <div id="startOverlay" class="absolute inset-0 bg-sky-900/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 z-20">
+                    <div class="bg-white/95 rounded-3xl p-4 sm:p-6 max-w-lg w-full shadow-2xl border-4 border-amber-300 text-center animate-pop max-h-full overflow-y-auto">
+                        <div class="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-orange-100 to-yellow-100 text-orange-700 font-bold text-xs sm:text-sm mb-2 border border-orange-200">
+                            🎉 歡慶溪海國小 70 週年校慶 🎉
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-sky-700 mb-1">準備好展翼高飛了嗎？</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                            收集 ⭐星星、🌷溪海彩色海芋、📖知識問答（校史/食農/環保/健康）與 🏅70徽章，閃開烏雲 ⛈️，集滿 <b>70分</b> 就能參加抽獎喔！
+                        </p>
+
+                        <!-- 小朋友班級與姓名登記（供學校抽獎鼓勵） -->
+                        <div class="mb-3 bg-sky-50/90 p-2.5 rounded-2xl border-2 border-sky-200 text-left">
+                            <div class="text-xs font-black text-sky-800 mb-1.5 flex items-center justify-between">
+                                <span>🎟️ 闖關抽獎登記（請填入班級與姓名）</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="studentClassInput" maxlength="10" placeholder="班級（如：三年甲班）" class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-sky-500">
+                                <input type="text" id="studentNameInput" maxlength="10" placeholder="姓名（必填，如：王小明）" class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-sky-500">
+                            </div>
+                            <p id="nameErrorHint" class="hidden text-xs font-bold text-rose-600 mt-1.5">⚠️ 請先輸入小朋友的姓名，才能記錄成績與參加抽獎喔！</p>
+                        </div>
+
+                        <!-- 選擇飛行夥伴 -->
+                        <div class="mb-3">
+                            <div class="text-xs font-bold text-slate-500 mb-1.5">選擇你的飛行夥伴</div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" id="charBird" class="char-select-btn flex items-center justify-center gap-2 p-2.5 rounded-2xl border-2 border-sky-500 bg-sky-50 font-bold text-sky-800 shadow-sm transition">
+                                    <span class="text-2xl">🐦</span>
+                                    <span class="text-sm">溪海彩翼鳥</span>
+                                </button>
+                                <button type="button" id="charPlane" class="char-select-btn flex items-center justify-center gap-2 p-2.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-600 hover:bg-slate-50 transition">
+                                    <span class="text-2xl">✈️</span>
+                                    <span class="text-sm">夢想小飛機</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 選擇適合年級難度 -->
+                        <div class="mb-4">
+                            <div class="text-xs font-bold text-slate-500 mb-1.5">選擇挑戰速度</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" data-diff="easy" class="diff-btn py-2 px-1 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm transition">
+                                    🌱 低年級<br><span class="text-[11px] font-medium">輕鬆飛</span>
+                                </button>
+                                <button type="button" data-diff="normal" class="diff-btn py-2 px-1 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm hover:bg-slate-50 transition">
+                                    🌻 中年級<br><span class="text-[11px] font-medium">快樂飛</span>
+                                </button>
+                                <button type="button" data-diff="hard" class="diff-btn py-2 px-1 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm hover:bg-slate-50 transition">
+                                    🚀 高年級<br><span class="text-[11px] font-medium">極速飛</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button" id="startBtn" class="game-btn w-full py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 border-orange-700 text-white font-black text-lg sm:text-xl shadow-lg">
+                            🚀 開始展翼高飛！
+                        </button>
+
+                        <button type="button" id="openStandaloneQuizBtn" class="game-btn w-full mt-2.5 py-2.5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 border-emerald-700 text-white font-black text-sm sm:text-base shadow-md">
+                            📖 溪海70 知識問答小學堂（校史・食農・環保・健康）
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. 達成 70 分校慶煙火慶祝覆蓋層 -->
+                <div id="celebrationOverlay" class="hidden absolute inset-0 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+                    <div class="bg-white/95 rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl border-4 border-yellow-400 text-center animate-pop">
+                        <div class="text-5xl mb-2 animate-float">🎉🏅🎆</div>
+                        <h2 class="text-2xl sm:text-3xl font-black rainbow-text mb-1">溪海 70 歲生日快樂！</h2>
+                        <p class="text-sm sm:text-base font-bold text-slate-700 mb-3">
+                            太厲害了！你成功集滿 70 分，為溪海國小點亮最美的校慶煙火！
+                        </p>
+                        <div class="bg-amber-50 rounded-2xl p-3 mb-2 border border-amber-200 text-sm text-amber-800 font-bold">
+                            🌟 獲得稱號：溪海70 展翼小領航員 🌟
+                        </div>
+                        <div id="celebrationRaffleNote" class="bg-emerald-50 rounded-2xl p-2 mb-4 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-black">
+                            🎟️ 已自動登記抽獎資格！
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <button type="button" id="continueEndlessBtn" class="game-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 border-indigo-700 text-white font-black text-base shadow-md">
+                                ✨ 繼續挑戰最高分
+                            </button>
+                            <button type="button" id="celebrationRestartBtn" class="game-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 border-teal-700 text-white font-black text-base shadow-md">
+                                🔄 再玩一次
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 遊戲結束 / 結算覆蓋層 -->
+                <div id="gameOverOverlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+                    <div class="bg-white/95 rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl border-4 border-sky-300 text-center animate-pop">
+                        <div id="resultIcon" class="text-5xl mb-2">🌈</div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-sky-700 mb-1">飛行大成功！</h2>
+                        <p id="resultEncourage" class="text-sm font-bold text-slate-600 mb-3">你飛得又穩又高，真棒！</p>
+
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <div class="bg-sky-50 p-2.5 rounded-2xl border border-sky-200">
+                                <div class="text-xs font-bold text-sky-500">總分</div>
+                                <div id="finalScore" class="text-2xl font-black text-sky-700">0</div>
+                            </div>
+                            <div class="bg-amber-50 p-2.5 rounded-2xl border border-amber-200">
+                                <div class="text-xs font-bold text-amber-500">星星 ⭐</div>
+                                <div id="finalStars" class="text-2xl font-black text-amber-600">0</div>
+                            </div>
+                            <div class="bg-pink-50 p-2.5 rounded-2xl border border-pink-200">
+                                <div class="text-xs font-bold text-pink-500">海芋 🌷</div>
+                                <div id="finalFlowers" class="text-2xl font-black text-pink-600">0</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-2.5 mb-2 border border-amber-200">
+                            <div class="text-xs font-bold text-orange-500">本次飛行稱號</div>
+                            <div id="finalRank" class="text-base sm:text-lg font-black text-orange-700">展翼小萌芽</div>
+                        </div>
+
+                        <div id="gameOverRaffleNote" class="bg-emerald-50 rounded-2xl p-2 mb-4 border border-emerald-200 text-xs font-bold text-emerald-800">
+                            🎟️ 已記錄本次闖關成績！
+                        </div>
+
+                        <button type="button" id="restartBtn" class="game-btn w-full py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 border-blue-800 text-white font-black text-lg shadow-lg">
+                            ✈️ 再飛一次！
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. 暫停提示覆蓋層 -->
+                <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+                    <div class="bg-white/95 rounded-3xl p-6 max-w-xs w-full shadow-2xl border-4 border-sky-300 text-center animate-pop">
+                        <div class="text-4xl mb-2">⏸️</div>
+                        <h3 class="text-2xl font-black text-sky-700 mb-2">遊戲暫停中</h3>
+                        <p class="text-sm text-slate-500 mb-4">休息一下，等會兒繼續展翼高飛！</p>
+                        <button type="button" id="resumeBtn" class="game-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 border-green-700 text-white font-black text-lg">
+                            ▶️ 繼續飛行
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5. 溪海知識問答覆蓋層（飛行途中撿到 📖 或開啟知識小學堂時顯示） -->
+                <div id="quizOverlay" class="hidden absolute inset-0 bg-sky-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-40">
+                    <div class="bg-white/95 rounded-3xl p-4 sm:p-6 max-w-lg w-full shadow-2xl border-4 border-teal-400 text-center animate-pop max-h-full overflow-y-auto">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span id="quizBadge" class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 font-black text-xs sm:text-sm border border-teal-300">
+                                📖 溪海校史小挑戰
+                            </span>
+                            <span id="quizRewardHint" class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+                                答對 +8分 & 無敵護盾！
+                            </span>
+                        </div>
+
+                        <h3 id="quizQuestionText" class="text-lg sm:text-xl font-black text-slate-800 mb-3 leading-snug text-left bg-sky-50/80 p-3 rounded-2xl border border-sky-200">
+                            題目載入中...
+                        </h3>
+
+                        <!-- 選項按鈕容器 -->
+                        <div id="quizOptionsContainer" class="flex flex-col gap-2 mb-3"></div>
+
+                        <!-- 答題回饋與知識解說 -->
+                        <div id="quizFeedbackBox" class="hidden rounded-2xl p-3 mb-3 text-left text-xs sm:text-sm font-bold border-2">
+                            <div id="quizFeedbackTitle" class="text-base font-black mb-1"></div>
+                            <p id="quizFeedbackFact" class="font-medium leading-relaxed"></p>
+                        </div>
+
+                        <!-- 底部操作按鈕 -->
+                        <div id="quizActionRow" class="hidden flex gap-2">
+                            <button type="button" id="quizNextBtn" class="game-btn flex-1 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 border-blue-800 text-white font-black text-base sm:text-lg shadow-md">
+                                ✈️ 繼續展翼高飛！
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. 學校抽獎與闖關名單覆蓋層 -->
+                <div id="raffleOverlay" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 z-50">
+                    <div class="bg-white/95 rounded-3xl p-4 sm:p-5 max-w-xl w-full shadow-2xl border-4 border-amber-400 animate-pop max-h-full flex flex-col">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-black text-amber-700">🎁 溪海70 闖關名單與幸運抽獎機</h3>
+                                <p id="raffleStatsText" class="text-xs font-bold text-slate-500">載入名單中...</p>
+                            </div>
+                            <button type="button" id="closeRaffleBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-sm">
+                                ✖️ 關閉
+                            </button>
+                        </div>
+
+                        <!-- 抽獎條件篩選與開獎按鈕 -->
+                        <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-3 mb-3 border-2 border-amber-200 text-center">
+                            <div class="flex flex-wrap items-center justify-center gap-2 mb-2.5 text-xs font-bold">
+                                <label class="flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 rounded-full border border-amber-300">
+                                    <input type="radio" name="raffleFilter" value="all" checked class="accent-amber-500">
+                                    <span>全部參加者</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 rounded-full border border-amber-300">
+                                    <input type="radio" name="raffleFilter" value="passed70" class="accent-amber-500">
+                                    <span>僅限達標 70 分</span>
+                                </label>
+                            </div>
+
+                            <div id="raffleWinnerBox" class="bg-white rounded-2xl py-3 px-4 mb-2.5 border-2 border-dashed border-amber-400 min-h-[60px] flex flex-col items-center justify-center">
+                                <span id="raffleWinnerLabel" class="text-xs font-bold text-amber-600">按下按鈕抽出幸運小朋友！</span>
+                                <div id="raffleWinnerName" class="text-xl sm:text-2xl font-black text-slate-800">🎉 等待開獎中 🎉</div>
+                            </div>
+
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button type="button" id="drawWinnerBtn" class="game-btn px-5 py-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 border-orange-700 text-white font-black text-sm sm:text-base shadow">
+                                    🎰 抽出幸運得主！
+                                </button>
+                                <button type="button" id="syncSheetBtn" class="game-btn px-3.5 py-2 rounded-2xl bg-sky-500 border-sky-700 text-white font-bold text-sm shadow">
+                                    🔄 同步試算表
+                                </button>
+                                <button type="button" id="copyRaffleListBtn" class="game-btn px-3.5 py-2 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-bold text-sm shadow">
+                                    📋 複製名單
+                                </button>
+                                <button type="button" id="toggleSheetGuideBtn" class="game-btn px-3 py-2 rounded-2xl bg-slate-500 border-slate-700 text-white font-bold text-xs sm:text-sm shadow">
+                                    ⚙️ 串接設定
+                                </button>
+                            </div>
+                            <p id="raffleCopyToast" class="hidden text-xs font-bold text-emerald-700 mt-1.5">✅ 已複製名單！可直接貼到 Excel 或 Google 試算表。</p>
+
+                            <!-- 給老師的 Google 試算表跨裝置彙整快速設定教學（預設隱藏，保持畫面乾淨） -->
+                            <div id="sheetGuideBox" class="hidden mt-3 p-3 rounded-2xl bg-white border-2 border-sky-200 text-left text-xs text-slate-700 space-y-2">
+                                <div class="font-black text-sky-800 flex items-center justify-between gap-2">
+                                    <span>📊 跨電腦／平板自動彙整至 Google 試算表（4步驟）</span>
+                                    <button type="button" id="copyAppsScriptBtn" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px]">
+                                        📋 複製新版腳本
+                                    </button>
+                                </div>
+                                <ol class="list-decimal list-inside space-y-0.5 leading-relaxed">
+                                    <li>新增一張 <b>Google 試算表</b>（若學校帳號無法設為「所有人」，建議改用個人 Gmail 建立），點選「擴充功能」→「Apps Script」。</li>
+                                    <li>清空編輯器後，貼上剛剛複製的腳本並按儲存。</li>
+                                    <li>點右上角「部署」→「新增部署作業」→類型選「網頁應用程式」，<b>執行身分</b>選「<b>我</b>」、<b>誰可以存取</b>設為「<b>所有人</b>」後按部署並複製 <code>/exec</code> 結尾網址。</li>
+                                    <li>先在下方測試連線成功後，再把該網址貼進程式碼最上方的 <code>GOOGLE_SHEET_WEBAPP_URL</code> 引號中！</li>
+                                </ol>
+                                <!-- 即時連線測試工具 -->
+                                <div class="pt-1.5 border-t border-sky-100 flex flex-col sm:flex-row gap-1.5">
+                                    <input type="text" id="testSheetUrlInput" placeholder="貼上 https://script.google.com/macros/s/.../exec 測試" class="flex-1 px-2.5 py-1.5 rounded-xl border border-sky-300 text-xs text-slate-800 focus:outline-none focus:border-sky-500">
+                                    <button type="button" id="testSheetUrlBtn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs whitespace-nowrap">
+                                        🧪 測試連線
+                                    </button>
+                                </div>
+                                <p id="scriptCopyToast" class="hidden text-emerald-700 font-black">✅ 已複製新版 Apps Script 程式碼！</p>
+                            </div>
+                        </div>
+
+                        <!-- 參加者名單列表 -->
+                        <div class="flex-1 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-2 min-h-[110px]">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead class="text-slate-500 border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-1.5 px-2">班級</th>
+                                        <th class="py-1.5 px-2">姓名</th>
+                                        <th class="py-1.5 px-2">最高分</th>
+                                        <th class="py-1.5 px-2">抽獎資格</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="raffleListBody" class="divide-y divide-slate-200/70 font-bold text-slate-700">
+                                    <tr><td colspan="4" class="py-4 text-center text-slate-400">目前還沒有闖關紀錄，快來當第一位吧！</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部控制列（位於遊戲畫布外部，按鈕寬大好按） -->
+        <div class="w-full mt-3">
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-2.5 sm:p-3 shadow-lg border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                <!-- 觸控輔助上下飛按鈕（方便平板/手機小朋友按住控制） -->
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnUp" class="game-btn px-4 py-2.5 sm:px-5 rounded-2xl bg-sky-500 border-sky-700 text-white font-black text-sm sm:text-base flex items-center gap-1.5 shadow">
+                        <span>⬆️</span> <span>往上飛</span>
+                    </button>
+                    <button type="button" id="btnDown" class="game-btn px-4 py-2.5 sm:px-5 rounded-2xl bg-cyan-500 border-cyan-700 text-white font-black text-sm sm:text-base flex items-center gap-1.5 shadow">
+                        <span>⬇️</span> <span>往下飛</span>
+                    </button>
+                </div>
+
+                <!-- 功能按鈕：知識問答、抽獎名單、音效、暫停、重來 -->
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 ml-auto">
+                    <button type="button" id="footerQuizBtn" class="game-btn px-3 py-2.5 rounded-2xl bg-teal-500 border-teal-700 text-white font-bold text-xs sm:text-sm shadow">
+                        📖 知識問答
+                    </button>
+                    <button type="button" id="openRaffleBtn" class="game-btn px-3 py-2.5 rounded-2xl bg-pink-500 border-pink-700 text-white font-bold text-xs sm:text-sm shadow">
+                        🎁 抽獎名單
+                    </button>
+                    <button type="button" id="soundToggleBtn" class="game-btn px-3 py-2.5 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 font-bold text-xs sm:text-sm shadow">
+                        🔊 音效開
+                    </button>
+                    <button type="button" id="pauseBtn" class="game-btn px-3 py-2.5 rounded-2xl bg-indigo-500 border-indigo-700 text-white font-bold text-xs sm:text-sm shadow">
+                        ⏸️ 暫停
+                    </button>
+                    <button type="button" id="quickRestartBtn" class="game-btn px-3 py-2.5 rounded-2xl bg-rose-500 border-rose-700 text-white font-bold text-xs sm:text-sm shadow">
+                        🔄 重來
+                    </button>
+                </div>
+            </div>
+
+            <!-- 道具圖例說明小字 -->
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-bold text-slate-600">
+                <span>⭐ 星星 +1分</span>
+                <span>🌷 溪海海芋 +3分</span>
+                <span>📖 知識問答 +8分</span>
+                <span>🏅 70徽章 +5分無敵</span>
+                <span>❤️ 愛心補血</span>
+                <span>⛈️ 烏雲閃開</span>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =========================================================
+         * 溪海70 展翼高飛大冒險 - 核心遊戲、四大主題問答與抽獎系統
+         * 專為桃園市溪海國小設計，適合直接嵌入 Google 協作平台
+         * ========================================================= */
+
+        /* =========================================================
+         * 【老師專屬設定】串接學校的 Google 試算表（跨電腦／平板自動彙整）
+         * 請將 Google Apps Script 部署後的「網頁應用程式網址」貼在下方引號中：
+         * 範例：const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+         * ========================================================= */
+        const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz8Rr0o6HifNiyxhi8LkMyajT95c8H6PJHI48avGFlfKIsa5RV6tFKv3SjcmqO4TiF5/exec";
+        let activeSheetUrl = GOOGLE_SHEET_WEBAPP_URL.trim();
+
+        // 供老師一鍵複製貼到 Google 試算表 Apps Script 的腳本內容（支援 CORS 備援 JSONP 與跨裝置寫入）
+        const APPS_SCRIPT_TEMPLATE = `function appendEntry_(data) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['時間', '班級', '姓名', '分數', '達標70分', '難度', '來源']);
+  }
+  var timeStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
+  sheet.appendRow([
+    timeStr,
+    data.studentClass || '溪海小朋友',
+    data.studentName || '',
+    Number(data.score || 0),
+    (data.passed70 === true || data.passed70 === 'true') ? '是' : '否',
+    data.difficulty || '',
+    data.source || ''
+  ]);
+}
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    appendEntry_(data);
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  try {
+    var params = (e && e.parameter) ? e.parameter : {};
+    // 支援透過 GET 寫入備援（避免部分環境擋 POST）
+    if (params.action === 'add' && params.studentName) {
+      appendEntry_(params);
+      var okJson = JSON.stringify({ status: 'ok' });
+      if (params.callback) {
+        return ContentService.createTextOutput(params.callback + '(' + okJson + ');')
+          .setMimeType(ContentService.MimeType.JAVASCRIPT);
+      }
+      return ContentService.createTextOutput(okJson).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var rows = sheet.getDataRange().getValues();
+    var list = [];
+    for (var i = 1; i < rows.length; i++) {
+      if (!rows[i][2]) continue;
+      list.push({
+        studentClass: String(rows[i][1] || '溪海小朋友'),
+        studentName: String(rows[i][2] || ''),
+        score: Number(rows[i][3] || 0),
+        passed70: rows[i][4] === '是' || rows[i][4] === true,
+        difficulty: String(rows[i][5] || ''),
+        source: String(rows[i][6] || ''),
+        createdAt: new Date(rows[i][0]).getTime() || i
+      });
+    }
+    var jsonText = JSON.stringify(list);
+    // 支援 JSONP 回呼，徹底解決 Google 協作平台 iframe 的 CORS 跨網域封鎖問題
+    if (params.callback) {
+      return ContentService.createTextOutput(params.callback + '(' + jsonText + ');')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(jsonText)
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    var errJson = JSON.stringify({ status: 'error', message: String(err) });
+    return ContentService.createTextOutput(errJson).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+        // ===== DOM 元件參考 =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const goalSuffix = document.getElementById('goalSuffix');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const heartsDisplay = document.getElementById('heartsDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const playerBadge = document.getElementById('playerBadge');
+        const modeBadge = document.getElementById('modeBadge');
+
+        const startOverlay = document.getElementById('startOverlay');
+        const celebrationOverlay = document.getElementById('celebrationOverlay');
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const pauseOverlay = document.getElementById('pauseOverlay');
+        const quizOverlay = document.getElementById('quizOverlay');
+        const raffleOverlay = document.getElementById('raffleOverlay');
+
+        const studentClassInput = document.getElementById('studentClassInput');
+        const studentNameInput = document.getElementById('studentNameInput');
+        const nameErrorHint = document.getElementById('nameErrorHint');
+
+        const quizBadge = document.getElementById('quizBadge');
+        const quizRewardHint = document.getElementById('quizRewardHint');
+        const quizQuestionText = document.getElementById('quizQuestionText');
+        const quizOptionsContainer = document.getElementById('quizOptionsContainer');
+        const quizFeedbackBox = document.getElementById('quizFeedbackBox');
+        const quizFeedbackTitle = document.getElementById('quizFeedbackTitle');
+        const quizFeedbackFact = document.getElementById('quizFeedbackFact');
+        const quizActionRow = document.getElementById('quizActionRow');
+        const quizNextBtn = document.getElementById('quizNextBtn');
+
+        const raffleStatsText = document.getElementById('raffleStatsText');
+        const raffleListBody = document.getElementById('raffleListBody');
+        const raffleWinnerLabel = document.getElementById('raffleWinnerLabel');
+        const raffleWinnerName = document.getElementById('raffleWinnerName');
+        const raffleCopyToast = document.getElementById('raffleCopyToast');
+
+        // ===== 分齡難度設定（低、中、高年級） =====
+        const DIFFICULTY_CONFIG = {
+            easy: {
+                label: '低年級',
+                speed: 3.1,
+                spawnInterval: 62,
+                cloudChance: 0.19,
+                playerSpeed: 5.5
+            },
+            normal: {
+                label: '中年級',
+                speed: 4.3,
+                spawnInterval: 50,
+                cloudChance: 0.25,
+                playerSpeed: 6.5
+            },
+            hard: {
+                label: '高年級',
+                speed: 5.6,
+                spawnInterval: 40,
+                cloudChance: 0.31,
+                playerSpeed: 7.5
+            }
+        };
+
+        // ===== 四大主題知識題庫（21題：溪海校史、食農教育、環保回收、健康生活） =====
+        const QUIZ_QUESTIONS = [
+            // 🏫 溪海校史（9題）
+            {
+                category: '🏫 溪海校史',
+                q: '今年（2026年）溪海國小歡慶創校幾週年校慶呢？',
+                options: ['70 週年', '50 週年', '60 週年', '100 週年'],
+                answer: 0,
+                fact: '今年是溪海國小創校 70 週年，主題是「溪海70 展翼高飛」，大家一起為學校慶生！'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '溪海國小位於桃園市的哪一個行政區？',
+                options: ['大園區', '中壢區', '八德區', '大溪區'],
+                answer: 0,
+                fact: '溪海國小位在桃園市大園區溪海里，四周有美麗的農田與豐富的自然生態喔！'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '溪海國小最早在民國 39 年設立時，曾是哪一所學校的分教室與分校？',
+                options: ['大園國民學校', '桃園國民學校', '中壢國民學校', '蘆竹國民學校'],
+                answer: 0,
+                fact: '民國 39 年先設立「大園國校溪海分教室」，後來成為溪海分校，並於民國 46 年正式獨立設校！'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '溪海國小 70 週年校慶的標語是什麼？',
+                options: ['溪海70 展翼高飛', '溪海70 潛水冒險', '溪海70 太空漫步', '溪海70 滑雪趣'],
+                answer: 0,
+                fact: '「溪海70 展翼高飛」象徵溪海的孩子勇敢追夢、展翅飛向更寬廣的天空！'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '每年春天在溪海休閒農業區盛開、吸引許多遊客拍照的美麗花卉是什麼？',
+                options: ['彩色海芋', '櫻花樹林', '仙人掌', '楓葉'],
+                answer: 0,
+                fact: '大園溪海的「桃園彩色海芋季」非常有名，有黃色、粉紅、紫色等繽紛色彩！'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '抬頭看看溪海國小的天空，常常可以看見什麼交通工具飛過？',
+                options: ['大型飛機', '高鐵列車', '熱氣球船隊', '潛水艇'],
+                answer: 0,
+                fact: '溪海國小鄰近桃園國際機場，常常能看到來自世界各地的飛機展翼高飛！'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '溪海國小正式獨立設校是在民國哪一年？',
+                options: ['民國 46 年', '民國 70 年', '民國 90 年', '民國 100 年'],
+                answer: 0,
+                fact: '民國 46 年正式獨立為「溪海國民學校」，成為守護溪海孩子學習成長的重要基地。'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '大園溪海地區在夏天非常受歡迎、多汁又甜美的在地農特產是什麼？',
+                options: ['大園西瓜', '高山蘋果', '芒果冰沙', '高山茶葉'],
+                answer: 0,
+                fact: '大園溪海的沙質土壤排水良好，種出來的西瓜又沙又甜，是夏季最棒的消暑聖品！'
+            },
+            {
+                category: '🏫 溪海校史',
+                q: '溪海國小重視國際交流，曾與哪個國家的姊妹校進行師生文化交流？',
+                options: ['韓國', '南極洲', '火星', '埃及'],
+                answer: 0,
+                fact: '溪海國小積極拓展小朋友的國際視野，透過與國外姊妹校交流認識不同國家的文化！'
+            },
+
+            // 🌱 食農教育（4題）
+            {
+                category: '🌱 食農教育',
+                q: '食農教育提倡「吃在地、食當季」，這樣做有什麼好處？',
+                options: ['食物最新鮮又能減少運送碳排放', '食物會變得很貴', '可以不用洗菜', '食物永遠不會壞'],
+                answer: 0,
+                fact: '吃當季與在地食材（例如大園溪海的農產）不只最新鮮營養，也能縮短食物里程、愛護地球！'
+            },
+            {
+                category: '🌱 食農教育',
+                q: '我們每天吃的白米飯，是由哪一種農作物結出的稻穗碾製而成的？',
+                options: ['水稻', '向日葵', '海芋', '玉米'],
+                answer: 0,
+                fact: '農夫辛苦插秧、灌溉、除草與收割水稻，才變成餐桌上香噴噴的白米飯，要珍惜每一粒米喔！'
+            },
+            {
+                category: '🌱 食農教育',
+                q: '在學校吃營養午餐時，哪一種做法最符合「惜食不浪費」的精神？',
+                options: ['吃多少盛多少，把碗裡的飯菜吃光光', '只挑自己喜歡的肉，青菜全部倒掉', '一次盛滿滿的，吃不完再倒廚餘', '把湯倒在桌上玩'],
+                answer: 0,
+                fact: '「吃多少、盛多少」能大幅減少廚餘浪費，也是對農夫與廚房阿姨最好的感謝！'
+            },
+            {
+                category: '🌱 食農教育',
+                q: '植物行光合作用製造養分長大時，最需要以下哪三種自然條件？',
+                options: ['陽光、空氣、水', '汽水、糖果、餅乾', '電池、電線、磁鐵', '塑膠、玻璃、鐵塊'],
+                answer: 0,
+                fact: '植物需要充足的陽光、空氣與水分才能行光合作用，結出健康美味的蔬果！'
+            },
+
+            // ♻️ 環保回收（4題）
+            {
+                category: '♻️ 環保回收',
+                q: '喝完的寶特瓶要拿去資源回收前，應該先做哪三個步驟？',
+                options: ['清空、沖洗、壓扁', '直接丟進一般垃圾桶', '裝滿泥土再丟', '藏在抽屜裡'],
+                answer: 0,
+                fact: '回收寶特瓶前先「清空、沖洗、壓扁」，可以避免發臭並節省回收車的載運空間喔！'
+            },
+            {
+                category: '♻️ 環保回收',
+                q: '玩具裡用完的「廢乾電池」應該丟在哪裡才不會汙染土壤和水源？',
+                options: ['專門的廢電池回收筒', '一般垃圾桶', '馬桶裡沖掉', '花圃的土裡'],
+                answer: 0,
+                fact: '廢電池含有重金屬，一定要交給學校或超商的廢電池回收筒，才不會傷害環境！'
+            },
+            {
+                category: '♻️ 環保回收',
+                q: '出門買飲料或吃飯時，哪一種做法最能幫地球「減塑」？',
+                options: ['自備環保杯、環保餐具和購物袋', '每次都拿新的塑膠袋和免洗筷', '飲料吸管一次拿三根', '把塑膠袋丟在公園'],
+                answer: 0,
+                fact: '減少使用一次性塑膠製品，改用重複清洗的環保杯與餐具，就是最棒的環保小尖兵！'
+            },
+            {
+                category: '♻️ 環保回收',
+                q: '離開教室去上體育課或放學時，節能減碳的小撇步是什麼？',
+                options: ['隨手關燈、關電風扇和冷氣', '把所有電燈都打開保持明亮', '讓電風扇吹一整晚', '水龍頭開著不關'],
+                answer: 0,
+                fact: '養成「隨手關燈、關電源、節約用水」的好習慣，每天都能幫地球省下好多能源！'
+            },
+
+            // 💪 健康生活（4題）
+            {
+                category: '💪 健康生活',
+                q: '為了保護眼睛不近視，看書或使用電腦平板時要遵守「護眼 3010」原則，意思是？',
+                options: ['用眼 30 分鐘，休息 10 分鐘看遠方', '用眼 30 秒，休息 10 小時', '每天看電視 30 小時', '距離螢幕只要 10 公分'],
+                answer: 0,
+                fact: '每用眼 30 分鐘就休息 10 分鐘、多看遠方綠色植物，並每天戶外活動，能有效保護靈魂之窗！'
+            },
+            {
+                category: '💪 健康生活',
+                q: '吃飯前、上完廁所後都要用肥皂正確洗手，洗手的五個口訣順序是什麼？',
+                options: ['濕、搓、沖、捧、擦', '擦、濕、沖、搓、捧', '沖、擦、濕、搓、捧', '濕、擦、捧、沖、搓'],
+                answer: 0,
+                fact: '「濕、搓、沖、捧、擦」加上搓洗至少 20 秒，能把看不見的病菌通通趕跑！'
+            },
+            {
+                category: '💪 健康生活',
+                q: '想要長高又健康，國小小朋友每天應該要做到哪件事？',
+                options: ['早睡早起、均衡飲食、多喝白開水', '每天熬夜滑手機', '只喝含糖飲料不喝水', '完全不吃蔬菜水果'],
+                answer: 0,
+                fact: '充足的睡眠能幫助身體分泌生長激素，搭配天天五蔬果與多喝白開水，身體才會強壯！'
+            },
+            {
+                category: '💪 健康生活',
+                q: '吃完早餐和睡前刷牙，搭配哪一個好習慣最能預防蛀牙？',
+                options: ['使用含氟牙膏並用貝氏刷牙法仔細刷牙', '刷牙只要 3 秒鐘就好', '睡前喝完牛奶直接睡覺不刷牙', '只漱口不刷牙'],
+                answer: 0,
+                fact: '飯後潔牙與睡前使用含氟牙膏仔細刷牙，並定期給牙醫師檢查，就能擁有一口健康亮白的牙齒！'
+            }
+        ];
+
+        // ===== 遊戲與抽獎狀態變數 =====
+        let gameState = 'start'; // 'start' | 'playing' | 'paused' | 'quiz' | 'celebration' | 'gameover'
+        let stateBeforeRaffle = 'start';
+        let selectedChar = 'bird'; // 'bird' | 'plane'
+        let selectedDiff = 'easy'; // 'easy' | 'normal' | 'hard'
+        let soundEnabled = true;
+
+        let score = 0;
+        let highScore = 0;
+        let hearts = 3;
+        const maxHearts = 3;
+        let starsCollected = 0;
+        let flowersCollected = 0;
+        let celebrated70 = false;
+        let endlessMode = false;
+
+        let currentStudentClass = '';
+        let currentStudentName = '';
+        let raffleEntries = [];
+        let drawIntervalId = null;
+
+        // 雲端資料庫（若於支援環境中執行時自動啟用）
+        let db = null;
+        let appId = 'xihai70-app';
+
+        // 畫布與物件狀態
+        let canvasW = 800;
+        let canvasH = 420;
+        let frameCount = 0;
+        let spawnTimer = 0;
+        let hillsOffset = 0;
+
+        const player = {
+            x: 110,
+            y: 200,
+            radius: 24,
+            vy: 0,
+            invincibleTimer: 0,
+            hurtBlinkTimer: 0,
+            wingPhase: 0
+        };
+
+        let items = [];
+        let particles = [];
+        let fireworks = [];
+        let floatingTexts = [];
+        let clouds = [];
+
+        // 控制狀態
+        const keys = { up: false, down: false };
+        let isPointerDown = false;
+        let pointerTargetY = null;
+
+        // 知識問答狀態
+        let quizMode = 'ingame'; // 'ingame' | 'standalone'
+        let standaloneQueue = [];
+        let standaloneIndex = 0;
+        let standaloneCorrectCount = 0;
+        let usedInGameQuestions = new Set();
+        let currentQuizQuestion = null;
+        let quizAnswered = false;
+
+        // ===== Tone.js 輕快音效引擎 =====
+        let audioReady = false;
+        let synth = null;
+
+        async function ensureAudio() {
+            if (!soundEnabled) return;
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.08, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+                audioReady = true;
+            } catch (err) {
+                console.warn('音效初始化略過:', err);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled || !audioReady || !synth) return;
+            try {
+                const now = Tone.now();
+                if (type === 'star') {
+                    synth.triggerAttackRelease('C6', '16n', now);
+                } else if (type === 'flower') {
+                    synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                } else if (type === 'badge') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.07);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.14);
+                    synth.triggerAttackRelease('C6', '8n', now + 0.21);
+                } else if (type === 'heart') {
+                    synth.triggerAttackRelease('A5', '16n', now);
+                    synth.triggerAttackRelease('D6', '8n', now + 0.08);
+                } else if (type === 'hurt') {
+                    synth.triggerAttackRelease('E3', '8n', now);
+                    synth.triggerAttackRelease('C3', '8n', now + 0.09);
+                } else if (type === 'quiz') {
+                    synth.triggerAttackRelease(['D5', 'F#5', 'A5'], '8n', now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease('G5', '16n', now);
+                    synth.triggerAttackRelease('B5', '16n', now + 0.08);
+                    synth.triggerAttackRelease('D6', '8n', now + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease('F4', '8n', now);
+                    synth.triggerAttackRelease('Eb4', '8n', now + 0.12);
+                } else if (type === 'celebrate') {
+                    ['C5', 'E5', 'G5', 'C6', 'E6'].forEach((n, idx) => {
+                        synth.triggerAttackRelease(n, '8n', now + idx * 0.09);
+                    });
+                } else if (type === 'tick') {
+                    synth.triggerAttackRelease('G5', '32n', now);
+                }
+            } catch (err) {
+                // 忽略短時間重複觸發音訊的例外
+            }
+        }
+
+        // ===== 本機與雲端紀錄儲存（支援 Google 試算表跨裝置同步） =====
+        const LOCAL_HIGHSCORE_KEY = 'xihai70_high_score';
+        const LOCAL_RAFFLE_KEY = 'xihai70_raffle_entries';
+        const LOCAL_PLAYER_KEY = 'xihai70_last_player';
+
+        function loadHighScore() {
+            try {
+                const saved = parseInt(localStorage.getItem(LOCAL_HIGHSCORE_KEY) || '0', 10);
+                if (!isNaN(saved) && saved > 0) {
+                    highScore = saved;
+                    highScoreDisplay.textContent = highScore;
+                }
+                const savedPlayer = JSON.parse(localStorage.getItem(LOCAL_PLAYER_KEY) || 'null');
+                if (savedPlayer) {
+                    if (savedPlayer.studentClass) studentClassInput.value = savedPlayer.studentClass;
+                    if (savedPlayer.studentName) studentNameInput.value = savedPlayer.studentName;
+                }
+                const savedList = JSON.parse(localStorage.getItem(LOCAL_RAFFLE_KEY) || '[]');
+                if (Array.isArray(savedList)) {
+                    raffleEntries = savedList;
+                }
+            } catch (err) {
+                console.warn('讀取本機紀錄略過:', err);
+            }
+        }
+
+        function saveHighScore(val) {
+            if (val > highScore) {
+                highScore = val;
+                highScoreDisplay.textContent = highScore;
+                try {
+                    localStorage.setItem(LOCAL_HIGHSCORE_KEY, String(highScore));
+                } catch (err) {
+                    // 忽略無痕模式或沙盒限制
+                }
+            }
+        }
+
+        function saveLocalRaffleEntries() {
+            try {
+                localStorage.setItem(LOCAL_RAFFLE_KEY, JSON.stringify(raffleEntries.slice(0, 500)));
+            } catch (err) {
+                // 忽略本機儲存限制
+            }
+        }
+
+        async function initCloudStorage() {
+            try {
+                if (typeof __app_id !== 'undefined' && __app_id) {
+                    appId = __app_id;
+                }
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                db = getFirestore(app);
+
+                // 若尚未串接 Google 試算表，則監聽雲端名單即時更新
+                if (!activeSheetUrl && db) {
+                    const raffleCol = collection(db, 'artifacts', appId, 'public', 'data', 'xihai70_raffle');
+                    onSnapshot(raffleCol, (snapshot) => {
+                        const cloudList = [];
+                        snapshot.forEach((docSnap) => {
+                            cloudList.push(docSnap.data());
+                        });
+                        if (cloudList.length > 0) {
+                            cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                            raffleEntries = cloudList;
+                            renderRaffleList();
+                        }
+                    }, (err) => {
+                        console.warn('雲端名單監聽略過:', err);
+                    });
+                }
+            } catch (err) {
+                console.warn('雲端儲存未啟用，改用本機／試算表模式:', err);
+            }
+        }
+
+        // 檢查試算表網頁應用程式網址格式是否正確
+        function validateSheetUrl(url) {
+            if (!url) return '尚未設定試算表網址，目前顯示本機名單（可點「⚙️ 串接設定」查看教學）';
+            if (url.includes('docs.google.com/spreadsheets')) {
+                return '⚠️ 您貼到的是「Google 試算表網址」，請改貼 Apps Script 部署後的「網頁應用程式網址（/exec 結尾）」喔！';
+            }
+            if (url.includes('/dev')) {
+                return '⚠️ 這是測試版網址（/dev 結尾），請在 Apps Script 點「部署→新增部署作業」取得正式的 /exec 網址！';
+            }
+            if (!url.startsWith('https://script.google.com/')) {
+                return '⚠️ 網址格式不正確，請確認開頭為 https://script.google.com/macros/s/.../exec';
+            }
+            return '';
+        }
+
+        // JSONP 讀取備援（繞過 Google 協作平台 iframe 的 CORS 限制）
+        function fetchSheetViaJsonp(url) {
+            return new Promise((resolve, reject) => {
+                const cbName = 'xihaiSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const script = document.createElement('script');
+                const timeoutId = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('JSONP timeout'));
+                }, 10000);
+
+                function cleanup() {
+                    clearTimeout(timeoutId);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = (data) => {
+                    cleanup();
+                    resolve(data);
+                };
+
+                script.onerror = () => {
+                    cleanup();
+                    reject(new Error('JSONP script error'));
+                };
+
+                const sep = url.includes('?') ? '&' : '?';
+                script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+                document.body.appendChild(script);
+            });
+        }
+
+        // 從 Google 試算表讀取最新跨裝置彙整名單
+        async function syncFromGoogleSheet(showFeedback = false) {
+            const urlError = validateSheetUrl(activeSheetUrl);
+            if (urlError) {
+                if (showFeedback) raffleStatsText.textContent = urlError;
+                return;
+            }
+            try {
+                if (showFeedback) {
+                    raffleStatsText.textContent = '☁️ 正在連線至 Google 試算表同步名單...';
+                }
+                let data = null;
+                try {
+                    const res = await fetch(activeSheetUrl, { method: 'GET', redirect: 'follow' });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    data = await res.json();
+                } catch (fetchErr) {
+                    // 若在 Google 協作平台 iframe 遇到 CORS 阻擋，自動改用 JSONP 備援連線
+                    console.warn('一般連線受限，自動切換 JSONP 備援模式:', fetchErr);
+                    data = await fetchSheetViaJsonp(activeSheetUrl);
+                }
+
+                if (Array.isArray(data)) {
+                    data.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    raffleEntries = data;
+                    renderRaffleList();
+                } else {
+                    throw new Error('回傳資料格式異常');
+                }
+            } catch (err) {
+                console.warn('從 Google 試算表讀取名單失敗:', err);
+                if (showFeedback) {
+                    raffleStatsText.textContent = '⚠️ 無法連線：請確認 Apps Script 已改用「新版腳本」重新部署，且「誰可以存取」設為「所有人」（學校帳號若被鎖權限請改用個人 Gmail）。';
+                }
+            }
+        }
+
+        // 儲存小朋友闖關紀錄（同步本機 + Google 試算表 + Firebase）
+        async function saveRaffleEntry(entryScore, sourceLabel) {
+            if (!currentStudentName) return;
+            const entry = {
+                studentClass: currentStudentClass || '溪海小朋友',
+                studentName: currentStudentName,
+                score: Number(entryScore || 0),
+                passed70: Number(entryScore || 0) >= 70,
+                difficulty: DIFFICULTY_CONFIG[selectedDiff].label,
+                source: sourceLabel,
+                createdAt: Date.now()
+            };
+
+            // 先更新本機陣列
+            raffleEntries.unshift(entry);
+            saveLocalRaffleEntries();
+
+            // 1. 若老師已設定 Google 試算表網址，自動跨裝置寫入同一張試算表
+            if (activeSheetUrl && !validateSheetUrl(activeSheetUrl)) {
+                try {
+                    fetch(activeSheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(entry)
+                    }).catch(() => {});
+                } catch (err) {
+                    console.warn('傳送至 Google 試算表時發生錯誤:', err);
+                }
+            }
+
+            // 2. 若有啟用 Firestore，同步寫入雲端
+            if (db) {
+                try {
+                    const raffleCol = collection(db, 'artifacts', appId, 'public', 'data', 'xihai70_raffle');
+                    await addDoc(raffleCol, entry);
+                } catch (err) {
+                    console.warn('寫入雲端名單略過:', err);
+                }
+            }
+        }
+
+        // ===== 小朋友姓名驗證 =====
+        function validateAndSetPlayer() {
+            const cls = (studentClassInput.value || '').trim();
+            const name = (studentNameInput.value || '').trim();
+            if (!name) {
+                nameErrorHint.classList.remove('hidden');
+                studentNameInput.focus();
+                return false;
+            }
+            nameErrorHint.classList.add('hidden');
+            currentStudentClass = cls || '溪海小朋友';
+            currentStudentName = name;
+
+            playerBadge.textContent = `👤 ${currentStudentClass} ${currentStudentName}`;
+            playerBadge.classList.remove('hidden');
+
+            try {
+                localStorage.setItem(LOCAL_PLAYER_KEY, JSON.stringify({
+                    studentClass: cls,
+                    studentName: name
+                }));
+            } catch (err) {
+                // 忽略儲存限制
+            }
+            return true;
+        }
+
+        // ===== 陣列隨機洗牌工具 =====
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ===== 剪貼簿複製（符合 iFrame 環境，使用 execCommand） =====
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        // ===== 抽獎名單與開獎機功能 =====
+        function getUniqueRafflePool(filterType) {
+            const map = new Map();
+            for (const entry of raffleEntries) {
+                if (!entry || !entry.studentName) continue;
+                const key = `${entry.studentClass || '溪海小朋友'}__${entry.studentName}`;
+                const existing = map.get(key);
+                if (!existing) {
+                    map.set(key, {
+                        studentClass: entry.studentClass || '溪海小朋友',
+                        studentName: entry.studentName,
+                        score: Number(entry.score || 0),
+                        passed70: Boolean(entry.passed70 || Number(entry.score || 0) >= 70)
+                    });
+                } else {
+                    if (Number(entry.score || 0) > existing.score) {
+                        existing.score = Number(entry.score || 0);
+                    }
+                    if (entry.passed70 || Number(entry.score || 0) >= 70) {
+                        existing.passed70 = true;
+                    }
+                }
+            }
+            const uniqueList = Array.from(map.values());
+            uniqueList.sort((a, b) => b.score - a.score);
+            if (filterType === 'passed70') {
+                return uniqueList.filter((item) => item.passed70);
+            }
+            return uniqueList;
+        }
+
+        function renderRaffleList() {
+            const selectedFilter = document.querySelector('input[name="raffleFilter"]:checked')?.value || 'all';
+            const allPool = getUniqueRafflePool('all');
+            const passedPool = allPool.filter((p) => p.passed70);
+            const displayPool = selectedFilter === 'passed70' ? passedPool : allPool;
+
+            const syncLabel = (activeSheetUrl && !validateSheetUrl(activeSheetUrl)) ? '☁️ 已串接 Google 試算表｜' : '';
+            raffleStatsText.textContent = `${syncLabel}已登記 ${allPool.length} 位小朋友（達標 70 分：${passedPool.length} 位）`;
+
+            if (displayPool.length === 0) {
+                raffleListBody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">目前還沒有符合條件的闖關紀錄喔！</td></tr>';
+                return;
+            }
+
+            raffleListBody.innerHTML = displayPool.map((p) => `
+                <tr class="hover:bg-amber-50/60">
+                    <td class="py-1.5 px-2">${escapeHtml(p.studentClass)}</td>
+                    <td class="py-1.5 px-2 text-slate-900">${escapeHtml(p.studentName)}</td>
+                    <td class="py-1.5 px-2 text-sky-700">${p.score} 分</td>
+                    <td class="py-1.5 px-2">
+                        ${p.passed70
+                            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-black">🏅 達標70分</span>'
+                            : '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[11px] font-bold">🎟️ 已參加</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function openRaffleModal() {
+            if (gameState === 'quiz') return;
+            stateBeforeRaffle = gameState;
+            if (gameState === 'playing') {
+                gameState = 'paused';
+            }
+            renderRaffleList();
+            raffleOverlay.classList.remove('hidden');
+            if (activeSheetUrl) {
+                syncFromGoogleSheet(true);
+            }
+        }
+
+        function closeRaffleModal() {
+            if (drawIntervalId) {
+                clearInterval(drawIntervalId);
+                drawIntervalId = null;
+            }
+            raffleOverlay.classList.add('hidden');
+            if (stateBeforeRaffle === 'playing') {
+                gameState = 'playing';
+            }
+        }
+
+        function runLuckyDraw() {
+            ensureAudio();
+            if (drawIntervalId) {
+                clearInterval(drawIntervalId);
+                drawIntervalId = null;
+            }
+            const selectedFilter = document.querySelector('input[name="raffleFilter"]:checked')?.value || 'all';
+            const pool = getUniqueRafflePool(selectedFilter);
+            if (pool.length === 0) {
+                raffleWinnerLabel.textContent = '目前名單內沒有符合條件的小朋友喔！';
+                raffleWinnerName.textContent = '📝 快來闖關登記吧';
+                return;
+            }
+
+            raffleWinnerLabel.textContent = '🎲 幸運轉盤高速旋轉中...';
+            let ticks = 0;
+            const totalTicks = 20;
+
+            drawIntervalId = setInterval(() => {
+                const candidate = pool[Math.floor(Math.random() * pool.length)];
+                raffleWinnerName.textContent = `🌟 ${candidate.studentClass} ${candidate.studentName} 🌟`;
+                playSound('tick');
+                ticks++;
+                if (ticks >= totalTicks) {
+                    clearInterval(drawIntervalId);
+                    drawIntervalId = null;
+                    const winner = pool[Math.floor(Math.random() * pool.length)];
+                    raffleWinnerLabel.textContent = '🎉 恭喜以下幸運小朋友中獎！ 🎉';
+                    raffleWinnerName.textContent = `🏆 ${winner.studentClass} ${winner.studentName}（${winner.score}分）`;
+                    playSound('celebrate');
+                }
+            }, 90);
+        }
+
+        function copyRaffleListToClipboard() {
+            const selectedFilter = document.querySelector('input[name="raffleFilter"]:checked')?.value || 'all';
+            const pool = getUniqueRafflePool(selectedFilter);
+            const lines = ['班級\t姓名\t最高分\t是否達標70分'];
+            pool.forEach((p) => {
+                lines.push(`${p.studentClass}\t${p.studentName}\t${p.score}\t${p.passed70 ? '是' : '否'}`);
+            });
+            try {
+                copyTextFallback(lines.join('\n'));
+                raffleCopyToast.classList.remove('hidden');
+                setTimeout(() => raffleCopyToast.classList.add('hidden'), 3000);
+            } catch (err) {
+                console.warn('複製名單失敗:', err);
+            }
+        }
+
+        // ===== 知識問答系統（飛行途中 + 獨立小學堂） =====
+        function pickInGameQuestion() {
+            if (usedInGameQuestions.size >= QUIZ_QUESTIONS.length) {
+                usedInGameQuestions.clear();
+            }
+            const available = QUIZ_QUESTIONS.filter((_, idx) => !usedInGameQuestions.has(idx));
+            const chosen = available[Math.floor(Math.random() * available.length)];
+            const origIdx = QUIZ_QUESTIONS.indexOf(chosen);
+            usedInGameQuestions.add(origIdx);
+            return chosen;
+        }
+
+        function openInGameQuiz() {
+            quizMode = 'ingame';
+            gameState = 'quiz';
+            playSound('quiz');
+            const q = pickInGameQuestion();
+            quizBadge.textContent = `${q.category} 小挑戰`;
+            quizRewardHint.textContent = '答對 +8分 & 無敵護盾！';
+            renderQuizQuestion(q);
+            quizOverlay.classList.remove('hidden');
+        }
+
+        function startStandaloneQuiz() {
+            ensureAudio();
+            if (gameState === 'start' && !validateAndSetPlayer()) {
+                return;
+            }
+            quizMode = 'standalone';
+            gameState = 'quiz';
+            standaloneQueue = shuffleArray(QUIZ_QUESTIONS).slice(0, 5);
+            standaloneIndex = 0;
+            standaloneCorrectCount = 0;
+
+            startOverlay.classList.add('hidden');
+            celebrationOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+
+            showStandaloneQuestion();
+            quizOverlay.classList.remove('hidden');
+        }
+
+        function showStandaloneQuestion() {
+            const q = standaloneQueue[standaloneIndex];
+            quizBadge.textContent = `${q.category}（第 ${standaloneIndex + 1} / ${standaloneQueue.length} 題）`;
+            quizRewardHint.textContent = `目前答對：${standaloneCorrectCount} 題`;
+            renderQuizQuestion(q);
+        }
+
+        function renderQuizQuestion(q) {
+            currentQuizQuestion = q;
+            quizAnswered = false;
+            quizQuestionText.textContent = q.q;
+            quizFeedbackBox.classList.add('hidden');
+            quizActionRow.classList.add('hidden');
+
+            // 隨機打亂選項順序並追蹤正確答案位置
+            const indexedOptions = q.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === q.answer
+            }));
+            const shuffledOptions = shuffleArray(indexedOptions);
+
+            quizOptionsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            shuffledOptions.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-4 py-2.5 rounded-2xl border-2 border-sky-200 bg-white hover:bg-sky-50 hover:border-sky-400 font-bold text-sm sm:text-base text-slate-700 transition flex items-center gap-2.5 shadow-sm';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-black flex items-center justify-center shrink-0">${labels[i]}</span><span>${escapeHtml(opt.text)}</span>`;
+                btn.dataset.correct = opt.isCorrect ? '1' : '0';
+                btn.addEventListener('click', () => handleQuizAnswer(opt.isCorrect, q, btn));
+                quizOptionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(isCorrect, q, clickedBtn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const allBtns = quizOptionsContainer.querySelectorAll('button');
+            allBtns.forEach((b) => {
+                b.disabled = true;
+                if (b.dataset.correct === '1') {
+                    b.className = 'w-full text-left px-4 py-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-black text-sm sm:text-base text-emerald-800 flex items-center gap-2.5';
+                } else if (b === clickedBtn && !isCorrect) {
+                    b.className = 'w-full text-left px-4 py-2.5 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-sm sm:text-base text-rose-700 flex items-center gap-2.5';
+                } else {
+                    b.classList.add('opacity-60');
+                }
+            });
+
+            quizFeedbackBox.classList.remove('hidden');
+            quizActionRow.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                quizFeedbackBox.className = 'rounded-2xl p-3 mb-3 text-left text-xs sm:text-sm font-bold border-2 bg-emerald-50 border-emerald-300 text-emerald-900';
+                if (quizMode === 'ingame') {
+                    score += 8;
+                    if (hearts < maxHearts) hearts++;
+                    player.invincibleTimer = 240; // 4 秒彩虹無敵護盾
+                    saveHighScore(score);
+                    updateHUD();
+                    quizFeedbackTitle.textContent = '🎉 答對了！獲得 +8 分、補血愛心與 4 秒彩虹無敵護盾！';
+                } else {
+                    standaloneCorrectCount++;
+                    quizRewardHint.textContent = `目前答對：${standaloneCorrectCount} 題`;
+                    quizFeedbackTitle.textContent = '🎉 太棒了！答對囉！';
+                }
+            } else {
+                playSound('wrong');
+                quizFeedbackBox.className = 'rounded-2xl p-3 mb-3 text-left text-xs sm:text-sm font-bold border-2 bg-amber-50 border-amber-300 text-amber-900';
+                if (quizMode === 'ingame') {
+                    score += 1;
+                    player.invincibleTimer = 110; // 回到空中附贈短暫保護
+                    saveHighScore(score);
+                    updateHUD();
+                    quizFeedbackTitle.textContent = '💡 沒關係，答錯也有 +1 分鼓勵獎與小知識喔！';
+                } else {
+                    quizFeedbackTitle.textContent = '💡 差一點點！一起來看看正確解答吧：';
+                }
+            }
+
+            quizFeedbackFact.textContent = `📚 小知識：${q.fact}`;
+
+            if (quizMode === 'ingame') {
+                quizNextBtn.textContent = '✈️ 繼續展翼高飛！';
+            } else if (standaloneIndex < standaloneQueue.length - 1) {
+                quizNextBtn.textContent = '➡️ 下一題挑戰';
+            } else {
+                quizNextBtn.textContent = '🏅 查看小學堂成績';
+            }
+        }
+
+        function handleQuizNext() {
+            if (quizMode === 'ingame') {
+                quizOverlay.classList.add('hidden');
+                if (!celebrated70 && score >= 70) {
+                    triggerCelebration();
+                } else {
+                    gameState = 'playing';
+                }
+                return;
+            }
+
+            // 獨立知識小學堂模式
+            if (standaloneIndex < standaloneQueue.length - 1) {
+                standaloneIndex++;
+                showStandaloneQuestion();
+            } else {
+                // 結算知識小學堂
+                const quizScore = standaloneCorrectCount * 15;
+                saveHighScore(quizScore);
+                saveRaffleEntry(quizScore, `知識小學堂(${standaloneCorrectCount}/5)`);
+                quizOverlay.classList.add('hidden');
+
+                // 借用結算畫面顯示小學堂成果
+                document.getElementById('resultIcon').textContent = standaloneCorrectCount === 5 ? '🎓🏆🌟' : '📖✨🌈';
+                document.getElementById('finalScore').textContent = quizScore;
+                document.getElementById('finalStars').textContent = standaloneCorrectCount;
+                document.getElementById('finalFlowers').textContent = standaloneQueue.length;
+                if (standaloneCorrectCount === 5) {
+                    document.getElementById('finalRank').textContent = '溪海70 滿分知識大博士';
+                    document.getElementById('resultEncourage').textContent = '5 題全對！你是超級厲害的溪海小博士！';
+                } else if (standaloneCorrectCount >= 3) {
+                    document.getElementById('finalRank').textContent = '溪海知識小達人';
+                    document.getElementById('resultEncourage').textContent = `答對了 ${standaloneCorrectCount} 題，表現非常優秀喔！`;
+                } else {
+                    document.getElementById('finalRank').textContent = '溪海好奇探索家';
+                    document.getElementById('resultEncourage').textContent = `答對了 ${standaloneCorrectCount} 題，學到好多新知識，再挑戰一次吧！`;
+                }
+                document.getElementById('gameOverRaffleNote').textContent = `🎟️ 已幫 ${currentStudentClass} ${currentStudentName} 登記抽獎紀錄！`;
+                gameState = 'gameover';
+                gameOverOverlay.classList.remove('hidden');
+                playSound('celebrate');
+            }
+        }
+
+        // ===== 遊戲核心邏輯 =====
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            canvasW = Math.max(320, Math.floor(rect.width));
+            canvasH = Math.max(300, Math.floor(rect.height));
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+
+            player.x = Math.min(130, Math.max(70, canvasW * 0.16));
+            player.y = Math.min(canvasH - 50, Math.max(50, player.y || canvasH * 0.45));
+
+            if (clouds.length === 0) {
+                initClouds();
+            }
+        }
+
+        function initClouds() {
+            clouds = [];
+            for (let i = 0; i < 6; i++) {
+                clouds.push({
+                    x: Math.random() * canvasW,
+                    y: 35 + Math.random() * (canvasH * 0.48),
+                    scale: 0.65 + Math.random() * 0.7,
+                    speed: 0.4 + Math.random() * 0.6
+                });
+            }
+        }
+
+        function updateHUD() {
+            scoreDisplay.textContent = score;
+            highScoreDisplay.textContent = highScore;
+
+            let heartStr = '';
+            for (let i = 0; i < maxHearts; i++) {
+                heartStr += i < hearts ? '❤️' : '🤍';
+            }
+            heartsDisplay.textContent = heartStr;
+
+            const pct = Math.min(100, Math.round((score / 70) * 100));
+            progressBar.style.width = `${pct}%`;
+            progressText.textContent = `${pct}%`;
+
+            if (endlessMode) {
+                goalSuffix.textContent = ' 分';
+                modeBadge.classList.remove('hidden');
+            } else {
+                goalSuffix.textContent = ' / 70';
+                modeBadge.classList.add('hidden');
+            }
+        }
+
+        function resetGameData() {
+            score = 0;
+            hearts = maxHearts;
+            starsCollected = 0;
+            flowersCollected = 0;
+            celebrated70 = false;
+            endlessMode = false;
+            frameCount = 0;
+            spawnTimer = 25;
+            items = [];
+            particles = [];
+            fireworks = [];
+            floatingTexts = [];
+            usedInGameQuestions.clear();
+
+            player.y = canvasH * 0.45;
+            player.vy = 0;
+            player.invincibleTimer = 60;
+            player.hurtBlinkTimer = 0;
+            pointerTargetY = null;
+
+            updateHUD();
+        }
+
+        function startGame() {
+            ensureAudio();
+            if (!validateAndSetPlayer()) return;
+
+            resetGameData();
+            startOverlay.classList.add('hidden');
+            celebrationOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+            quizOverlay.classList.add('hidden');
+            gameState = 'playing';
+            playSound('badge');
+        }
+
+        function restartGame() {
+            ensureAudio();
+            if (!currentStudentName) {
+                // 若尚未登記姓名，回到開始畫面填寫
+                celebrationOverlay.classList.add('hidden');
+                gameOverOverlay.classList.add('hidden');
+                pauseOverlay.classList.add('hidden');
+                quizOverlay.classList.add('hidden');
+                startOverlay.classList.remove('hidden');
+                gameState = 'start';
+                return;
+            }
+            resetGameData();
+            startOverlay.classList.add('hidden');
+            celebrationOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+            quizOverlay.classList.add('hidden');
+            gameState = 'playing';
+            playSound('badge');
+        }
+
+        function togglePause() {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                pauseOverlay.classList.remove('hidden');
+            } else if (gameState === 'paused') {
+                gameState = 'playing';
+                pauseOverlay.classList.add('hidden');
+            }
+        }
+
+        function triggerCelebration() {
+            celebrated70 = true;
+            gameState = 'celebration';
+            saveHighScore(score);
+            saveRaffleEntry(score, '達標70分通關');
+            document.getElementById('celebrationRaffleNote').textContent = `🎟️ 已自動幫 ${currentStudentClass} ${currentStudentName} 登記 70 分達標抽獎資格！`;
+            celebrationOverlay.classList.remove('hidden');
+            playSound('celebrate');
+            for (let i = 0; i < 6; i++) {
+                spawnFirework(
+                    canvasW * (0.2 + Math.random() * 0.6),
+                    canvasH * (0.2 + Math.random() * 0.4)
+                );
+            }
+        }
+
+        function triggerGameOver() {
+            gameState = 'gameover';
+            saveHighScore(score);
+            saveRaffleEntry(score, endlessMode ? '無盡高飛模式' : '展翼飛行闖關');
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalStars').textContent = starsCollected;
+            document.getElementById('finalFlowers').textContent = flowersCollected;
+
+            let rank = '展翼小萌芽';
+            let icon = '🌱';
+            let msg = '飛得很棒喔！再多收集彩色海芋與知識書本吧！';
+            if (score >= 120) {
+                rank = '溪海70 傳奇天空王者';
+                icon = '👑🎆';
+                msg = '太神啦！全校小朋友都要為你拍拍手！';
+            } else if (score >= 70) {
+                rank = '溪海70 展翼小領航員';
+                icon = '🏅🌈';
+                msg = '恭喜達標 70 分！你已經成功獲得抽獎資格囉！';
+            } else if (score >= 40) {
+                rank = '彩色海芋小飛俠';
+                icon = '🌷✈️';
+                msg = '離 70 分只差一點點了，再飛一次一定過關！';
+            } else if (score >= 20) {
+                rank = '快樂藍天小飛手';
+                icon = '⭐🐦';
+                msg = '越飛越穩了！記得閃開烏雲、多答題拿高分喔！';
+            }
+
+            document.getElementById('resultIcon').textContent = icon;
+            document.getElementById('finalRank').textContent = rank;
+            document.getElementById('resultEncourage').textContent = msg;
+            document.getElementById('gameOverRaffleNote').textContent = `🎟️ 已幫 ${currentStudentClass} ${currentStudentName} 記錄本次 ${score} 分成績！`;
+
+            gameOverOverlay.classList.remove('hidden');
+        }
+
+        // ===== 道具生成與特效 =====
+        function spawnItem() {
+            const cfg = DIFFICULTY_CONFIG[selectedDiff];
+            const r = Math.random();
+            let type = 'star';
+
+            if (r < cfg.cloudChance) {
+                type = 'cloud';
+            } else if (r < cfg.cloudChance + 0.08) {
+                type = 'quiz';
+            } else if (r < cfg.cloudChance + 0.14) {
+                type = 'badge';
+            } else if (r < cfg.cloudChance + 0.18 && hearts < maxHearts) {
+                type = 'heart';
+            } else if (r < cfg.cloudChance + 0.42) {
+                type = 'flower';
+            } else {
+                type = 'star';
+            }
+
+            const marginY = 48;
+            const y = marginY + Math.random() * (canvasH - marginY * 2 - 28);
+            const speedBoost = endlessMode ? Math.min(2.2, (score - 70) * 0.015) : 0;
+
+            items.push({
+                type,
+                x: canvasW + 40,
+                y,
+                baseY: y,
+                radius: type === 'cloud' ? 26 : 21,
+                speed: cfg.speed + speedBoost + (Math.random() * 0.9 - 0.3),
+                bobPhase: Math.random() * Math.PI * 2,
+                flowerColor: ['#facc15', '#f472b6', '#c084fc', '#fb923c', '#ffffff'][Math.floor(Math.random() * 5)]
+            });
+        }
+
+        function spawnParticles(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const spd = 1.5 + Math.random() * 3.5;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd,
+                    radius: 3 + Math.random() * 4,
+                    color,
+                    life: 28 + Math.random() * 14,
+                    maxLife: 42
+                });
+            }
+        }
+
+        function spawnFirework(x, y) {
+            const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7', '#ec4899'];
+            for (let i = 0; i < 26; i++) {
+                const angle = (Math.PI * 2 * i) / 26 + (Math.random() * 0.2);
+                const spd = 2 + Math.random() * 4.5;
+                fireworks.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    life: 45 + Math.random() * 20,
+                    maxLife: 65
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                life: 45,
+                maxLife: 45
+            });
+        }
+
+        // ===== 更新遊戲物理與碰撞 =====
+        function updateGame() {
+            frameCount++;
+
+            // 背景雲朵與花海持續緩慢捲動（即使在開始畫面也有生氣）
+            const bgSpeed = gameState === 'playing' ? DIFFICULTY_CONFIG[selectedDiff].speed * 0.35 : 0.7;
+            hillsOffset = (hillsOffset + bgSpeed) % 160;
+            clouds.forEach((c) => {
+                c.x -= c.speed * (gameState === 'playing' ? 1.2 : 0.6);
+                if (c.x < -90) {
+                    c.x = canvasW + 80;
+                    c.y = 30 + Math.random() * (canvasH * 0.45);
+                }
+            });
+
+            // 煙火粒子更新（慶祝畫面持續施放）
+            if (gameState === 'celebration' && frameCount % 32 === 0) {
+                spawnFirework(
+                    canvasW * (0.15 + Math.random() * 0.7),
+                    canvasH * (0.15 + Math.random() * 0.45)
+                );
+            }
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const fw = fireworks[i];
+                fw.x += fw.vx;
+                fw.y += fw.vy;
+                fw.vy += 0.06;
+                fw.life--;
+                if (fw.life <= 0) fireworks.splice(i, 1);
+            }
+
+            if (gameState !== 'playing') return;
+
+            // 玩家移動控制（支援鍵盤、觸控按鈕、畫布拖曳）
+            const cfg = DIFFICULTY_CONFIG[selectedDiff];
+            if (keys.up) {
+                player.y -= cfg.playerSpeed;
+                pointerTargetY = null;
+            } else if (keys.down) {
+                player.y += cfg.playerSpeed;
+                pointerTargetY = null;
+            } else if (isPointerDown && pointerTargetY !== null) {
+                const diffY = pointerTargetY - player.y;
+                player.y += diffY * 0.22;
+            }
+
+            const minY = 34;
+            const maxY = canvasH - 58;
+            if (player.y < minY) player.y = minY;
+            if (player.y > maxY) player.y = maxY;
+
+            player.wingPhase += 0.25;
+            if (player.invincibleTimer > 0) player.invincibleTimer--;
+            if (player.hurtBlinkTimer > 0) player.hurtBlinkTimer--;
+
+            // 生成道具
+            spawnTimer--;
+            if (spawnTimer <= 0) {
+                spawnItem();
+                spawnTimer = cfg.spawnInterval + Math.floor(Math.random() * 14 - 7);
+            }
+
+            // 更新道具與碰撞偵測
+            for (let i = items.length - 1; i >= 0; i--) {
+                const it = items[i];
+                it.x -= it.speed;
+                it.bobPhase += 0.06;
+                it.y = it.baseY + Math.sin(it.bobPhase) * 8;
+
+                const dx = player.x - it.x;
+                const dy = player.y - it.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < player.radius + it.radius - 4) {
+                    if (it.type === 'cloud') {
+                        if (player.invincibleTimer > 0) {
+                            // 無敵護盾直接撞散烏雲！
+                            spawnParticles(it.x, it.y, '#94a3b8', 12);
+                            addFloatingText(it.x, it.y - 10, '✨ 護盾撞散烏雲！', '#8b5cf6');
+                            playSound('star');
+                        } else {
+                            hearts--;
+                            player.hurtBlinkTimer = 75;
+                            player.invincibleTimer = 75;
+                            spawnParticles(it.x, it.y, '#64748b', 14);
+                            addFloatingText(player.x, player.y - 25, '⚡ 小心烏雲！', '#ef4444');
+                            playSound('hurt');
+                            updateHUD();
+                            items.splice(i, 1);
+                            if (hearts <= 0) {
+                                triggerGameOver();
+                                return;
+                            }
+                            continue;
+                        }
+                    } else if (it.type === 'star') {
+                        score += 1;
+                        starsCollected++;
+                        spawnParticles(it.x, it.y, '#facc15', 10);
+                        addFloatingText(it.x, it.y - 10, '+1 ⭐', '#d97706');
+                        playSound('star');
+                    } else if (it.type === 'flower') {
+                        score += 3;
+                        flowersCollected++;
+                        spawnParticles(it.x, it.y, it.flowerColor, 14);
+                        addFloatingText(it.x, it.y - 10, '+3 🌷海芋', '#db2777');
+                        playSound('flower');
+                    } else if (it.type === 'badge') {
+                        score += 5;
+                        player.invincibleTimer = 240;
+                        spawnParticles(it.x, it.y, '#f97316', 18);
+                        addFloatingText(it.x, it.y - 12, '+5 🏅70無敵！', '#ea580c');
+                        playSound('badge');
+                    } else if (it.type === 'heart') {
+                        if (hearts < maxHearts) {
+                            hearts++;
+                            addFloatingText(it.x, it.y - 10, '❤️ 補滿愛心！', '#e11d48');
+                        } else {
+                            score += 2;
+                            addFloatingText(it.x, it.y - 10, '+2 ❤️滿血獎勵', '#e11d48');
+                        }
+                        spawnParticles(it.x, it.y, '#fb7185', 12);
+                        playSound('heart');
+                    } else if (it.type === 'quiz') {
+                        spawnParticles(it.x, it.y, '#14b8a6', 16);
+                        items.splice(i, 1);
+                        openInGameQuiz();
+                        return;
+                    }
+
+                    saveHighScore(score);
+                    updateHUD();
+                    items.splice(i, 1);
+
+                    if (!celebrated70 && score >= 70) {
+                        triggerCelebration();
+                        return;
+                    }
+                    continue;
+                }
+
+                if (it.x < -60) {
+                    items.splice(i, 1);
+                }
+            }
+
+            // 更新一般粒子與浮動文字
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 1.2;
+                ft.life--;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        // ===== 繪製遊戲畫面（藍天白雲、溪海彩色海芋花海、校舍剪影與角色） =====
+        function drawBackground() {
+            // 藍天漸層
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
+            skyGrad.addColorStop(0, '#38bdf8');
+            skyGrad.addColorStop(0.65, '#bae6fd');
+            skyGrad.addColorStop(1, '#fef9c3');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvasW, canvasH);
+
+            // 溫暖大太陽
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(canvasW - 72, 62, 32, 0, Math.PI * 2);
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 24;
+            ctx.fill();
+            ctx.restore();
+
+            // 飄浮白雲
+            clouds.forEach((c) => {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.scale(c.scale, c.scale);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 22, 0, Math.PI * 2);
+                ctx.arc(22, -8, 26, 0, Math.PI * 2);
+                ctx.arc(46, 0, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 遠方綠地丘陵與校舍剪影
+            ctx.fillStyle = '#86efac';
+            ctx.beginPath();
+            ctx.moveTo(0, canvasH);
+            for (let x = -160; x <= canvasW + 160; x += 160) {
+                const drawX = x - hillsOffset;
+                ctx.quadraticCurveTo(drawX + 80, canvasH - 85, drawX + 160, canvasH - 42);
+            }
+            ctx.lineTo(canvasW, canvasH);
+            ctx.closePath();
+            ctx.fill();
+
+            // 溪海國小迷你校舍剪影（遠景裝飾）
+            const schoolX = canvasW * 0.72;
+            const schoolY = canvasH - 54;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.fillRect(schoolX, schoolY - 22, 54, 26);
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.65)';
+            ctx.beginPath();
+            ctx.moveTo(schoolX - 5, schoolY - 22);
+            ctx.lineTo(schoolX + 27, schoolY - 38);
+            ctx.lineTo(schoolX + 59, schoolY - 22);
+            ctx.closePath();
+            ctx.fill();
+
+            // 底部草地與溪海彩色海芋花海
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(0, canvasH - 34, canvasW, 34);
+
+            const flowerColors = ['#fef08a', '#f9a8d4', '#d8b4fe', '#fdba74', '#ffffff'];
+            for (let i = 0; i < Math.ceil(canvasW / 44) + 2; i++) {
+                const fx = ((i * 44 - (hillsOffset * 1.4)) % (canvasW + 88) + (canvasW + 88)) % (canvasW + 88) - 44;
+                const fy = canvasH - 18 - (i % 2) * 8;
+                ctx.fillStyle = flowerColors[i % flowerColors.length];
+                ctx.beginPath();
+                ctx.ellipse(fx, fy, 5, 8, -0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#eab308';
+                ctx.beginPath();
+                ctx.arc(fx + 1, fy - 1, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawPlayer() {
+            if (player.hurtBlinkTimer > 0 && Math.floor(player.hurtBlinkTimer / 5) % 2 === 0) {
+                return;
+            }
+
+            ctx.save();
+            ctx.translate(player.x, player.y);
+
+            // 無敵彩虹護盾光環
+            if (player.invincibleTimer > 0) {
+                const hue = (frameCount * 8) % 360;
+                ctx.beginPath();
+                ctx.arc(0, 0, player.radius + 11, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${hue}, 90%, 60%, 0.25)`;
+                ctx.fill();
+                ctx.lineWidth = 3.5;
+                ctx.strokeStyle = `hsl(${hue}, 90%, 55%)`;
+                ctx.stroke();
+            }
+
+            if (selectedChar === 'bird') {
+                // 溪海彩翼鳥（向量繪製，圓潤可愛）
+                const wingY = Math.sin(player.wingPhase) * 8;
+
+                // 彩虹尾羽
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.ellipse(-22, -4, 10, 5, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.ellipse(-22, 4, 10, 5, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 身體
+                ctx.fillStyle = '#0ea5e9';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 22, 17, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 白肚皮
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath();
+                ctx.ellipse(4, 6, 13, 9, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 拍動翅膀
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.ellipse(-2, -2 + wingY * 0.5, 13, 8, -0.3 + wingY * 0.04, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 橘色小嘴巴
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.moveTo(19, -3);
+                ctx.lineTo(31, 1);
+                ctx.lineTo(19, 6);
+                ctx.closePath();
+                ctx.fill();
+
+                // 大眼睛與腮紅
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(10, -5, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(12, -5, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fda4af';
+                ctx.beginPath();
+                ctx.arc(11, 3, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // 夢想小飛機（呼應大園機場特色）
+                // 尾翼
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.moveTo(-24, 0);
+                ctx.lineTo(-30, -14);
+                ctx.lineTo(-14, -4);
+                ctx.closePath();
+                ctx.fill();
+
+                // 機身
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 26, 12, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#0284c7';
+                ctx.stroke();
+
+                // 彩虹彩繪條紋
+                ctx.fillStyle = '#f97316';
+                ctx.fillRect(-16, -2, 32, 4);
+
+                // 機翼
+                ctx.fillStyle = '#0ea5e9';
+                ctx.beginPath();
+                ctx.moveTo(-4, 2);
+                ctx.lineTo(-14, 18);
+                ctx.lineTo(8, 5);
+                ctx.closePath();
+                ctx.fill();
+
+                // 駕駛艙窗戶
+                ctx.fillStyle = '#7dd3fc';
+                ctx.beginPath();
+                ctx.ellipse(12, -4, 7, 4, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawItems() {
+            items.forEach((it) => {
+                ctx.save();
+                ctx.translate(it.x, it.y);
+
+                if (it.type === 'cloud') {
+                    // 雷雨烏雲
+                    ctx.fillStyle = '#475569';
+                    ctx.beginPath();
+                    ctx.arc(-12, 2, 15, 0, Math.PI * 2);
+                    ctx.arc(4, -5, 18, 0, Math.PI * 2);
+                    ctx.arc(18, 3, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('⚡', 2, 18);
+                } else if (it.type === 'star') {
+                    ctx.font = '28px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('⭐', 0, 0);
+                } else if (it.type === 'flower') {
+                    // 溪海彩色海芋
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                    ctx.fill();
+                    ctx.font = '26px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🌷', 0, 1);
+                } else if (it.type === 'quiz') {
+                    // 發光知識百科書本
+                    const glow = 18 + Math.sin(frameCount * 0.15) * 4;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, glow + 4, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(20, 184, 166, 0.35)';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.font = '24px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('📖', 0, 1);
+                } else if (it.type === 'badge') {
+                    // 溪海 70 週年彩虹徽章
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fill();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '900 15px "Fredoka", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('70', 0, 1);
+                } else if (it.type === 'heart') {
+                    ctx.font = '26px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('❤️', 0, 0);
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawEffects() {
+            particles.forEach((p) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            fireworks.forEach((fw) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, fw.life / fw.maxLife);
+                ctx.fillStyle = fw.color;
+                ctx.beginPath();
+                ctx.arc(fw.x, fw.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            floatingTexts.forEach((ft) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = '900 16px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+        }
+
+        function gameLoop() {
+            updateGame();
+            drawBackground();
+            drawItems();
+            drawPlayer();
+            drawEffects();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ===== 綁定所有互動事件（滑鼠、觸控、鍵盤與按鈕） =====
+        function bindEvents() {
+            // 角色選擇
+            const charBirdBtn = document.getElementById('charBird');
+            const charPlaneBtn = document.getElementById('charPlane');
+            charBirdBtn.addEventListener('click', () => {
+                selectedChar = 'bird';
+                charBirdBtn.className = 'char-select-btn flex items-center justify-center gap-2 p-2.5 rounded-2xl border-2 border-sky-500 bg-sky-50 font-bold text-sky-800 shadow-sm transition';
+                charPlaneBtn.className = 'char-select-btn flex items-center justify-center gap-2 p-2.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-600 hover:bg-slate-50 transition';
+            });
+            charPlaneBtn.addEventListener('click', () => {
+                selectedChar = 'plane';
+                charPlaneBtn.className = 'char-select-btn flex items-center justify-center gap-2 p-2.5 rounded-2xl border-2 border-sky-500 bg-sky-50 font-bold text-sky-800 shadow-sm transition';
+                charBirdBtn.className = 'char-select-btn flex items-center justify-center gap-2 p-2.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-600 hover:bg-slate-50 transition';
+            });
+
+            // 難度選擇
+            const diffBtns = document.querySelectorAll('.diff-btn');
+            diffBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    selectedDiff = btn.dataset.diff;
+                    diffBtns.forEach((b) => {
+                        if (b.dataset.diff === selectedDiff) {
+                            b.className = 'diff-btn py-2 px-1 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm transition';
+                        } else {
+                            b.className = 'diff-btn py-2 px-1 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm hover:bg-slate-50 transition';
+                        }
+                    });
+                });
+            });
+
+            // 開始、重來、暫停、繼續、無盡模式
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+            document.getElementById('celebrationRestartBtn').addEventListener('click', restartGame);
+            document.getElementById('quickRestartBtn').addEventListener('click', restartGame);
+            document.getElementById('pauseBtn').addEventListener('click', togglePause);
+            document.getElementById('resumeBtn').addEventListener('click', togglePause);
+            document.getElementById('continueEndlessBtn').addEventListener('click', () => {
+                endlessMode = true;
+                celebrationOverlay.classList.add('hidden');
+                player.invincibleTimer = 120;
+                updateHUD();
+                gameState = 'playing';
+            });
+
+            // 知識問答按鈕
+            document.getElementById('openStandaloneQuizBtn').addEventListener('click', startStandaloneQuiz);
+            document.getElementById('footerQuizBtn').addEventListener('click', startStandaloneQuiz);
+            quizNextBtn.addEventListener('click', handleQuizNext);
+
+            // 音效開關
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            soundToggleBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundToggleBtn.textContent = soundEnabled ? '🔊 音效開' : '🔇 音效關';
+                if (soundEnabled) ensureAudio();
+            });
+
+            // 抽獎視窗相關按鈕
+            document.getElementById('openRaffleBtn').addEventListener('click', openRaffleModal);
+            document.getElementById('closeRaffleBtn').addEventListener('click', closeRaffleModal);
+            document.getElementById('drawWinnerBtn').addEventListener('click', runLuckyDraw);
+            document.getElementById('copyRaffleListBtn').addEventListener('click', copyRaffleListToClipboard);
+            document.getElementById('syncSheetBtn').addEventListener('click', () => syncFromGoogleSheet(true));
+            document.getElementById('toggleSheetGuideBtn').addEventListener('click', () => {
+                document.getElementById('sheetGuideBox').classList.toggle('hidden');
+            });
+            document.getElementById('copyAppsScriptBtn').addEventListener('click', () => {
+                try {
+                    copyTextFallback(APPS_SCRIPT_TEMPLATE);
+                    const toast = document.getElementById('scriptCopyToast');
+                    toast.classList.remove('hidden');
+                    setTimeout(() => toast.classList.add('hidden'), 3000);
+                } catch (err) {
+                    console.warn('複製試算表腳本失敗:', err);
+                }
+            });
+            document.getElementById('testSheetUrlBtn').addEventListener('click', () => {
+                const inputVal = (document.getElementById('testSheetUrlInput').value || '').trim();
+                activeSheetUrl = inputVal;
+                syncFromGoogleSheet(true);
+            });
+            document.querySelectorAll('input[name="raffleFilter"]').forEach((radio) => {
+                radio.addEventListener('change', renderRaffleList);
+            });
+
+            // 底部實體上下飛觸控按鈕
+            const btnUp = document.getElementById('btnUp');
+            const btnDown = document.getElementById('btnDown');
+
+            const bindHoldBtn = (el, dirKey) => {
+                const startHold = (e) => {
+                    e.preventDefault();
+                    keys[dirKey] = true;
+                };
+                const endHold = () => {
+                    keys[dirKey] = false;
+                };
+                el.addEventListener('mousedown', startHold);
+                el.addEventListener('touchstart', startHold, { passive: false });
+                window.addEventListener('mouseup', endHold);
+                window.addEventListener('touchend', endHold);
+                el.addEventListener('mouseleave', endHold);
+            };
+            bindHoldBtn(btnUp, 'up');
+            bindHoldBtn(btnDown, 'down');
+
+            // 畫布滑鼠與觸控直接上下滑動
+            const updatePointerPos = (clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                pointerTargetY = clientY - rect.top;
+            };
+            canvas.addEventListener('mousedown', (e) => {
+                if (gameState !== 'playing') return;
+                isPointerDown = true;
+                updatePointerPos(e.clientY);
+            });
+            canvas.addEventListener('mousemove', (e) => {
+                if (isPointerDown && gameState === 'playing') {
+                    updatePointerPos(e.clientY);
+                }
+            });
+            window.addEventListener('mouseup', () => {
+                isPointerDown = false;
+            });
+            canvas.addEventListener('touchstart', (e) => {
+                if (gameState !== 'playing') return;
+                e.preventDefault();
+                isPointerDown = true;
+                if (e.touches[0]) updatePointerPos(e.touches[0].clientY);
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                if (isPointerDown && gameState === 'playing') {
+                    e.preventDefault();
+                    if (e.touches[0]) updatePointerPos(e.touches[0].clientY);
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', () => {
+                isPointerDown = false;
+            });
+
+            // 鍵盤方向鍵 / W / S / P 暫停
+            window.addEventListener('keydown', (e) => {
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                    e.preventDefault();
+                    keys.up = true;
+                } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                    e.preventDefault();
+                    keys.down = true;
+                } else if (e.key === 'p' || e.key === 'P') {
+                    togglePause();
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                    keys.up = false;
+                } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                    keys.down = false;
+                }
+            });
+
+            // 視窗縮放自動調整畫布
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        // 啟動遊戲主迴圈
+        window.onload = function () {
+            loadHighScore();
+            bindEvents();
+            resizeCanvas();
+            updateHUD();
+            initCloudStorage();
+            if (activeSheetUrl) {
+                syncFromGoogleSheet(false);
+            }
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
