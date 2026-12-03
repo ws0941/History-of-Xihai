@@ -469,11 +469,13 @@
       <!-- OVERLAY 4: GAME OVER / REPORT CARD -->
       <div id="gameOverOverlay" class="game-overlay hidden-overlay">
         <div class="modal-card text-center">
-          <div class="text-3xl mb-1" id="endEmoji">🏆</div>
-          <h2 class="text-2xl font-black text-emerald-900 mb-1" id="endTitle">太棒了，溪海小勇士！</h2>
-          <p class="text-xs sm:text-sm text-gray-600 mb-1" id="endSubtitle">你在溪海校園裡活力滿滿地奔跑著！</p>
-          <div id="endRankText" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-black mb-3">
+          <div id="endEmoji" class="text-4xl mb-1">🌟</div>
+          <h2 id="endTitle" class="text-2xl font-black text-emerald-900 mb-1">表現很棒，溪海小農夫！</h2>
+          <div id="endRankText" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-black mb-1.5">
             🏅 目前排名計算中...
+          </div>
+          <div id="saveStatusBadge" class="text-[11px] font-bold text-sky-700 mb-3">
+            ☁️ 正在儲存成績到排行榜...
           </div>
 
           <div class="grid grid-cols-2 gap-2.5 mb-3">
@@ -540,6 +542,12 @@
                 <option value="all">全部班級</option>
               </select>
             </div>
+          </div>
+
+          <!-- Logged-in Student Personal Record Summary -->
+          <div id="myStandingCard" class="hidden mb-2 px-3 py-2 rounded-xl bg-amber-50 border-2 border-amber-200 flex items-center justify-between gap-2 text-xs">
+            <div class="font-black text-amber-950 truncate" id="myStandingInfo"></div>
+            <div class="font-black text-emerald-800 shrink-0" id="myStandingScore"></div>
           </div>
 
           <!-- Ranked List -->
@@ -1073,10 +1081,12 @@
     }
 
     // =========================================================================
-    // 6. LEADERBOARD, CLASS FILTERING, CSV EXPORT & CLOUD CALLBACKS
+    // 6. LEADERBOARD HELPERS, LOCAL BACKUP & SCORE RECORDING
     // =========================================================================
+    const LOCAL_STORAGE_KEY = 'xihai_runner_leaderboard_v1';
+
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1084,20 +1094,53 @@
         .replace(/'/g, '&#39;');
     }
 
-    function getSortedLeaderboard(sortBy = 'score', classFilter = 'all') {
-      let list = [...game.leaderboard];
-      if (classFilter && classFilter !== 'all') {
-        list = list.filter(e => (e.className || '未分班') === classFilter);
+    function saveLocalLeaderboard() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(game.leaderboard));
+      } catch (err) {
+        // Ignore storage quota or privacy-mode errors
       }
-      list.sort((a, b) => {
-        if (sortBy === 'distance') {
-          if (b.distance !== a.distance) return b.distance - a.distance;
-          return b.score - a.score;
+    }
+
+    function loadLocalLeaderboard() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && game.leaderboard.length === 0) {
+          game.leaderboard = parsed;
+          const topScore = parsed.reduce((max, e) => Math.max(max, Number(e.score) || 0), 0);
+          if (topScore > game.bestScore) game.bestScore = topScore;
+          updateClassFilterOptions();
+          updateHUD();
         }
-        if (b.score !== a.score) return b.score - a.score;
-        return b.distance - a.distance;
+      } catch (err) {
+        // Ignore malformed local storage
+      }
+    }
+
+    function getSortedLeaderboard(sortMode, classFilter) {
+      const filter = classFilter || 'all';
+      const filtered = filter === 'all'
+        ? [...game.leaderboard]
+        : game.leaderboard.filter(e => (e.className || '未分班') === filter);
+
+      filtered.sort((a, b) => {
+        if (sortMode === 'distance') {
+          if ((b.distance || 0) !== (a.distance || 0)) return (b.distance || 0) - (a.distance || 0);
+          return (b.score || 0) - (a.score || 0);
+        }
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (b.distance || 0) - (a.distance || 0);
       });
-      return list;
+      return filtered;
+    }
+
+    function updateSaveStatusBadge(text, colorClass) {
+      const el = document.getElementById('saveStatusBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-bold mb-3 ${colorClass}`;
     }
 
     function recordStudentScore(badgesCount) {
@@ -1111,40 +1154,68 @@
         score: game.score,
         distance: dist,
         badgesCount,
+        attempts: 1,
+        lastScore: game.score,
         updatedAt: Date.now()
       };
 
-      // Update local array keeping the student's best score
+      // Update local array keeping the student's best score & incrementing play count
       const existingIdx = game.leaderboard.findIndex(
         e => e.name === name && (e.className || '未分班') === cls
       );
 
+      let isNewBest = true;
       if (existingIdx >= 0) {
         const prev = game.leaderboard[existingIdx];
-        const isBetter =
+        isNewBest =
           record.score > prev.score ||
           (record.score === prev.score && record.distance > prev.distance);
         game.leaderboard[existingIdx] = {
           ...prev,
-          avatar: isBetter ? record.avatar : prev.avatar,
+          avatar: isNewBest ? record.avatar : prev.avatar,
           score: Math.max(prev.score, record.score),
-          distance: isBetter ? record.distance : prev.distance,
+          distance: isNewBest ? record.distance : prev.distance,
           badgesCount: Math.max(prev.badgesCount || 0, record.badgesCount),
-          updatedAt: isBetter ? record.updatedAt : prev.updatedAt
+          attempts: (Number(prev.attempts) || 1) + 1,
+          lastScore: record.score,
+          updatedAt: Date.now()
         };
       } else {
         game.leaderboard.push(record);
       }
 
-      // Sync to cloud leaderboard if available
+      saveLocalLeaderboard();
+
+      // Sync to cloud leaderboard with visual confirmation
+      updateSaveStatusBadge('☁️ 正在儲存成績到排行榜...', 'text-sky-700');
       if (window.cloudLeaderboard && typeof window.cloudLeaderboard.saveScore === 'function') {
-        window.cloudLeaderboard.saveScore(record);
+        window.cloudLeaderboard.saveScore(record).then((res) => {
+          if (res && res.mode === 'cloud') {
+            updateSaveStatusBadge(
+              isNewBest
+                ? '✅ 成績已雲端儲存！🎉 恭喜創下個人新紀錄！'
+                : '✅ 成績已雲端儲存（排行榜已自動保留你的最高分）',
+              'text-emerald-700'
+            );
+          } else if (res && res.mode === 'queued') {
+            updateSaveStatusBadge('⏳ 連線中，已排入自動儲存佇列...', 'text-amber-700');
+          } else {
+            updateSaveStatusBadge(
+              isNewBest
+                ? '✅ 成績已儲存至本場排行榜！🎉 創下個人新紀錄！'
+                : '✅ 成績已儲存至本場排行榜（自動保留最高分）',
+              'text-emerald-700'
+            );
+          }
+        });
+      } else {
+        updateSaveStatusBadge('✅ 成績已儲存至本場排行榜！', 'text-emerald-700');
       }
 
       updateClassFilterOptions();
       const sorted = getSortedLeaderboard('score', 'all');
       const rank = sorted.findIndex(e => e.name === name && (e.className || '未分班') === cls) + 1;
-      return rank > 0 ? rank : sorted.length;
+      return { rank: rank > 0 ? rank : sorted.length, isNewBest };
     }
 
     function updateClassFilterOptions() {
@@ -1218,6 +1289,9 @@
     function renderLeaderboard() {
       const listEl = document.getElementById('leaderboardList');
       const countEl = document.getElementById('filteredCountLabel');
+      const myCardEl = document.getElementById('myStandingCard');
+      const myInfoEl = document.getElementById('myStandingInfo');
+      const myScoreEl = document.getElementById('myStandingScore');
       if (!listEl) return;
 
       const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
@@ -1225,6 +1299,23 @@
         countEl.textContent = game.leaderboardClassFilter === 'all'
           ? `共 ${sorted.length} 位同學`
           : `${game.leaderboardClassFilter}：${sorted.length} 位同學`;
+      }
+
+      // Show current student's standing summary card if logged in and present
+      if (myCardEl && myInfoEl && myScoreEl) {
+        const myIdx = game.studentName
+          ? sorted.findIndex(
+              e => e.name === game.studentName && (e.className || '未分班') === (game.studentClass || '未分班')
+            )
+          : -1;
+        if (myIdx >= 0) {
+          const me = sorted[myIdx];
+          myInfoEl.textContent = `⭐ 我的紀錄：第 ${myIdx + 1} 名｜${me.className || '未分班'} ${me.name}（挑戰 ${me.attempts || 1} 次）`;
+          myScoreEl.textContent = `${me.score} 分 / ${me.distance} m`;
+          myCardEl.classList.remove('hidden');
+        } else {
+          myCardEl.classList.add('hidden');
+        }
       }
 
       if (sorted.length === 0) {
@@ -1241,6 +1332,7 @@
         const avatarIcon = entry.avatar === 'girl' ? '🎀' : '🧢';
         const clsTag = escapeHtml(entry.className || '未分班');
         const safeName = escapeHtml(entry.name);
+        const attempts = Number(entry.attempts) || 1;
 
         return `
           <div class="flex items-center justify-between px-3 py-2 ${isMe ? 'bg-amber-50/80' : ''}">
@@ -1253,7 +1345,7 @@
                   <span class="text-sm font-black text-gray-900 truncate">${safeName}</span>
                 </div>
                 <div class="text-[11px] font-bold text-gray-500">
-                  🏅 徽章 ${entry.badgesCount || 0}/4
+                  🏅 徽章 ${entry.badgesCount || 0}/4 ・ 挑戰 ${attempts} 次
                 </div>
               </div>
             </div>
@@ -1269,7 +1361,7 @@
     function exportLeaderboardCSV() {
       if (!game.teacherUnlocked) return;
       const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
-      const headers = ['名次', '班級', '學生姓名', '最高分數', '奔跑距離(m)', '榮譽徽章數', '更新時間'];
+      const headers = ['名次', '班級', '學生姓名', '最高分數', '奔跑距離(m)', '榮譽徽章數', '挑戰次數', '更新時間'];
       const rows = sorted.map((e, idx) => {
         const timeStr = e.updatedAt ? new Date(e.updatedAt).toLocaleString('zh-TW') : '';
         return [
@@ -1279,6 +1371,7 @@
           e.score,
           e.distance,
           e.badgesCount || 0,
+          Number(e.attempts) || 1,
           timeStr
         ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',');
       });
@@ -1301,6 +1394,7 @@
     // Callbacks invoked by the Firebase cloud sync module
     window.onCloudLeaderboardUpdate = function (entries) {
       game.leaderboard = Array.isArray(entries) ? entries : [];
+      saveLocalLeaderboard();
       const topScore = game.leaderboard.reduce((max, e) => Math.max(max, Number(e.score) || 0), 0);
       if (topScore > game.bestScore) {
         game.bestScore = topScore;
@@ -1454,6 +1548,7 @@
       game.leaderboard = game.leaderboard.filter(
         e => !(e.name === name && (e.className || '未分班') === className)
       );
+      saveLocalLeaderboard();
       updateClassFilterOptions();
       updateHUD();
       renderLeaderboard();
@@ -1487,6 +1582,7 @@
         }
         game.leaderboard = game.leaderboard.filter(e => (e.className || '未分班') !== targetClass);
         game.leaderboardClassFilter = 'all';
+        saveLocalLeaderboard();
         showStageToast(`🗑️ 已清空「${targetClass}」的所有成績！`);
       } else {
         if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearAll === 'function') {
@@ -1495,6 +1591,7 @@
         game.leaderboard = [];
         game.bestScore = 0;
         game.leaderboardClassFilter = 'all';
+        saveLocalLeaderboard();
         showStageToast('🗑️ 已清空全校共用排行榜！');
       }
 
@@ -1627,12 +1724,12 @@
       if (game.badges.global >= 2) earned.push('✈️ 國際小尖兵');
 
       // Record student score & compute live rank
-      const rank = recordStudentScore(earned.length);
+      const result = recordStudentScore(earned.length);
       updateHUD();
 
       const rankEl = document.getElementById('endRankText');
       if (rankEl) {
-        rankEl.textContent = `🏅 ${game.studentName}，你目前在排行榜第 ${rank} 名（共 ${game.leaderboard.length} 位同學參賽）！`;
+        rankEl.textContent = `🏅 ${game.studentName}，你目前在排行榜第 ${result.rank} 名（共 ${game.leaderboard.length} 位同學參賽）！`;
       }
 
       const badgesContainer = document.getElementById('finalBadges');
@@ -1647,15 +1744,17 @@
       // Dynamic encouraging message
       const titleEl = document.getElementById('endTitle');
       const emojiEl = document.getElementById('endEmoji');
-      if (earned.length === 4) {
-        emojiEl.textContent = '👑';
-        titleEl.textContent = '溪海全能四冠王！';
-      } else if (game.score >= 300) {
-        emojiEl.textContent = '🏆';
-        titleEl.textContent = '太強了！與飛機並肩齊飛！';
-      } else {
-        emojiEl.textContent = '🌟';
-        titleEl.textContent = '表現很棒，溪海小農夫！';
+      if (titleEl && emojiEl) {
+        if (earned.length === 4) {
+          emojiEl.textContent = '👑';
+          titleEl.textContent = '溪海全能四冠王！';
+        } else if (game.score >= 300) {
+          emojiEl.textContent = '🏆';
+          titleEl.textContent = '太強了！與飛機並肩齊飛！';
+        } else {
+          emojiEl.textContent = '🌟';
+          titleEl.textContent = '表現很棒，溪海小農夫！';
+        }
       }
 
       document.getElementById('gameOverOverlay').classList.remove('hidden-overlay');
@@ -2498,6 +2597,7 @@
     window.onload = function () {
       resizeCanvas();
       initScenery();
+      loadLocalLeaderboard();
       updateHUD();
       requestAnimationFrame(gameLoop);
     };
@@ -2517,6 +2617,8 @@
     let auth = null;
     let currentUser = null;
     let cachedDocIds = [];
+    let pendingSaves = [];
+    let cloudAvailable = Boolean(rawConfig);
 
     const statusBadge = document.getElementById('cloudSyncStatus');
     const userIdLabel = document.getElementById('syncUserId');
@@ -2533,51 +2635,64 @@
       return 'stu_' + encodeURIComponent(normalized).replace(/%/g, '_').slice(0, 120);
     }
 
+    async function writeScoreToFirestore(record) {
+      const className = record.className || '未分班';
+      const docId = makeStudentDocId(className, record.name);
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId);
+      const existingSnap = await getDoc(docRef);
+
+      if (existingSnap.exists()) {
+        const prev = existingSnap.data() || {};
+        const prevScore = Number(prev.score) || 0;
+        const prevDist = Number(prev.distance) || 0;
+        const prevBadges = Number(prev.badgesCount) || 0;
+        const prevAttempts = Number(prev.attempts) || 1;
+        const isBetter =
+          record.score > prevScore ||
+          (record.score === prevScore && record.distance > prevDist);
+
+        await setDoc(docRef, {
+          className,
+          name: record.name,
+          avatar: isBetter ? record.avatar : (prev.avatar || record.avatar),
+          score: Math.max(prevScore, record.score),
+          distance: isBetter ? record.distance : prevDist,
+          badgesCount: Math.max(prevBadges, record.badgesCount),
+          attempts: prevAttempts + 1,
+          lastScore: record.score,
+          updatedAt: Date.now()
+        });
+      } else {
+        await setDoc(docRef, {
+          className,
+          name: record.name,
+          avatar: record.avatar,
+          score: record.score,
+          distance: record.distance,
+          badgesCount: record.badgesCount,
+          attempts: 1,
+          lastScore: record.score,
+          updatedAt: record.updatedAt || Date.now()
+        });
+      }
+    }
+
     // Expose safe cloud actions to the main game script
     window.cloudLeaderboard = {
       async saveScore(record) {
-        if (!currentUser || !db || !record || !record.name) return;
+        if (!record || !record.name) return { ok: false, mode: 'local' };
+        if (!cloudAvailable) return { ok: true, mode: 'local' };
+        if (!currentUser || !db) {
+          // Queue score until authentication completes
+          pendingSaves.push(record);
+          return { ok: true, mode: 'queued' };
+        }
         try {
-          const className = record.className || '未分班';
-          const docId = makeStudentDocId(className, record.name);
-          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId);
-          const existingSnap = await getDoc(docRef);
-
-          if (existingSnap.exists()) {
-            const prev = existingSnap.data() || {};
-            const prevScore = Number(prev.score) || 0;
-            const prevDist = Number(prev.distance) || 0;
-            const prevBadges = Number(prev.badgesCount) || 0;
-            const isBetter =
-              record.score > prevScore ||
-              (record.score === prevScore && record.distance > prevDist);
-
-            if (!isBetter && record.badgesCount <= prevBadges) {
-              return;
-            }
-
-            await setDoc(docRef, {
-              className,
-              name: record.name,
-              avatar: isBetter ? record.avatar : (prev.avatar || record.avatar),
-              score: Math.max(prevScore, record.score),
-              distance: isBetter ? record.distance : prevDist,
-              badgesCount: Math.max(prevBadges, record.badgesCount),
-              updatedAt: Date.now()
-            });
-          } else {
-            await setDoc(docRef, {
-              className,
-              name: record.name,
-              avatar: record.avatar,
-              score: record.score,
-              distance: record.distance,
-              badgesCount: record.badgesCount,
-              updatedAt: record.updatedAt || Date.now()
-            });
-          }
+          await writeScoreToFirestore(record);
+          return { ok: true, mode: 'cloud' };
         } catch (err) {
           console.error('Failed to save score to cloud:', err);
+          return { ok: false, mode: 'local' };
         }
       },
 
@@ -2652,9 +2767,22 @@
         }
 
         if (userIdLabel && currentUser) {
-          userIdLabel.textContent = currentUser.uid.slice(0, 12);
+          userIdLabel.textContent = currentUser.uid;
         }
         setSyncBadge('☁️ 已跨裝置同步', 'bg-emerald-100 text-emerald-800');
+
+        // Flush any scores completed before auth finished
+        if (pendingSaves.length > 0) {
+          const toFlush = [...pendingSaves];
+          pendingSaves = [];
+          for (const rec of toFlush) {
+            try {
+              await writeScoreToFirestore(rec);
+            } catch (err) {
+              console.error('Failed to flush pending score:', err);
+            }
+          }
+        }
 
         // Listen to shared leaderboard in real time
         const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
@@ -2675,6 +2803,8 @@
                 score: Number(data.score) || 0,
                 distance: Number(data.distance) || 0,
                 badgesCount: Number(data.badgesCount) || 0,
+                attempts: Number(data.attempts) || 1,
+                lastScore: Number(data.lastScore) || Number(data.score) || 0,
                 updatedAt: Number(data.updatedAt) || 0
               });
             });
