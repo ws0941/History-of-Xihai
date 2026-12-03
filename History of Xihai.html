@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="canopy">\n  <meta name="description" content="溪海國小數位校史館：從1950年分校起源、1957年獨立設校，到閱讀、生態、雙語國際與科技教育的發展。">
+  <title>溪海七十・展翼未來｜桃園市大園區溪海國民小學數位校史館</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Canopy: Page and surfaces (earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #366948;
+      --warning: #8f5822;
+      --focus: #366948;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Fonts */
+      --font-headline: 'Literata', 'Noto Serif TC', serif;
+      --font-body: 'Nunito Sans', 'Noto Sans TC', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded-sm: 0.25rem;
+      --rounded: 0.625rem;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --border-outline: 1px solid var(--outline);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+      --highlight-ring: 0 0 0 3px var(--tertiary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.375rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.22;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      line-height: 1.32;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .muted-copy {
+      color: var(--on-surface-variant);
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      letter-spacing: 0.04em;
+    }
+    .mono-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Masthead / Hero */
+    .masthead {
+      display: grid;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--border-soft);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .school-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+    .pill-badge.is-ochre {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .pill-badge.is-leaf {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .hero-lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      line-height: 1.7;
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .nav-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .nav-btn:hover {
+      background: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+    .nav-btn.is-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .nav-btn.is-primary:hover {
+      background: var(--on-primary-container);
+    }
+
+    /* Hero KPI Strip (asymmetric grid) */
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: var(--space-md);
+    }
+    .metric-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .metric-figure {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .metric-caption {
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    /* Canopy Signature Almanac / Chronology Strip */
+    .season-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .season-strip-meta {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-width: 44px;
+      height: 44px;
+      padding: 0 var(--space-xs);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded-sm);
+      border: 0;
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .season-cell:hover {
+      transform: translateY(-2px);
+    }
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+    .season-cell span.sub {
+      font-size: 0.65rem;
+      opacity: 0.88;
+      line-height: 1.1;
+    }
+
+    /* Section Header */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Principal & Eco-Schools Green Flag (Single pale-leaf highlight card per view) */
+    .principal-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .card.is-leaf-highlight h3,
+    .card.is-leaf-highlight p {
+      color: var(--on-primary-container);
+    }
+    .card.is-leaf-highlight .kicker {
+      color: var(--on-primary-container);
+    }
+
+    .sustainability-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .goal-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--background);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .goal-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .goal-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .goal-detail-panel {
+      background: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .goal-detail-panel p {
+      color: var(--on-surface);
+    }
+
+    .locality-card-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .locality-item {
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .locality-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    /* Four Educational Pillars */
+    .pillars-grid {
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .pillar-feature {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .pillar-split {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .pillar-split.is-reversed {
+      grid-template-columns: 1fr 1.15fr;
+    }
+    .pillar-copy {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .pillar-interactive-box {
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Grade Selector for Food & Agri */
+    .grade-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .tab-chip {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out);
+    }
+    .tab-chip:hover {
+      background: var(--surface-container-high);
+    }
+    .tab-chip[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .phenology-mini-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .month-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container);
+      color: var(--secondary);
+    }
+    .month-pill.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+    .month-pill.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    /* Smart Ag Interactive Control */
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .smart-status-banner {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .smart-status-banner.is-irrigating {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .smart-status-banner.is-frost-sweet {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    /* Bilingual & Reading Two-Column Cards */
+    .dual-pillars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+    }
+    .milestone-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .milestone-list li {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-radius: var(--rounded);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: baseline;
+    }
+
+    /* Interactive Timeline Section */
+    .timeline-controls-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .filter-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .filter-group-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .filter-pill:hover {
+      background: var(--surface-container-high);
+    }
+    .filter-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .filter-pill.is-ochre[aria-pressed="true"] {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .search-and-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .input-wrap {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .text-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      width: 100%;
+    }
+
+    /* Year Rail Navigator */
+    .year-rail-wrap {
+      background: var(--surface-container);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .year-rail-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .year-rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .rail-year-btn {
+      min-width: 48px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .rail-year-btn:hover {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      transform: translateY(-2px);
+    }
+    .rail-year-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .rail-year-btn.is-dimmed {
+      opacity: 0.42;
+    }
+    .rail-year-btn span.roc {
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    /* Timeline Feed */
+    .timeline-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .timeline-feed {
+      position: relative;
+      display: grid;
+      gap: var(--space-md);
+      padding-left: var(--space-xl);
+    }
+    .timeline-feed::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--outline-variant);
+    }
+
+    .era-divider {
+      position: relative;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .era-divider::before {
+      content: '';
+      position: absolute;
+      left: calc(-1 * var(--space-xl) + 4px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      border: 3px solid var(--background);
+    }
+
+    .timeline-card {
+      position: relative;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .timeline-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft-hover);
+    }
+    .timeline-card.is-highlighted {
+      box-shadow: var(--highlight-ring);
+    }
+    .timeline-card::before {
+      content: '';
+      position: absolute;
+      left: calc(-1 * var(--space-xl) + 5px);
+      top: var(--space-lg);
+      width: 14px;
+      height: 14px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 3px solid var(--background);
+    }
+    .timeline-card.is-major::before {
+      background: var(--tertiary);
+      width: 16px;
+      height: 16px;
+      left: calc(-1 * var(--space-xl) + 4px);
+    }
+
+    .tl-card-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .tl-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tl-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-bottom: var(--space-xs);
+    }
+    .tl-year-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-sm);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-variant-numeric: tabular-nums;
+    }
+    .tl-cat-chip {
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .tl-toggle-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .tl-toggle-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .tl-toggle-btn[aria-expanded="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .tl-card-detail {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--border-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .tl-card-detail[hidden] {
+      display: none;
+    }
+    .tl-subevents {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .tl-subevents li {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border-radius: var(--rounded-sm);
+      font-size: 0.9375rem;
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: baseline;
+    }
+    .tl-context-note {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.9375rem;
+    }
+
+    .empty-state {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: left;
+      display: grid;
+      gap: var(--space-md);
+      justify-items: start;
+    }
+
+    /* Principals Roster & Data Chart */
+    .data-and-principals {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .chart-box {
+      position: relative;
+      min-height: 320px;
+      width: 100%;
+    }
+
+    .principals-table-wrap {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      overflow-x: auto;
+    }
+    table.canopy-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    table.canopy-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      color: var(--secondary);
+      border-bottom: var(--border-soft);
+      white-space: nowrap;
+    }
+    table.canopy-table td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--border-soft);
+      vertical-align: top;
+    }
+    table.canopy-table tr:last-child td {
+      border-bottom: 0;
+    }
+    table.canopy-table tr.is-current-row td {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-xl);
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--space-xl);
+    }
+    .source-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Container queries for adaptive cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .tl-card-head {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .tl-subevents li {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .hero-metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+      .principal-layout,
+      .pillar-split,
+      .pillar-split.is-reversed,
+      .dual-pillars,
+      .data-and-principals,
+      .site-footer {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .hero-metrics {
+        grid-template-columns: 1fr;
+      }
+      .search-and-actions {
+        grid-template-columns: 1fr;
+      }
+      .timeline-feed {
+        padding-left: var(--space-lg);
+      }
+      .timeline-feed::before {
+        left: 7px;
+      }
+      .timeline-card::before,
+      .timeline-card.is-major::before,
+      .era-divider::before {
+        left: calc(-1 * var(--space-lg));
+      }
+    }
+
+    @media print {
+      html, body { background: #fff; color: #111; }
+      .page-grid { max-width: none; padding: 0; gap: 1.5rem; }
+      .jump-nav, .timeline-controls-panel, .timeline-status-bar,
+      .tl-toggle-btn, .sustainability-tabs, .grade-tabs,
+      .control-field, .nav-btn { display: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .tl-card-detail[hidden] { display: block !important; }
+      .card, .pillar-feature, .timeline-card { break-inside: avoid; box-shadow: none; }
+      a { color: inherit; text-decoration: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="kicker">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22v-9"></path>
+            <path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"></path>
+            <path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"></path>
+          </svg>
+          <span>桃園市大園區 · 溪海國民小學數位校史館</span>
+        </div>
+        <div class="school-badge-row">
+          <span class="pill-badge is-ochre">1957 獨立設校 · 2027 七十週年</span>
+          <span class="pill-badge is-leaf">台美生態學校綠旗學校</span>
+          <span class="pill-badge">愛閱溪海 · 健康活力 · 感恩關懷 · 創新卓越</span>
+        </div>
+      </div>
+
+      <div class="kicker">HHES · 1957—2027 · 溪海七十、展翼高飛</div>
+      <h1>與飛機賽跑的孩子<br>溪海國小七十週年校史誌</h1>
+      <p class="mono-tag">Children Running with Airplanes · Reading, Ecology, Global Vision & Technology</p>
+
+      <p class="hero-lede">
+        溪海的故事，從民國39年（1950）設立「大園國校和平分校」開始，並於民國46年（1957）6月20日獨立設校。七十年來，學校扎根大園農村，陪伴孩子在閱讀中拓展視野、在生態中學會珍惜、在雙語交流中認識世界，也以科技開啟探究的可能。校園位於飛機航道下，飛機劃過天際，孩子在操場奔跑——一個飛向遠方，一個朝向未來。2027年，溪海迎向獨立設校七十週年。
+      </p>
+
+      <nav class="jump-nav" aria-label="頁面章節快速導覽">
+        <button type="button" class="nav-btn is-primary" onclick="scrollToSection('timeline-explorer')">探索互動校史時間軸</button>
+        <button type="button" class="nav-btn" onclick="scrollToSection('principal-vision')">現任校長與綠旗榮譽</button>
+        <button type="button" class="nav-btn" onclick="scrollToSection('four-pillars')">四大辦學核心特色</button>
+        <button type="button" class="nav-btn" onclick="scrollToSection('principals-data')">歷任校長與發展數據</button>
+      </nav>
+
+      <!-- Key Metrics -->
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <span class="mono-tag">SCHOOL MILESTONE · 1957–2027</span>
+          <div class="metric-figure">70 年展翼向前</div>
+          <span class="metric-caption">1950 年設立分校；1957 年 6 月 20 日獨立設校</span>
+        </div>
+        <div class="metric-card">
+          <span class="mono-tag">ECO-SCHOOLS AWARD</span>
+          <div class="metric-figure">2023 生態綠旗</div>
+          <span class="metric-caption">民國112年9月取得台美生態學校綠旗認證</span>
+        </div>
+        <div class="metric-card">
+          <span class="mono-tag">READING & EXCELLENCE</span>
+          <div class="metric-figure">閱讀磐石 × 教學卓越</div>
+          <span class="metric-caption">以閱讀為核心，累積閱讀磐石與教學卓越等成果</span>
+        </div>
+        <div class="metric-card">
+          <span class="mono-tag">GLOBAL & SMART AG</span>
+          <div class="metric-figure">雙語國際 × 科技探究</div>
+          <span class="metric-caption">台韓姊妹校交流、數位學習與創客課程</span>
+        </div>
+      </div>
+
+      <!-- Canopy Phenology / Decade Chronology Strip -->
+      <div class="season-strip" role="region" aria-label="校史重要年代軌道快覽">
+        <div class="season-strip-meta">
+          <span class="kicker">校史時代軌跡（點擊年份跳轉時間軸）</span>
+          <span class="mono-tag">ROC 39–115 · 1950 分校起源至 2026 年校史紀錄</span>
+        </div>
+        <div class="season-cells" id="hero-decade-strip">
+          <button type="button" class="season-cell is-prep" onclick="jumpToYearFromHero('39')" title="民國39年：設立大園國校和平分校">39<span class="sub">分校</span></button>
+          <button type="button" class="season-cell is-prep" onclick="jumpToYearFromHero('40')" title="民國40年：易名溪海分校">40<span class="sub">易名</span></button>
+          <button type="button" class="season-cell is-peak" onclick="jumpToYearFromHero('46')" title="民國46年：獨立為溪海國民學校">46<span class="sub">獨立</span></button>
+          <button type="button" class="season-cell is-prep" onclick="jumpToYearFromHero('57')" title="民國57年：改制溪海國民小學">57<span class="sub">改制</span></button>
+          <button type="button" class="season-cell" onclick="jumpToYearFromHero('67')" title="民國67年：王偉校長與校舍整建">67<span class="sub">擴建</span></button>
+          <button type="button" class="season-cell" onclick="jumpToYearFromHero('80')" title="民國80年：中央廚房開辦">80<span class="sub">廚房</span></button>
+          <button type="button" class="season-cell is-prep" onclick="jumpToYearFromHero('96')" title="民國96年：50週年校慶">96<span class="sub">50週年</span></button>
+          <button type="button" class="season-cell is-peak" onclick="jumpToYearFromHero('99')" title="民國99年：玉山圖書館落成">99<span class="sub">玉山館</span></button>
+          <button type="button" class="season-cell is-peak" onclick="jumpToYearFromHero('100')" title="民國100年：閱讀磐石獎與附設幼兒園">100<span class="sub">磐石獎</span></button>
+          <button type="button" class="season-cell is-peak" onclick="jumpToYearFromHero('103')" title="民國103年：升格改名與教學卓越銀質獎">103<span class="sub">改名</span></button>
+          <button type="button" class="season-cell is-peak" onclick="jumpToYearFromHero('106')" title="民國106年：60週年與韓國姊妹校">106<span class="sub">姊妹校</span></button>
+          <button type="button" class="season-cell is-peak" onclick="jumpToYearFromHero('112')" title="民國112年：林文勝校長與台美生態綠旗">112<span class="sub">綠旗</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: CURRENT PRINCIPAL & ECO-SCHOOLS GREEN FLAG -->
+    <section id="principal-vision" class="section-block reveal">
+      <div class="section-head">
+        <span class="kicker">LEADERSHIP & ECO-SCHOOLS GREEN FLAG · 2023–PRESENT</span>
+        <h2>以永續為行動：讓土地成為孩子最真實的教室</h2>
+        <p class="muted-copy">
+          林文勝校長自民國112年（2023）起帶領學校深化生態教育，將永續理念融入課程與生活。民國112年9月，溪海國小取得台美生態學校（Eco-Schools）綠旗認證，讓孩子從日常行動理解環境責任。
+        </p>
+      </div>
+
+      <div class="principal-layout">
+        <!-- Single Pale-Leaf Highlight Card per view -->
+        <article class="card is-leaf-highlight">
+          <div class="school-badge-row">
+            <span class="pill-badge">現任校長 · 林文勝</span>
+            <span class="pill-badge">民國 112 年（2023）起任職</span>
+          </div>
+          <h3>台美生態學校綠旗認證與三大永續行動</h3>
+          <p>
+            以「創意生活」為課程實踐方向，讓校園成為觀察、提問、實作與反思的學習場域。師生從飲食、健康與減廢三個面向落實永續行動：
+          </p>
+
+          <div class="sustainability-tabs" role="group" aria-label="三大永續目標互動切換">
+            <button type="button" class="goal-btn" id="goal-btn-food" aria-pressed="true" onclick="selectSustainabilityGoal('food')">珍愛食物吃在地</button>
+            <button type="button" class="goal-btn" id="goal-btn-health" aria-pressed="false" onclick="selectSustainabilityGoal('health')">健康生活要堅持</button>
+            <button type="button" class="goal-btn" id="goal-btn-earth" aria-pressed="false" onclick="selectSustainabilityGoal('earth')">一起減廢愛地球</button>
+          </div>
+
+          <div class="goal-detail-panel" id="goal-detail-panel" aria-live="polite">
+            <span class="kicker">目標一｜珍愛食物吃在地</span>
+            <p>
+              從校園栽種到食米學園，認識大園在地農業與「桃園3號」香米、地瓜等物產，縮短食物里程。透過「小小美食味鑑定師」評鑑品質並親手製作地瓜蒸糕與壽司，建立完整的「從產地到餐桌」飲食素養。
+            </p>
+          </div>
+        </article>
+
+        <!-- Local Geography & Cultural Roots -->
+        <article class="card">
+          <span class="kicker">LOCAL GEOGRAPHY & HERITAGE · 在地文史根基</span>
+          <h3>溪海的地方記憶與和平里聚落文史</h3>
+          <div class="locality-card-list">
+            <div class="locality-item">
+              <strong>「溪海」校名的地理記憶</strong>
+              <p class="muted-copy">
+                學校位於大園溪海地區，處於農田聚落與航空發展交會的生活場域，校園也位於飛機航道下。隨著桃園航空城與周邊環境變遷，溪海持續以地方自然、生態與農村文化作為課程的重要起點。
+              </p>
+            </div>
+            <div class="locality-item">
+              <strong>和平分校與梁屋（梁厝）的早年淵源</strong>
+              <p class="muted-copy">
+                日治時期地方學童需遠赴大園公學校就讀，和平里梁屋（梁厝）夥房右橫屋旁亦曾設漢學堂。民國39年設立「大園國校和平分校」、民國40年易名為「溪海分校」後，鄰近聚落子弟遂改至溪海就學，延續百年耕讀文風。
+              </p>
+            </div>
+            <div class="locality-item">
+              <strong>辦學使命與願景</strong>
+              <p class="muted-copy">
+                以「健康活力、感恩關懷、創新卓越」為核心願景，將農村埤塘、花卉、稻米與現代雙語數位教育交織出獨具地方感的小校生命力。
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FOUR CORE EDUCATIONAL PILLARS -->
+    <section id="four-pillars" class="section-block reveal">
+      <div class="section-head">
+        <span class="kicker">FOUR CORE PILLARS · 四大辦學核心特色</span>
+        <h2>以閱讀為核心，讓孩子從土地出發、向世界展翼</h2>
+        <p class="muted-copy">
+          溪海的教育特色不是彼此分立的活動清單，而是一套相互連結的學習脈絡：以閱讀培養理解與表達，以生態教育連結土地，以雙語國際拓展視野，以科技教育支持探究與創造。閱讀是孩子理解世界的起點，其他課程則讓閱讀所得走進真實生活。
+        </p>
+      </div>
+
+      <article class="pillar-feature" style="border: 1px solid var(--outline-variant); background: linear-gradient(135deg, var(--primary-container), var(--surface-container-low));">
+        <span class="kicker">溪海教育的核心 · READING FIRST</span>
+        <h3>以閱讀為核心，讓每一種學習都有理解與表達的力量</h3>
+        <p>閱讀是溪海課程的起點，也是連結四大教育主軸的能力。孩子讀懂土地，才能珍惜生態；讀懂世界，才能進行雙語交流；讀懂問題，才能善用科技探索解方。從書頁到田野，從教室到世界，讓閱讀成為孩子帶得走的能力。</p>
+      </article>
+
+      <div class="pillars-grid">
+
+        <!-- Pillar 1: Food & Agricultural Education & Edible Landscape -->
+        <article class="pillar-feature">
+          <div class="pillar-split">
+            <div class="pillar-copy">
+              <span class="kicker">核心特色 01 · 走入田野的食農教育與可食地景</span>
+              <h3>花期落幕後的土壤重生：從觀賞花卉到有機餐桌</h3>
+              <p>
+                溪海位處大園花卉產區，校園引入在地<strong>香水百合與海芋</strong>營造亮點地景；當花期結束，學校並不棄置盆栽與土壤，而是讓學生接手運用既有養分轉植有機蔬果——「起點是觀賞，終點是食物」，實踐循環永續概念。
+              </p>
+              <p class="muted-copy">
+                同時推動農糧署<strong>「食米學園計畫」</strong>，民國97年起便開啟種稻體驗，111年7月更與大園「大賀良質米農場」青農陳士賢夫婦深度合作，帶領五十多位親子拿起鐮刀手工割稻、比較現代割稻機效率、品嚐田間古早味米食，並舉辦創意飯糰競賽、米麵條烹飪與小小美食味鑑定師活動。
+              </p>
+            </div>
+
+            <!-- Interactive Edible Landscape Explorer -->
+            <div class="pillar-interactive-box">
+              <div class="kicker">互動探索｜適齡有機農藝與季節物候循環</div>
+              <div class="grade-tabs" role="tablist" aria-label="年級食農課程切換">
+                <button type="button" class="tab-chip" id="agri-tab-cycle" role="tab" aria-selected="true" onclick="selectAgriStage('cycle')">花卉土壤循環</button>
+                <button type="button" class="tab-chip" id="agri-tab-low" role="tab" aria-selected="false" onclick="selectAgriStage('low')">低年級｜香草</button>
+                <button type="button" class="tab-chip" id="agri-tab-mid" role="tab" aria-selected="false" onclick="selectAgriStage('mid')">中年級｜草莓蘿蔔</button>
+                <button type="button" class="tab-chip" id="agri-tab-high" role="tab" aria-selected="false" onclick="selectAgriStage('high')">高年級｜番茄黃瓜</button>
+              </div>
+
+              <div id="agri-stage-content" aria-live="polite" style="display: grid; gap: var(--space-sm);">
+                <h4 id="agri-stage-title">在地花卉接力轉植：香水百合與海芋 → 有機小黃瓜</h4>
+                <p id="agri-stage-desc" class="muted-copy">
+                  春季香水百合與海芋綻放美化校園後，學生接手再利用花盆與富含有機質的土壤，以無農藥有機方式改種小黃瓜，蜜蜂與蝴蝶在旁飛舞，採收時沾點梅子粉現吃，體會最直接的土地甘甜。
+                </p>
+                <div>
+                  <span class="mono-tag">年度物候節律（1月–12月：準備／培育期為褐黃色，採收／盛開期為深綠色）</span>
+                  <div class="phenology-mini-row" id="agri-phenology-row" style="margin-top: var(--space-xs);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pillar 2: EdTech & Smart Agriculture -->
+        <article class="pillar-feature">
+          <div class="pillar-split is-reversed">
+            <!-- Interactive Smart Agriculture Simulator -->
+            <div class="pillar-interactive-box">
+              <div class="kicker">教學模擬｜土壤濕度感測與精準滴灌概念</div>
+
+              <!-- SVG Schematic of Smart Ag -->
+              <svg viewBox="0 0 420 150" width="100%" height="150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="4" y="8" width="412" height="134" rx="12" fill="var(--surface-container-low)"/>
+                <!-- Soil bed -->
+                <rect x="20" y="102" width="380" height="28" rx="6" fill="var(--surface-container-high)"/>
+                <!-- Plant & Strawberry / Tomato -->
+                <path d="M95 102 C95 76, 80 65, 72 56 M95 102 C95 72, 112 62, 120 52 M95 102 L95 50" stroke="var(--primary)" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="72" cy="54" r="6" fill="var(--data-3)"/>
+                <circle cx="120" cy="50" r="6" fill="var(--data-3)"/>
+                <!-- Moisture probe -->
+                <rect x="150" y="72" width="10" height="44" rx="3" fill="var(--data-4)"/>
+                <circle cx="155" cy="68" r="5" fill="var(--tertiary)"/>
+                <!-- Wireless signal -->
+                <path d="M168 58 Q185 44 202 58" stroke="var(--data-4)" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+                <!-- Cloud / IoT Controller -->
+                <rect x="206" y="30" width="110" height="50" rx="8" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+                <text x="261" y="51" text-anchor="middle" font-size="11" font-family="Geist Mono, monospace" fill="var(--on-surface)">IoT 智慧中控</text>
+                <text id="svg-valve-label" x="261" y="69" text-anchor="middle" font-size="11" font-family="Geist Mono, monospace" fill="var(--primary)">監測等待中</text>
+                <!-- Irrigation pipe -->
+                <path d="M316 55 L360 55 L360 94 L125 94" stroke="var(--data-4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <!-- Water drops (toggled by JS opacity) -->
+                <g id="svg-water-drops" opacity="0.25">
+                  <circle cx="132" cy="100" r="3" fill="var(--data-4)"/>
+                  <circle cx="112" cy="100" r="3" fill="var(--data-4)"/>
+                  <circle cx="95" cy="100" r="3" fill="var(--data-4)"/>
+                </g>
+              </svg>
+
+              <div class="control-field">
+                <label class="control-label" for="soil-moisture-slider">
+                  <span>模擬土壤濕度數值（低於 40% 顯示啟動灌溉）</span>
+                  <strong class="mono-tag" id="moisture-readout">34%</strong>
+                </label>
+                <input type="range" id="soil-moisture-slider" min="15" max="85" value="34" oninput="updateSmartAgDemo()">
+              </div>
+
+              <div class="control-field">
+                <label class="control-label" for="temp-slider">
+                  <span>模擬氣溫變化（引導觀察草莓生長）</span>
+                  <strong class="mono-tag" id="temp-readout">11°C</strong>
+                </label>
+                <input type="range" id="temp-slider" min="7" max="28" value="11" oninput="updateSmartAgDemo()">
+              </div>
+
+              <div id="smart-ag-status" class="smart-status-banner is-irrigating" aria-live="polite">
+                <strong id="smart-ag-headline">自動滴灌已啟動｜精準補水節省人力與水資源</strong>
+                <span id="smart-ag-note">此處為互動教學模擬：系統依設定門檻切換灌溉狀態；溫度數值用於引導學生觀察與記錄，不代表實際田間即時監測。</span>
+              </div>
+            </div>
+
+            <div class="pillar-copy">
+              <span class="kicker">核心特色 02 · 科技融入教學與智慧農業</span>
+              <h3>傳統農耕遇見 IoT 感測：用程式與數據理解土地</h3>
+              <p>
+                溪海國小的田野學習並未停留在傳統人力耕作，而是導入<strong>智慧農業系統</strong>：師生可透過網路遠端監測土壤濕度，當系統判斷過於乾燥時便自動啟動精準澆灌，「需要多少給多少」，讓孩子親眼見證科技如何成為未來農業的助力。
+              </p>
+              <p class="muted-copy">
+                在中年級種植「乾王草莓」的歷程中，學生亦運用溫濕度計長期觀測記錄，從數據中驚訝發現：寒流來襲的低溫非但沒有凍傷草莓，反而催生出更紅潤甘甜的果實——這正是跨領域探究最真實的科學素養。
+              </p>
+              <div class="school-badge-row">
+                <span class="pill-badge">102年 多功能未來教室</span>
+                <span class="pill-badge">107年 智慧學校數位學堂</span>
+                <span class="pill-badge">108年 數位專科情境教室</span>
+                <span class="pill-badge">110年 創客機器人與程式學習設備</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pillar 3 & Pillar 4 Side by Side -->
+        <div class="dual-pillars">
+          <!-- Pillar 3: Bilingual & Global -->
+          <article class="pillar-feature">
+            <span class="kicker">核心特色 03 · 雙語教學與國際視野</span>
+            <h3>扎根本土，眺望國際：從家鄉故事走向跨文化對話</h3>
+            <p>
+              國際教育不只是出國交流，更是讓孩子能用自己的語言與外語介紹家鄉、理解差異、尊重多元。溪海以<strong>「扎根本土，眺望國際，培養世界公民」</strong>為方向，透過雙語學習與台韓姊妹校交流，練習把家鄉故事說給世界聽。
+            </p>
+            <ul class="milestone-list">
+              <li>
+                <span class="mono-tag">106.06</span>
+                <span><strong>締結韓國姊妹校</strong>：與韓國梁山市新明初等學校（Yangsan Sinmyeong Elementary School）締結姊妹校，開啟跨文化交流。</span>
+              </li>
+              <li>
+                <span class="mono-tag">107.12</span>
+                <span><strong>赴韓深化文化交流</strong>：於民國107年12月18日至23日再次跨海赴韓國姊妹校交流，展現大園溪海學子的自信與文化底蘊。</span>
+              </li>
+              <li>
+                <span class="mono-tag">雙語 2030</span>
+                <span><strong>雙語故事與在地連結</strong>：以雙語介紹「Xihai — Where river meets the sea」校史與特色，將家鄉故事說給世界聽。</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Pillar 4: Xihai Loves Reading -->
+          <article class="pillar-feature">
+            <span class="kicker">核心特色 04 · 愛閱溪海閱讀教育</span>
+            <h3>「愛閱溪海」：以閱讀為核心，培養理解、思考與表達</h3>
+            <p>
+              閱讀不只是語文課的一項能力，而是孩子理解世界、整理經驗、提出問題與表達想法的基礎。溪海以<strong>「愛閱溪海」</strong>為閱讀品牌，從圖書館空間、讀報教育到跨領域課程，讓閱讀走出書本，連結土地、生態、科技與國際學習。
+            </p>
+            <ul class="milestone-list">
+              <li>
+                <span class="mono-tag">96–97年</span>
+                <span><strong>空間 e 化與讀報啟航</strong>：完成圖書館 e 化設備建置（96.04），並於民國97年全面推動讀報教育活動。</span>
+              </li>
+              <li>
+                <span class="mono-tag">99.06</span>
+                <span><strong>玉山圖書館落成</strong>：大幅提升校園閱讀美學環境，成為「愛閱溪海」的重要心臟地帶。</span>
+              </li>
+              <li>
+                <span class="mono-tag">100–103</span>
+                <span><strong>全國閱讀獎項大滿貫</strong>：榮獲100年教育部「閱讀磐石獎」與「閱讀亮點學校」、桃園縣閱讀特色學校、102年親子天下「樂讀學校」及103年教育部「教學卓越獎銀質獎」。</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE SCHOOL HISTORY TIMELINE -->
+    <section id="timeline-explorer" class="section-block reveal">
+      <div class="section-head">
+        <span class="kicker">INTERACTIVE CHRONICLE · 1950–2026</span>
+        <h2>溪海國小互動式校史時間軸｜從分校起源到獨立設校七十週年</h2>
+        <p class="muted-copy">
+          時間軸自民國39年（1950）分校起源開始，呈現民國46年（1957）獨立設校以來的校務發展、校園建設、校長接棒與教育特色。現階段依已整理史料編列，仍可隨校史室檔案與校友口述持續補充。可依年代、類別或關鍵字查找紀錄。
+        </p>
+      </div>
+
+      <!-- Filter & Search Controls -->
+      <div class="timeline-controls-panel" role="region" aria-label="校史篩選與搜尋控制面板">
+        <div class="filter-row">
+          <span class="filter-group-label">一、依年代分期篩選（三大發展階段）</span>
+          <div class="filter-pills" role="group" aria-label="年代分期按鈕">
+            <button type="button" class="filter-pill" data-era="all" aria-pressed="true" onclick="setEraFilter('all')">全部時期（39–115年）</button>
+            <button type="button" class="filter-pill" data-era="founding" aria-pressed="false" onclick="setEraFilter('founding')">草創籌備期（39–45年 / 1950–1956）</button>
+            <button type="button" class="filter-pill" data-era="growth" aria-pressed="false" onclick="setEraFilter('growth')">獨立設校與紮根期（46–102年 / 1957–2013）</button>
+            <button type="button" class="filter-pill" data-era="modern" aria-pressed="false" onclick="setEraFilter('modern')">直轄市改制與現代特色發展期（103–115年 / 2014–2026）</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-group-label">二、依主題分類標籤篩選</span>
+          <div class="filter-pills" role="group" aria-label="分類標籤按鈕">
+            <button type="button" class="filter-pill is-ochre" data-cat="all" aria-pressed="true" onclick="setCategoryFilter('all')">全部類別</button>
+            <button type="button" class="filter-pill is-ochre" data-cat="沿革" aria-pressed="false" onclick="setCategoryFilter('沿革')">設校與校名沿革</button>
+            <button type="button" class="filter-pill is-ochre" data-cat="校長" aria-pressed="false" onclick="setCategoryFilter('校長')">歷任校長任期</button>
+            <button type="button" class="filter-pill is-ochre" data-cat="建設" aria-pressed="false" onclick="setCategoryFilter('建設')">校舍與空間建設</button>
+            <button type="button" class="filter-pill is-ochre" data-cat="特色" aria-pressed="false" onclick="setCategoryFilter('特色')">特色課程與榮譽</button>
+          </div>
+        </div>
+
+        <div class="search-and-actions">
+          <div class="input-wrap">
+            <label for="timeline-search" class="filter-group-label">三、關鍵字搜尋史料（例：圖書館、草莓、廚房、姊妹校、林文勝）</label>
+            <input type="search" id="timeline-search" class="text-input" placeholder="輸入年份、校長姓名、設施或獎項關鍵字…" oninput="setSearchQuery(this.value)">
+          </div>
+          <button type="button" class="nav-btn" onclick="expandAllVisible()">展開目前所有卡片</button>
+          <button type="button" class="nav-btn" onclick="collapseAllVisible()">全部收合</button>
+        </div>
+
+        <!-- Year Rail Navigator -->
+        <div class="year-rail-wrap">
+          <div class="year-rail-header">
+            <span class="filter-group-label">年份軌道導覽（點擊關鍵年份立即定位並展開該節點）</span>
+            <span class="mono-tag" id="rail-hint">顯示關鍵歷史年份（民國紀年）</span>
+          </div>
+          <div class="year-rail" id="year-rail"></div>
+        </div>
+      </div>
+
+      <!-- Timeline Results Status -->
+      <div class="timeline-status-bar">
+        <div id="timeline-count-label" class="mono-tag" aria-live="polite">校史節點載入中</div>
+        <button type="button" class="nav-btn" id="reset-filters-btn" onclick="resetTimelineFilters()">重設所有篩選條件</button>
+      </div>
+
+      <!-- Timeline Cards Feed -->
+      <div class="timeline-feed card-wrapper" id="timeline-feed"></div>
+    </section>
+
+    <!-- SECTION 4: PRINCIPALS ROSTER & HISTORICAL GROWTH CHART -->
+    <section id="principals-data" class="section-block reveal">
+      <div class="section-head">
+        <span class="kicker">LEADERSHIP CHRONICLE & DATA OVERVIEW</span>
+        <h2>歷任校長接棒與校園發展軌跡</h2>
+        <p class="muted-copy">
+          從早期分校的草創、獨立設校後的校園擴建，到閱讀、數位、國際與生態教育逐步發展，每一個階段都由師生、家長、校友與社區共同累積。校長芳名與任期仍以正式人事檔案及校史原始紀錄核校為準。
+        </p>
+      </div>
+
+      <div class="data-and-principals">
+        <!-- Chart.js Panel -->
+        <div class="chart-panel">
+          <div>
+            <span class="kicker">校史資料整理概況</span>
+            <h3>各年代目前整理的校史節點數</h3>
+          </div>
+          <div class="chart-box">
+            <canvas id="history-chart" aria-label="依本頁已整理校史節點統計的年代長條圖"></canvas>
+          </div>
+          <p class="muted-copy" style="font-size: var(--label-size);">
+            註：圖表依本頁時間軸已整理的節點數自動統計，僅反映目前資料編排情形，不代表各年代實際工程件數、教育成果數量或投入規模。
+          </p>
+        </div>
+
+        <!-- Principals Table -->
+        <div class="principals-table-wrap">
+          <div>
+            <span class="kicker">歷任校長芳名錄（依現有校史資料整理）</span>
+            <h3>承先啟後的教育同行者</h3>
+          </div>
+          <table class="canopy-table">
+            <thead>
+              <tr>
+                <th>任別</th>
+                <th>校長姓名</th>
+                <th>接任年份</th>
+                <th>任內重要里程碑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-tag">第一任</td>
+                <td><strong>林宏亮</strong></td>
+                <td class="mono-tag">46.06 (1957)</td>
+                <td>獨立為「溪海國民學校」，大規模增建教室與校長宿舍</td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第二任</td>
+                <td><strong>李清木</strong></td>
+                <td class="mono-tag">56.09 (1967)</td>
+                <td>奉命改制為「溪海國民小學」，建自來水塔與標準廚房</td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第三任</td>
+                <td><strong>王偉</strong></td>
+                <td class="mono-tag">67.09 (1978)</td>
+                <td>廁所改沖水式、整修操場、建70公尺圍牆、司令台與圖書室</td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第四任</td>
+                <td><strong>謝秋雄</strong></td>
+                <td class="mono-tag">76.08 (1987)</td>
+                <td>充實音樂與自然專科教室、鼓號樂隊、中央廚房午餐開辦</td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第五任</td>
+                <td><strong>黃添城</strong></td>
+                <td class="mono-tag">—</td>
+                <td><span class="muted-copy">任期及任內重要事蹟待補充</span></td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第六任</td>
+                <td><strong>李玉林</strong></td>
+                <td class="mono-tag">83.08 (1994)</td>
+                <td>警衛室興建、運動場整建、增建普通及專科教室與防音空調</td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第七任</td>
+                <td><strong>謝逢章</strong></td>
+                <td class="mono-tag">87.08 (1998)</td>
+                <td>降低班級人數增班建教室、電腦與自然e化教室、50週年校慶</td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第八任</td>
+                <td><strong>鄭惠欽</strong></td>
+                <td class="mono-tag">98.08 (2009)</td>
+                <td>玉山圖書館、附設幼兒園、閱讀磐石獎、教學卓越銀質獎、升格改名</td>
+              </tr>
+              <tr>
+                <td class="mono-tag">第九任</td>
+                <td><strong>蔡淑華</strong></td>
+                <td class="mono-tag">104.08 (2015)</td>
+                <td>韓國姊妹校締結、60週年校慶、智慧數位學堂、半戶外球場、食米學園</td>
+              </tr>
+              <tr class="is-current-row">
+                <td class="mono-tag">現任</td>
+                <td><strong>林文勝</strong></td>
+                <td class="mono-tag">112 (2023)</td>
+                <td>榮獲台美生態學校「綠旗」認證、推動可食地景與智慧農業循環教學</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="muted-copy" style="font-size: var(--label-size); margin-top: var(--space-md);">
+            校史編輯註：第五任校長黃添城先生姓名已補入；任期及任內重要事蹟仍建議以校長交接紀錄、校務檔案與校友口述交叉核對後補充。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER & SOURCES -->
+    <footer class="site-footer">
+      <div style="display: grid; gap: var(--space-sm); align-content: start;">
+        <span class="kicker">SCHOOL PROFILE · 學校基本資訊</span>
+        <h3>桃園市大園區溪海國民小學｜HHES</h3>
+        <p class="muted-copy">
+          地址：桃園市大園區溪海里和平西路一段420號（郵遞區號 337）<br>
+          學制：公立國民小學（一至六年級，並設有附設幼兒園）<br>
+          教育主軸：閱讀為核心 · 生態為場域 · 雙語拓視野 · 科技促探究<br>
+          校園願景：健康活力 · 感恩關懷 · 創新卓越
+        </p>
+      </div>
+      <div style="display: grid; gap: var(--space-sm); align-content: start;">
+        <span class="kicker">SOURCES & REFERENCES · 史料與文獻來源</span>
+        <ul class="source-list">
+          <li>桃園市大園區溪海國民小學歷年校史大事紀整理筆記（民國39年9月至民國115年8月）</li>
+          <li>Taiwan Bilingual Hub 臺灣雙語資源網（Xihai Elementary School 溪海國民小學雙語學校簡介）</li>
+          <li>客家文化資產數位網（林冠廷撰《和平里梁屋（梁厝）》聚落與早年就學史料調查，2025）</li>
+          <li>桃園市政府教育局公務出國報告（《桃園市溪海國民小學107年度學校辦理深化姐妹校國際交流》）</li>
+          <li>農業部農糧署北區分署新聞資訊（《桃園市溪海國小學童化身小農夫體驗割稻趣》，民國111年7月）</li>
+          <li>林文勝校長〈走入田野的教育詩篇〉教育實踐分享（YouTube「我在 I AM」頻道節目訪談內容整理）</li>
+        </ul>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: SUSTAINABILITY GOALS (Principal Lin Wen-sheng)
+    // =========================================================================
+    const sustainabilityGoals = {
+      food: {
+        kicker: `目標一｜珍愛食物吃在地`,
+        body: `從校園栽種到食米學園，認識大園在地農業與「桃園3號」香米、地瓜等物產，縮短食物里程。透過「小小美食味鑑定師」評鑑品質並親手製作地瓜蒸糕與壽司，建立完整的「從產地到餐桌」飲食素養。`
+      },
+      health: {
+        kicker: `目標二｜健康生活要堅持`,
+        body: `全校分齡推動無毒有機農藝：低年級栽種薄荷等香草泡茶、中年級照顧櫻桃蘿蔔與福港乾王草莓、高年級親手採收有機小黃瓜與玉女番茄；結合半戶外球場與運動操場修繕，養成身心平衡的活力習慣。`
+      },
+      earth: {
+        kicker: `目標三｜一起減廢愛地球`,
+        body: `從珍惜食材、減少一次性用品到花卉盆土再利用，讓減廢成為生活習慣；並透過土壤濕度觀察與智慧灌溉概念，學習珍惜水資源，以日常行動實踐生態教育。`
+      }
+    };
+
+    // =========================================================================
+    // DATA: AGRI STAGES (Pillar 1 Interactive)
+    // =========================================================================
+    const agriStages = {
+      cycle: {
+        title: `在地花卉接力轉植：香水百合與海芋 → 有機小黃瓜`,
+        desc: `春季香水百合與海芋綻放美化校園後，四年級學生接手再利用花盆與富含有機質的土壤，以無農藥有機方式改種小黃瓜；操場旁黃色花朵吸引蜜蜂與蝴蝶飛舞，孩子親手採摘沾梅子粉現吃，體會「起點是觀賞，終點是食物」的土地循環。`,
+        prepMonths: [2, 3, 4],
+        peakMonths: [5, 6, 7]
+      },
+      low: {
+        title: `低年級｜校園香草花園與自然飲茶體驗`,
+        desc: `低年級學童從氣味柔和、容易觀察照料的香草植物入門，親手種植薄荷等香草並學習辨識葉片紋理與生長變化，採收後共同沖泡清香的香草茶，培養對植物生命的細膩感知。`,
+        prepMonths: [3, 4, 9],
+        peakMonths: [5, 6, 10, 11]
+      },
+      mid: {
+        title: `中年級｜櫻桃蘿蔔與「乾王草莓」低溫實測`,
+        desc: `中年級挑戰栽種櫻桃蘿蔔與福港引進的「乾王草莓」。孩子不僅動手照料，更拿著溫濕度計長期記錄，驚喜發現冬天寒流低溫來襲時，草莓反而變得更紅更甜，體悟環境就是會動的老師。`,
+        prepMonths: [10, 11],
+        peakMonths: [12, 1, 2, 3]
+      },
+      high: {
+        title: `高年級｜玉女番茄、小黃瓜與食米學園深耕`,
+        desc: `高年級承接玉女番茄與有機小黃瓜栽培，並串聯「食米學園計畫」走入田間與青農陳士賢合作割稻、操作農機對比手工收割，擔任小小美食味鑑定師並手做地瓜蒸糕與創意壽司。`,
+        prepMonths: [3, 4, 8, 9],
+        peakMonths: [6, 7, 11, 12]
+      }
+    };
+
+    // =========================================================================
+    // DATA: FULL CHRONOLOGICAL TIMELINE (ROC 39 - 115 / 1950 - 2026)
+    // =========================================================================
+    const timelineEvents = [
+      {
+        id: `tl-39`,
+        rocYear: `39`,
+        adYear: `1950`,
+        dateLabel: `民國 39 年 9 月（1950.09）`,
+        era: `founding`,
+        eraLabel: `草創籌備期`,
+        categories: [`沿革`],
+        title: `設立「大園國校和平分校」，開啟溪海教育火種`,
+        summary: `在地方殷切期盼下於大園鄉設立分校，初名為「大園國校和平分校」，讓鄰近和平里（含梁屋聚落）與溪海地區學童免於長途跋涉至大園公學校就學。`,
+        isMajor: true,
+        icon: `sprout`,
+        subEvents: [
+          { date: `39.09`, text: `設立分校，初名為「大園國校和平分校」。` }
+        ],
+        context: `依據客家文化資產數位網地方口述史料，早年和平里梁屋夥房曾設漢學堂，學童日治時期需遠赴大園公學校，民國39年設立分校標誌著地方現代初等教育的落地。`
+      },
+      {
+        id: `tl-40`,
+        rocYear: `40`,
+        adYear: `1951`,
+        dateLabel: `民國 40 年 11 月 7 日（1951.11）`,
+        era: `founding`,
+        eraLabel: `草創籌備期`,
+        categories: [`沿革`, `建設`],
+        title: `易名「大園國校溪海分校」並築起首批正式教室`,
+        summary: `分校正式改稱「大園國校溪海分校」（亦載為「大園國民學校溪海分班」），並於41年至44年間陸續落成正式教室四間與中廊，奠定校舍雛形。`,
+        isMajor: false,
+        icon: `building`,
+        subEvents: [
+          { date: `40.11.07`, text: `易名為「大園國校溪海分校」（大園國民學校溪海分班）。` },
+          { date: `41.09`, text: `正式教室二間落成。` },
+          { date: `44.08`, text: `增建教室二間、中廊一間。` }
+        ],
+        context: `從借址與簡易教學點逐步邁向擁有固定教室與中廊的校園空間，反映戰後農村人口成長與基礎教育需求快速擴張。`
+      },
+      {
+        id: `tl-46`,
+        rocYear: `46`,
+        adYear: `1957`,
+        dateLabel: `民國 46 年 6 月 20 日（1957.06）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`沿革`, `校長`, `建設`],
+        title: `正式獨立設校定名「溪海國民學校」，林宏亮出任首任校長`,
+        summary: `增建教室與廁所完備後，於6月20日正式獨立為「溪海國民學校」，由林宏亮先生擔任第一任校長，並陸續擴建十餘間教室及校長宿舍。`,
+        isMajor: true,
+        icon: `award`,
+        subEvents: [
+          { date: `46.05`, text: `增建教室三間及廁所一棟。` },
+          { date: `46.06.20`, text: `獨立為「溪海國民學校」，首任校長林宏亮先生就任。` },
+          { date: `47.07`, text: `增建教室六間。` },
+          { date: `52.06`, text: `增建教室四間。` },
+          { date: `55.05`, text: `增建教室乙間，校長宿舍乙棟。` }
+        ],
+        context: `民國46年的獨立設校是溪海教育史上最重要的轉折點，此後校慶紀念亦以此「1957年獨立設校」為重要基準（如民國96年50週年、民國106年60週年校慶）。`
+      },
+      {
+        id: `tl-56`,
+        rocYear: `56`,
+        adYear: `1967`,
+        dateLabel: `民國 56 年 9 月（1967.09）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`校長`, `建設`],
+        title: `第二任校長李清木接任，擴建廁所開啟新局`,
+        summary: `民國56年9月增建廁所乙棟，同時由李清木先生接任本校第二任校長，承接校務並迎來九年國教改制時代。`,
+        isMajor: false,
+        icon: `user`,
+        subEvents: [
+          { date: `56.09`, text: `增建廁所乙棟；李清木先生接任本校第二任校長。` }
+        ],
+        context: `李清木校長任內橫跨民國57年全國實施九年國民義務教育的制度轉型期，校舍基礎設施亦隨之現代化。`
+      },
+      {
+        id: `tl-57`,
+        rocYear: `57`,
+        adYear: `1968`,
+        dateLabel: `民國 57 年 7 月（1968.07）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`沿革`, `建設`],
+        title: `奉命改制為「溪海國民小學」，興建自來水塔與水泥球場`,
+        summary: `配合九年國民義務教育實施，學校奉命改名為「溪海國民小學」，並同步改善衛生飲水與體育空間，興建自來水塔、綜合水泥球場與標準廚房。`,
+        isMajor: true,
+        icon: `building`,
+        subEvents: [
+          { date: `57.07`, text: `奉命改為「溪海國民小學」；配合基層建設經費興建綜合水泥球場。` },
+          { date: `57.08`, text: `新建自來水塔乙座，改善師生飲水衛生。` },
+          { date: `58.05`, text: `增建教室兩間。` },
+          { date: `59.01`, text: `增建教室乙間，鋪設水泥球場乙座。` },
+          { date: `59.06`, text: `增建廁所乙棟。` },
+          { date: `60.10`, text: `修建教室四間及川堂乙間。` },
+          { date: `62.07`, text: `增建標準廚房乙棟。` },
+          { date: `63–64年`, text: `連續兩年於7月各改建教室兩間，汰換老舊校舍。` }
+        ],
+        context: `從自來水塔、標準廚房到水泥球場與教室改建，民國57至64年間見證台灣鄉村小學從草創走向規範化、衛生化的重要升級。`
+      },
+      {
+        id: `tl-67`,
+        rocYear: `67`,
+        adYear: `1978`,
+        dateLabel: `民國 67 年 9 月（1978.09）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`校長`, `建設`],
+        title: `第三任校長王偉接任，改造沖水式廁所並開闢圖書室`,
+        summary: `王偉先生接任第三任校長後，大幅升級校園安全與教學機能：廁所全面改為沖水式、整修操場、建七十公尺圍牆、興建司令台升旗台，並於74年改設充實圖書室。`,
+        isMajor: false,
+        icon: `user`,
+        subEvents: [
+          { date: `67.09`, text: `王偉先生接任第三任校長；修建教室四間半、廁所改沖水式乙座並增建圍牆。` },
+          { date: `69.06`, text: `整修操場。` },
+          { date: `69.11`, text: `興建圍牆一段七十公尺及普通廚房B種乙間。` },
+          { date: `73.06`, text: `興建司令台、升旗台各乙座。` },
+          { date: `74.10`, text: `改設並充實圖書室一間，播下閱讀教育種子。` },
+          { date: `75.10`, text: `設置體育循環遊戲器材。` }
+        ],
+        context: `民國74年首間圖書室的改設與充實，以及75年的循環遊戲器材，代表溪海國小已從滿足基本教室容量，轉向注重體能、閱讀與校園衛生環境。`
+      },
+      {
+        id: `tl-76`,
+        rocYear: `76`,
+        adYear: `1987`,
+        dateLabel: `民國 76 年 8 月（1987.08）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`校長`, `特色`, `建設`],
+        title: `第四任校長謝秋雄接任，拓展音樂與自然專科教室`,
+        summary: `民國76年鄉公所贈樂器、縣府補助鼓號樂器，謝秋雄先生於8月接任第四任校長，並改設充實音樂與自然專科教室，開啟藝文與科學專科教學。`,
+        isMajor: false,
+        icon: `book`,
+        subEvents: [
+          { date: `76.05`, text: `鄉公所贈送樂器乙批。` },
+          { date: `76.08`, text: `謝秋雄先生接任本校第四任校長。` },
+          { date: `76.10`, text: `改設並充實音樂專科教室、自然科教室設備。` },
+          { date: `76.11`, text: `縣府專款補助鼓號樂器設備。` }
+        ],
+        context: `地方公所與縣府共同挹注鼓號與音樂資源，搭配自然科專科教室成立，奠定了溪海日後在音樂節奏樂隊與自然科學觀察上的優良傳統。`
+      },
+      {
+        id: `tl-80`,
+        rocYear: `80`,
+        adYear: `1991`,
+        dateLabel: `民國 80 年 11 月（1991.11）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`建設`, `特色`],
+        title: `中央廚房午餐開辦與操場排水護坡全面完工`,
+        summary: `民國80年是校園民生與運動環境大幅躍進的一年：8月至10月完成給水設備、操場排水填土護坡、校門柵欄與沙坑工程，11月中央廚房正式供應營養午餐。`,
+        isMajor: true,
+        icon: `building`,
+        subEvents: [
+          { date: `80.08`, text: `改善校園給水設備。` },
+          { date: `80.09`, text: `操場排水、填土、護坡及校門柵欄工程完工。` },
+          { date: `80.10`, text: `新設沙坑乙座。` },
+          { date: `80.11`, text: `中央廚房午餐開始供應，照護學童每日營養健康。` },
+          { date: `82.02–06`, text: `充實音樂教學器材、綜合球場整建與圖書館護欄完工。` },
+          { date: `83.06`, text: `校園綠化美化工程完工。` }
+        ],
+        context: `中央廚房不僅改善大園偏鄉學童的營養照護，更成為日後民國110年擴充為「集中式供應他校廚房」的深厚根基。`
+      },
+      {
+        id: `tl-83`,
+        rocYear: `83`,
+        adYear: `1994`,
+        dateLabel: `民國 83 年 8 月（1994.08）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`校長`, `建設`],
+        title: `第六任校長李玉林接任，推動警衛室興建與教室防音空調`,
+        summary: `李玉林校長於民國83年8月接任第六任校長，完成警衛室、公共廣播、運動場整建、增建普通及專科教室，並導入教室噪音防制與空調工程。第五任校長為黃添城先生，任期資料尚待補充。`,
+        isMajor: false,
+        icon: `user`,
+        subEvents: [
+          { date: `83.08`, text: `李玉林先生接任第六任校長。` },
+          { date: `84.06`, text: `改善公共廣播系統及辦公室設備，警衛室興建完成。` },
+          { date: `85.11`, text: `運動場整建完工。` },
+          { date: `86.01`, text: `增建普通教室、專科教室各兩間及廁所一間。` },
+          { date: `86.12`, text: `改建普通、專科教室噪音防制工程及水電空調工程。` }
+        ],
+        context: `鄰近桃園機場航道使校園噪音防制尤為關鍵，86年底完成的防音與空調工程，為師生打造安靜舒適的室內學習空間。`
+      },
+      {
+        id: `tl-87`,
+        rocYear: `87`,
+        adYear: `1998`,
+        dateLabel: `民國 87 年 8 月（1998.08）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`校長`, `建設`],
+        title: `第七任校長謝逢章接任，小班制增班並啟動教室 e 化更新`,
+        summary: `謝逢章校長任內長達十一年，因應降低班級人數政策增建教室，持續更新飲水、配電、水生植物池、電腦教室及自然科 e 化與圖書館 e 化設備。`,
+        isMajor: false,
+        icon: `chip`,
+        subEvents: [
+          { date: `87.08`, text: `謝逢章先生接任第七任校長。` },
+          { date: `88.05–10`, text: `配合降低班級人數增班增建教室、防音空調與廁所改建工程。` },
+          { date: `89.09`, text: `午餐貨梯工程完工。` },
+          { date: `91–93年`, text: `更新飲水設備、修復圍牆、川堂樓梯與排水溝改善，建置視聽廣播系統。` },
+          { date: `94.03–09`, text: `充實自然音樂設備（含水生植物池）、C棟隔熱屋頂、電腦教室設備更新。` },
+          { date: `95.05–07`, text: `新設綜合遊戲器材、A棟及廚房防水隔熱屋頂、自然科教室 e 化設備。` }
+        ],
+        context: `從94年的水生植物池與電腦更新，到95年自然科教室 e 化，溪海國小在千禧年後穩步結合生態觀察與資訊數位教學。`
+      },
+      {
+        id: `tl-96`,
+        rocYear: `96`,
+        adYear: `2007`,
+        dateLabel: `民國 96 年 10 月（2007.10）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`沿革`, `特色`, `建設`],
+        title: `50 週年校慶暨圖書館 e 化，啟動種稻體驗與讀報教育`,
+        summary: `96年4月完成圖書館 e 化與B棟防水隔熱，10月隆重慶祝創校50週年；緊接著於97年展開「種稻體驗」與「讀報教育」雙軌特色活動，奠定今日食農與閱讀雙核心。`,
+        isMajor: true,
+        icon: `sprout`,
+        subEvents: [
+          { date: `96.04`, text: `前庭柏油路面更新、B棟防水隔熱屋頂、空調主機改善、圖書館 e 化設備。` },
+          { date: `96.10`, text: `溪海國小 50 週年校慶。` },
+          { date: `97年`, text: `啟動「種稻體驗活動」、「讀報教育活動」與廁所整建工程。` }
+        ],
+        context: `民國97年的種稻與讀報活動意義非凡，象徵溪海國小正式將在地農事文化與閱讀素養融入校本課程。`
+      },
+      {
+        id: `tl-98`,
+        rocYear: `98`,
+        adYear: `2009`,
+        dateLabel: `民國 98 年 8 月（2009.08）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`校長`, `建設`],
+        title: `第八任校長鄭惠欽接任，更新教室多媒體與運動球場`,
+        summary: `鄭惠欽女士接任第八任校長，任內推動辦公室與綜合球場整建，並全面更新教室多媒體教學設備，為後續閱讀大獎與多元展能鋪路。`,
+        isMajor: false,
+        icon: `user`,
+        subEvents: [
+          { date: `98.08`, text: `鄭惠欽女士接任第八任校長。` },
+          { date: `98年`, text: `完成辦公室整建、綜合球場整建及教室多媒體設備更新。` }
+        ],
+        context: `鄭惠欽校長任內（98–104年）是溪海國小品牌形塑與全國性教育大獎爆發的黃金六年。`
+      },
+      {
+        id: `tl-99`,
+        rocYear: `99`,
+        adYear: `2010`,
+        dateLabel: `民國 99 年 6 月（2010.06）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`特色`, `建設`],
+        title: `玉山圖書館落成，「愛閱溪海」心臟空間誕生`,
+        summary: `民國99年6月玉山圖書館正式落成啟用，溫馨明亮的閱讀空間大幅提升孩子閱讀動機，成為「愛閱溪海」特色品牌最堅實的基地。`,
+        isMajor: true,
+        icon: `book`,
+        subEvents: [
+          { date: `99.06`, text: `玉山圖書館落成啟用。` }
+        ],
+        context: `玉山圖書館的落成直接帶動隔年民國100年教育部閱讀磐石獎與亮點學校等全套全國級榮譽。`
+      },
+      {
+        id: `tl-100`,
+        rocYear: `100`,
+        adYear: `2011`,
+        dateLabel: `民國 100 年 1 月－102 年（2011–2013）`,
+        era: `growth`,
+        eraLabel: `獨立設校與紮根期`,
+        categories: [`特色`, `建設`, `沿革`],
+        title: `創設附設幼兒園、榮獲教育部閱讀磐石獎並建置未來教室`,
+        summary: `民國100年成立附設幼兒園、完成PU跑道與三樓禮堂興建，並連獲教育部閱讀磐石獎、閱讀亮點學校、桃園縣閱讀特色學校；102年再獲親子天下樂讀學校並建置多功能未來教室。`,
+        isMajor: true,
+        icon: `award`,
+        subEvents: [
+          { date: `100.01`, text: `PU 跑道整建完工；正式成立溪海國小附設幼兒園。` },
+          { date: `100.03`, text: `三樓禮堂興建；榮獲「教育部閱讀磐石獎」與「教育部閱讀亮點學校」。` },
+          { date: `100.10`, text: `會議室完工；獲選桃園縣閱讀特色學校。` },
+          { date: `102年`, text: `獲選「親子天下樂讀學校」，並建置「多功能未來教室」。` }
+        ],
+        context: `附設幼兒園的成立將教育照顧向下延伸，而閱讀磐石獎與未來教室則展現小校「閱讀為本、科技賦能」的雙翼飛躍。`
+      },
+      {
+        id: `tl-103`,
+        rocYear: `103`,
+        adYear: `2014`,
+        dateLabel: `民國 103 年 6 月－12 月（2014）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`沿革`, `特色`, `建設`],
+        title: `榮獲教育部教學卓越獎銀質獎，改制更名為「桃園市大園區溪海國民小學」`,
+        summary: `103年6月榮獲教育部教學卓越獎銀質獎最高水準肯定；同年12月25日配合桃園縣升格直轄市，學校正式更名為「桃園市大園區溪海國民小學」。`,
+        isMajor: true,
+        icon: `award`,
+        subEvents: [
+          { date: `103.06`, text: `榮獲「教育部教學卓越獎銀質獎」。` },
+          { date: `103年`, text: `完成幼兒園室內遊樂設施建置。` },
+          { date: `103.12.25`, text: `桃園縣升格直轄市，學校正式更名為「桃園市大園區溪海國民小學」。` }
+        ],
+        context: `教學卓越銀質獎肯定了教師團隊的深耕創新，而直轄市改制更名則宣告溪海邁入結合國際交流、數位學堂與生態永續的現代發展新紀元。`
+      },
+      {
+        id: `tl-104`,
+        rocYear: `104`,
+        adYear: `2015`,
+        dateLabel: `民國 104 年 8 月－105 年（2015–2016）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`校長`, `建設`],
+        title: `第九任校長蔡淑華接任，三樓風雨教室完工與校園無障礙升級`,
+        summary: `104年8月三樓風雨教室完工，蔡淑華女士接任第九任校長；隨即全面推動無障礙校園環境、校門整修美化、未來教室軟體充實、多媒體伺服系統及節奏樂隊擴充。`,
+        isMajor: false,
+        icon: `user`,
+        subEvents: [
+          { date: `104.08`, text: `三樓風雨教室完工；蔡淑華女士接任第九任校長。` },
+          { date: `104.12`, text: `充實未來教室軟體及設備。` },
+          { date: `105.06–08`, text: `校門整修暨環境美化、活動中心內部設施與運動場周邊舖面整平。` },
+          { date: `105.09`, text: `校園多媒體管理伺服系統建置、午餐廚房設備更新、老舊廁所整建、改善無障礙校園環境、幼兒園遊戲室整修。` },
+          { date: `105.11`, text: `節奏樂隊設備擴充。` }
+        ],
+        context: `風雨教室與無障礙環境讓大園多風多雨的沿海氣候下，學童依然擁有安全的活動與展演空間。`
+      },
+      {
+        id: `tl-106`,
+        rocYear: `106`,
+        adYear: `2017`,
+        dateLabel: `民國 106 年 6 月－10 月（2017）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`特色`, `沿革`, `建設`],
+        title: `與韓國新明初等學校締結姊妹校，歡慶創校 60 週年校慶`,
+        summary: `106年6月跨越國界與韓國梁山市新明初等學校締結姊妹校，實踐「扎根本土，眺望國際」願景；10月新跑道落成啟用並於10月21日舉辦60週年校慶。`,
+        isMajor: true,
+        icon: `globe`,
+        subEvents: [
+          { date: `106.05`, text: `建置資訊融入教學設備。` },
+          { date: `106.06`, text: `與韓國梁山市新明初等學校締結姊妹校。` },
+          { date: `106.09–10`, text: `辦公室整建完工；運動場跑道整建工程落成啟用。` },
+          { date: `106.10.21`, text: `盛大舉辦溪海國小 60 週年校慶。` }
+        ],
+        context: `60週年校慶不僅是跨世代校友的團聚，同年締約的台韓姊妹校更讓溪海的國際教育走向實質互訪與文化共學。`
+      },
+      {
+        id: `tl-107`,
+        rocYear: `107`,
+        adYear: `2018`,
+        dateLabel: `民國 107 年 4 月－12 月（2018）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`特色`, `建設`],
+        title: `智慧學校數位學堂啟用，再度赴韓深化姊妹校交流`,
+        summary: `107年4月完成附設幼兒園增班整修，7月添購「智慧學校數位學堂」教學設備；12月18日至23日師生再赴韓國梁山市新明初等學校進行深化國際文化交流。`,
+        isMajor: false,
+        icon: `globe`,
+        subEvents: [
+          { date: `107.04`, text: `附設幼兒園增班整修工程完工。` },
+          { date: `107.07`, text: `智慧學校數位學堂教學設備添購。` },
+          { date: `107.12`, text: `出訪韓國姊妹校深化跨文化交流（12月18日至23日）。` }
+        ],
+        context: `幼兒園增班顯示在地家長對溪海辦學口碑的信任，而數位學堂與赴韓報告則見證軟硬體並進。`
+      },
+      {
+        id: `tl-108`,
+        rocYear: `108`,
+        adYear: `2019`,
+        dateLabel: `民國 108 年 1 月－109 年（2019–2020）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`建設`, `特色`],
+        title: `視聽中心火災災後迅速復原，建置數位專科情境教室`,
+        summary: `108年1月視聽中心發生火災所幸全體人員平安無人傷亡，全校齊心迅速於2月啟動復原整修並全面強化消防安全；8月完成數位專科情境教室，109年持續擴充樂隊與班級智慧設備。`,
+        isMajor: false,
+        icon: `chip`,
+        subEvents: [
+          { date: `108.01`, text: `視聽中心失火，所幸無人傷亡。` },
+          { date: `108.02–06`, text: `完成溪海國小災後復原整修工程與消防安全設備改善工程。` },
+          { date: `108.08–10`, text: `建置數位專科情境教室設備，並完成教學大樓屋頂防水工程。` },
+          { date: `109.02–06`, text: `兒童樂隊設備擴充、辦公室資訊設備建置更新。` },
+          { date: `109.11`, text: `兒童遊戲場設施改善暨添購班級智慧教學設備。` }
+        ],
+        context: `一場考驗化為校園安全與數位專科全面升級的契機，展現溪海團隊極高的危機應變與復原韌性。`
+      },
+      {
+        id: `tl-110`,
+        rocYear: `110`,
+        adYear: `2021`,
+        dateLabel: `民國 110 年 2 月－12 月（2021）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`建設`, `特色`],
+        title: `半戶外球場、無障礙電梯與「創客機器人與程式學習」齊備`,
+        summary: `民國110年迎來校園硬體大建設：集中式供應他校廚房設備、正門停車場與遊戲場改善、半戶外球場設置、新增無障礙電梯，並於11月增置創客機器人與程式學習設備。`,
+        isMajor: true,
+        icon: `chip`,
+        subEvents: [
+          { date: `110.02`, text: `集中式供應他校廚房設備增置、電源改善工程。` },
+          { date: `110.08`, text: `正門停車場地坪整建、年度兒童遊戲場改善工程。` },
+          { date: `110.09`, text: `半戶外球場設置工程完工。` },
+          { date: `110.11`, text: `創客機器人與程式學習設備增置。` },
+          { date: `110.12`, text: `新增無障礙電梯工程，落實友善共融校園。` }
+        ],
+        context: `溪海廚房躍升為跨校集中式供餐樞紐，同時兼具創客程式教室與無障礙電梯，現代化校園機能臻於完備。`
+      },
+      {
+        id: `tl-111`,
+        rocYear: `111`,
+        adYear: `2022`,
+        dateLabel: `民國 111 年 3 月－10 月（2022）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`特色`, `建設`],
+        title: `食米學園青農割稻體驗與冷氣電力、直播廣播系統建置`,
+        summary: `111年完成班班有冷氣電力改善、直播系統與半戶外球場擴充；7月22日結合農糧署北區分署與青農陳士賢辦理食米學園割稻體驗，讓五十多位親子在稻浪中體會農夫辛勞。`,
+        isMajor: false,
+        icon: `sprout`,
+        subEvents: [
+          { date: `111.03`, text: `國家冷氣隊電力改善工程完工。` },
+          { date: `111.06`, text: `直播系統暨校園廣播設備建置。` },
+          { date: `111.07.22`, text: `結合農糧署北區分署與大賀良質米農場青農陳士賢，辦理「食米學園割稻體驗活動」。` },
+          { date: `111.10`, text: `半戶外球場設施擴充工程完工。` }
+        ],
+        context: `此場食米學園活動不僅讓學童認識桃園3號香米，更開啟學校與在地專業青農團隊長期共學的典範模式。`
+      },
+      {
+        id: `tl-112`,
+        rocYear: `112`,
+        adYear: `2023`,
+        dateLabel: `民國 112 年（2023）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`校長`, `特色`],
+        title: `林文勝校長履新，榮獲台美生態學校「綠旗」認證`,
+        summary: `民國112年現任校長林文勝先生就任，同年9月溪海國小取得台美生態學校「綠旗」認證，推動三大永續目標、可食地景轉植與智慧農業滴灌系統。`,
+        isMajor: true,
+        icon: `leaf`,
+        subEvents: [
+          { date: `112年`, text: `林文勝校長就任現任校長，提出「走入田野的教育詩篇」與三大永續行動目標。` },
+          { date: `112.09`, text: `取得台美生態學校「綠旗」認證，校園全面推動花田循環農藝與智慧農業感測。` }
+        ],
+        context: `綠旗認證提醒師生持續實踐環境行動，也將「珍愛食物吃在地、健康生活要堅持、一起減廢愛地球」深植於各年級每日課程中。`
+      },
+      {
+        id: `tl-113`,
+        rocYear: `113`,
+        adYear: `2024–2026`,
+        dateLabel: `民國 113 年 7 月－115 年 8 月（2024–2026）`,
+        era: `modern`,
+        eraLabel: `直轄市改制與現代特色發展期`,
+        categories: [`建設`, `沿革`],
+        title: `側門警衛室、多功能教室與「校史室修繕」延續百年根基`,
+        summary: `113至115年間持續精進校園空間：建置側門停車場與警衛室、整修操場周邊地坪、移除舊冷卻水塔並完成防水，並於115年8月修繕多功能球場與「校史室」，為2027年獨立設校七十週年留下珍貴見證。`,
+        isMajor: true,
+        icon: `building`,
+        subEvents: [
+          { date: `113.07`, text: `側門停車場暨校門警衛室工程完工。` },
+          { date: `114.05–07`, text: `運動操場周邊地坪整修、中央空調冷卻水塔移除暨防水工程、多功能教室改善工程。` },
+          { date: `115.07`, text: `老舊廁所改建工程。` },
+          { date: `115.08`, text: `多功能球場修繕工程暨「校史室修繕工程」完工，典藏溪海校史文獻。` }
+        ],
+        context: `從民國39年簡陋分校走到民國115年煥然一新的校史室與智慧生態校園，溪海國小在時代變遷中依然紮根鄉土、面向未來。`
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      era: `all`,
+      category: `all`,
+      search: ``,
+      expandedIds: new Set([`tl-39`, `tl-46`, `tl-103`, `tl-112`]),
+      highlightedId: null
+    };
+
+    // =========================================================================
+    // HELPERS: SVG ICONS (No emojis, clean accessible decorative SVGs)
+    // =========================================================================
+    function getCategoryIconSvg(kind) {
+      const icons = {
+        sprout: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
+        building: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>`,
+        award: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+        user: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+        book: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+        globe: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+        chip: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>`,
+        leaf: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`
+      };
+      return icons[kind] || icons.sprout;
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function scrollToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function selectSustainabilityGoal(goalKey) {
+      const data = sustainabilityGoals[goalKey];
+      if (!data) return;
+
+      const keys = [`food`, `health`, `earth`];
+      keys.forEach((k) => {
+        const btn = document.getElementById(`goal-btn-` + k);
+        if (btn) btn.setAttribute(`aria-pressed`, k === goalKey ? `true` : `false`);
+      });
+
+      const panel = document.getElementById(`goal-detail-panel`);
+      if (panel) {
+        panel.innerHTML = `<span class="kicker">${data.kicker}</span><p>${data.body}</p>`;
+      }
+    }
+
+    function selectAgriStage(stageKey) {
+      const data = agriStages[stageKey];
+      if (!data) return;
+
+      const keys = [`cycle`, `low`, `mid`, `high`];
+      keys.forEach((k) => {
+        const tab = document.getElementById(`agri-tab-` + k);
+        if (tab) tab.setAttribute(`aria-selected`, k === stageKey ? `true` : `false`);
+      });
+
+      const titleEl = document.getElementById(`agri-stage-title`);
+      const descEl = document.getElementById(`agri-stage-desc`);
+      const rowEl = document.getElementById(`agri-phenology-row`);
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+
+      if (rowEl) {
+        const monthNames = [`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`];
+        rowEl.innerHTML = monthNames.map((label, idx) => {
+          const m = idx + 1;
+          let cls = `month-pill`;
+          if (data.peakMonths.includes(m)) cls += ` is-peak`;
+          else if (data.prepMonths.includes(m)) cls += ` is-prep`;
+          return `<span class="${cls}" title="${m}月">${label}</span>`;
+        }).join(``);
+      }
+    }
+
+    function updateSmartAgDemo() {
+      const mSlider = document.getElementById(`soil-moisture-slider`);
+      const tSlider = document.getElementById(`temp-slider`);
+      const mOut = document.getElementById(`moisture-readout`);
+      const tOut = document.getElementById(`temp-readout`);
+      const statusBox = document.getElementById(`smart-ag-status`);
+      const headline = document.getElementById(`smart-ag-headline`);
+      const note = document.getElementById(`smart-ag-note`);
+      const valveLabel = document.getElementById(`svg-valve-label`);
+      const drops = document.getElementById(`svg-water-drops`);
+
+      if (!mSlider || !tSlider) return;
+
+      const moisture = Number(mSlider.value);
+      const temp = Number(tSlider.value);
+      if (mOut) mOut.textContent = `${moisture}%`;
+      if (tOut) tOut.textContent = `${temp}°C`;
+
+      const needWater = moisture < 40;
+      const coldSweet = temp <= 14;
+
+      if (valveLabel) {
+        valveLabel.textContent = needWater ? `模擬灌溉 ON` : `模擬暫停` ;
+      }
+      if (drops) {
+        drops.setAttribute(`opacity`, needWater ? `1` : `0.15`);
+      }
+
+      if (statusBox) {
+        statusBox.classList.remove(`is-irrigating`, `is-frost-sweet`);
+        if (needWater) statusBox.classList.add(`is-irrigating`);
+        else if (coldSweet) statusBox.classList.add(`is-frost-sweet`);
+      }
+
+      if (headline && note) {
+        const waterMsg = needWater
+          ? `模擬灌溉已啟動（土壤濕度 ${moisture}% 低於門檻）`
+          : `模擬系統暫停灌溉（土壤濕度 ${moisture}% 充足）`;
+        const tempMsg = coldSweet
+          ? `${temp}°C：可引導學生比較不同溫度下的植株與果實紀錄。`
+          : `${temp}°C 屬溫和生長期，學生持續記錄溫濕度與植株成長關係。`;
+        headline.textContent = waterMsg;
+        note.textContent = `${needWater ? `依模擬門檻顯示灌溉狀態；實際用水仍應依田間觀察調整` : `系統暫停澆水避免浪費`}；${tempMsg}`;
+      }
+    }
+
+    function getFilteredEvents() {
+      const q = state.search.trim().toLowerCase();
+      return timelineEvents.filter((ev) => {
+        const matchEra = state.era === `all` || ev.era === state.era;
+        const matchCat = state.category === `all` || ev.categories.includes(state.category);
+        if (!matchEra || !matchCat) return false;
+        if (!q) return true;
+        const haystack = [
+          ev.rocYear,
+          ev.adYear,
+          ev.dateLabel,
+          ev.title,
+          ev.summary,
+          ev.context,
+          ev.categories.join(` `),
+          ev.subEvents.map((s) => `${s.date} ${s.text}`).join(` `)
+        ].join(` `).toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function setEraFilter(era) {
+      state.era = era;
+      state.highlightedId = null;
+      document.querySelectorAll(`[data-era]`).forEach((btn) => {
+        btn.setAttribute(`aria-pressed`, btn.dataset.era === era ? `true` : `false`);
+      });
+      renderTimeline();
+    }
+
+    function setCategoryFilter(cat) {
+      state.category = cat;
+      state.highlightedId = null;
+      document.querySelectorAll(`[data-cat]`).forEach((btn) => {
+        btn.setAttribute(`aria-pressed`, btn.dataset.cat === cat ? `true` : `false`);
+      });
+      renderTimeline();
+    }
+
+    function setSearchQuery(val) {
+      state.search = val || ``;
+      state.highlightedId = null;
+      renderTimeline();
+    }
+
+    function resetTimelineFilters() {
+      state.era = `all`;
+      state.category = `all`;
+      state.search = ``;
+      state.highlightedId = null;
+      const searchInput = document.getElementById(`timeline-search`);
+      if (searchInput) searchInput.value = ``;
+      document.querySelectorAll(`[data-era]`).forEach((btn) => {
+        btn.setAttribute(`aria-pressed`, btn.dataset.era === `all` ? `true` : `false`);
+      });
+      document.querySelectorAll(`[data-cat]`).forEach((btn) => {
+        btn.setAttribute(`aria-pressed`, btn.dataset.cat === `all` ? `true` : `false`);
+      });
+      renderTimeline();
+    }
+
+    function toggleCardDetail(id) {
+      if (state.expandedIds.has(id)) {
+        state.expandedIds.delete(id);
+      } else {
+        state.expandedIds.add(id);
+      }
+      renderTimeline();
+    }
+
+    function expandAllVisible() {
+      getFilteredEvents().forEach((ev) => state.expandedIds.add(ev.id));
+      renderTimeline();
+    }
+
+    function collapseAllVisible() {
+      getFilteredEvents().forEach((ev) => state.expandedIds.delete(ev.id));
+      renderTimeline();
+    }
+
+    function focusTimelineYear(id) {
+      const targetEv = timelineEvents.find((ev) => ev.id === id);
+      if (!targetEv) return;
+
+      // Ensure the target event is visible even if filters currently hide it
+      const visible = getFilteredEvents();
+      if (!visible.some((ev) => ev.id === id)) {
+        state.era = `all`;
+        state.category = `all`;
+        state.search = ``;
+        const searchInput = document.getElementById(`timeline-search`);
+        if (searchInput) searchInput.value = ``;
+        document.querySelectorAll(`[data-era]`).forEach((btn) => {
+          btn.setAttribute(`aria-pressed`, btn.dataset.era === `all` ? `true` : `false`);
+        });
+        document.querySelectorAll(`[data-cat]`).forEach((btn) => {
+          btn.setAttribute(`aria-pressed`, btn.dataset.cat === `all` ? `true` : `false`);
+        });
+      }
+
+      state.expandedIds.add(id);
+      state.highlightedId = id;
+      renderTimeline();
+
+      const cardEl = document.getElementById(id);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: `smooth`, block: `center` });
+      }
+    }
+
+    function jumpToYearFromHero(rocYear) {
+      const match = timelineEvents.find((ev) => ev.rocYear === rocYear);
+      if (!match) return;
+      focusTimelineYear(match.id);
+    }
+
+    // =========================================================================
+    // RENDER: YEAR RAIL & TIMELINE FEED
+    // =========================================================================
+    function renderYearRail(visibleIds) {
+      const rail = document.getElementById(`year-rail`);
+      if (!rail) return;
+
+      rail.innerHTML = timelineEvents.map((ev) => {
+        const isVisible = visibleIds.has(ev.id);
+        const isActive = state.highlightedId === ev.id;
+        let cls = `rail-year-btn`;
+        if (isActive) cls += ` is-active`;
+        else if (!isVisible) cls += ` is-dimmed`;
+        return `
+          <button type="button" class="${cls}" onclick="focusTimelineYear('${ev.id}')" title="跳轉至民國 ${ev.rocYear} 年（${ev.adYear}）：${ev.title}">
+            <span>${ev.adYear.slice(0, 4)}</span>
+            <span class="roc">民${ev.rocYear}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderTimeline() {
+      const feed = document.getElementById(`timeline-feed`);
+      const countLabel = document.getElementById(`timeline-count-label`);
+      if (!feed) return;
+
+      const filtered = getFilteredEvents();
+      const visibleIds = new Set(filtered.map((ev) => ev.id));
+      renderYearRail(visibleIds);
+
+      if (countLabel) {
+        countLabel.textContent = `共顯示 ${filtered.length} 個校史節點（目前整理 ${timelineEvents.length} 個節點；資料持續補充中）`;
+      }
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `
+          <div class="empty-state">
+            <span class="kicker">查無符合條件的校史紀錄</span>
+            <h3>目前的篩選組合沒有找到相符的校史節點</h3>
+            <p class="muted-copy">請嘗試更換年代分期、取消分類限制，或清除關鍵字搜尋條件。</p>
+            <button type="button" class="nav-btn is-primary" onclick="resetTimelineFilters()">重設所有篩選條件</button>
+          </div>
+        `;
+        return;
+      }
+
+      let lastEra = ``;
+      const eraTitles = {
+        founding: `第一階段｜草創籌備期（民國 39 年－45 年 / 1950–1956）`,
+        growth: `第二階段｜獨立設校與紮根期（民國 46 年－102 年 / 1957–2013）`,
+        modern: `第三階段｜直轄市改制與現代特色發展期（民國 103 年－115 年 / 2014–2026）`
+      };
+
+      const htmlParts = [];
+      filtered.forEach((ev) => {
+        if (ev.era !== lastEra) {
+          lastEra = ev.era;
+          htmlParts.push(`
+            <div class="era-divider">
+              <strong>${eraTitles[ev.era] || ev.eraLabel}</strong>
+              <span class="mono-tag">${ev.eraLabel}</span>
+            </div>
+          `);
+        }
+
+        const isExpanded = state.expandedIds.has(ev.id);
+        const isHighlighted = state.highlightedId === ev.id;
+        let cardCls = `timeline-card`;
+        if (ev.isMajor) cardCls += ` is-major`;
+        if (isHighlighted) cardCls += ` is-highlighted`;
+
+        const catBadges = ev.categories.map((c) => `<span class="tl-cat-chip">${c}</span>`).join(``);
+        const subItemsHtml = ev.subEvents.map((s) => `
+          <li>
+            <span class="mono-tag">${s.date}</span>
+            <span>${s.text}</span>
+          </li>
+        `).join(``);
+
+        htmlParts.push(`
+          <article id="${ev.id}" class="${cardCls}">
+            <div class="tl-card-head">
+              <div class="tl-icon-badge" aria-hidden="true">
+                ${getCategoryIconSvg(ev.icon)}
+              </div>
+              <div>
+                <div class="tl-card-meta">
+                  <span class="tl-year-chip">${ev.dateLabel}</span>
+                  ${catBadges}
+                </div>
+                <h3>${ev.title}</h3>
+              </div>
+              <button type="button"
+                class="tl-toggle-btn"
+                aria-expanded="${isExpanded ? `true` : `false`}"
+                aria-controls="detail-${ev.id}"
+                onclick="toggleCardDetail('${ev.id}')">
+                ${isExpanded ? `收合細節` : `展開史料 (${ev.subEvents.length})`}
+              </button>
+            </div>
+            <p class="muted-copy">${ev.summary}</p>
+            <div id="detail-${ev.id}" class="tl-card-detail" ${isExpanded ? `` : `hidden`}>
+              <div>
+                <span class="kicker" style="margin-bottom: var(--space-xs);">完整校史條目紀錄</span>
+                <ul class="tl-subevents">${subItemsHtml}</ul>
+              </div>
+              <div class="tl-context-note">
+                <strong>歷史意義與脈絡解讀：</strong>${ev.context}
+              </div>
+            </div>
+          </article>
+        `);
+      });
+
+      feed.innerHTML = htmlParts.join(``);
+    }
+
+    // =========================================================================
+    // CHART.JS: MILESTONES BY DECADE
+    // =========================================================================
+    function renderHistoryChart() {
+      const canvas = document.getElementById(`history-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const colGreen = styles.getPropertyValue(`--data-1`).trim() || `#366948`;
+      const colText = styles.getPropertyValue(`--on-surface`).trim() || `#2a302b`;
+      const colGrid = styles.getPropertyValue(`--outline-variant`).trim() || `#cbc5b8`;
+
+      // Count only the timeline nodes actually displayed in this page.
+      // This is a content inventory, not a count of all school projects or awards.
+      const counts = new Map();
+      timelineEvents.forEach((ev) => {
+        const year = Number.parseInt(String(ev.adYear), 10);
+        if (!Number.isFinite(year)) return;
+        const decade = Math.floor(year / 10) * 10;
+        const label = `${decade}s`;
+        counts.set(label, (counts.get(label) || 0) + 1);
+      });
+      const labels = Array.from(counts.keys());
+      const values = Array.from(counts.values());
+
+      new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels,
+          datasets: [{
+            label: `已整理校史節點（筆）`,
+            data: values,
+            backgroundColor: colGreen,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `bottom`,
+              labels: {
+                color: colText,
+                font: { family: `'Nunito Sans', 'Noto Sans TC', sans-serif`, size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => `目前整理 ${context.parsed.y} 個節點`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: colText, font: { size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: colGrid },
+              ticks: { color: colText, precision: 0, stepSize: 1 }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // SCROLL REVEAL & BOOTSTRAP
+    // =========================================================================
+    function initScrollReveal() {
+      const els = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        els.forEach((el) => el.classList.add(`is-visible`));
+        return;
+      }
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      els.forEach((el) => obs.observe(el));
+    }
+
+    document.addEventListener(`DOMContentLoaded`, () => {
+      selectAgriStage(`cycle`);
+      updateSmartAgDemo();
+      renderTimeline();
+      renderHistoryChart();
+      initScrollReveal();
+    });
+  </script>
+</body>
+</html>
