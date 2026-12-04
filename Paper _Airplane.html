@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>溪海七十・與飛機賽跑｜校友紙飛機祈福航道</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂天空浮雲與紙飛機漂浮微動畫 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+            50% { transform: translateY(-7px) rotate(calc(var(--rot, 0deg) + 2deg)); }
+        }
+        @keyframes cloudDrift {
+            0% { transform: translateX(-20px); }
+            50% { transform: translateX(20px); }
+            100% { transform: translateX(-20px); }
+        }
+        .plane-hover-float {
+            animation: floatSlow 4.2s ease-in-out infinite;
+        }
+        .cloud-drift-slow {
+            animation: cloudDrift 16s ease-in-out infinite;
+        }
+        /* 放飛紙飛機的起飛軌跡動畫 */
+        @keyframes launchPlane {
+            0% {
+                transform: translate(-180px, 140px) scale(0.4) rotate(-25deg);
+                opacity: 0;
+            }
+            40% {
+                opacity: 1;
+            }
+            75% {
+                transform: translate(18px, -16px) scale(1.18) rotate(6deg);
+            }
+            100% {
+                transform: translate(0, 0) scale(1) rotate(var(--rot, 0deg));
+                opacity: 1;
+            }
+        }
+        .plane-launching {
+            animation: launchPlane 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-[#fdfbf7] text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-900 min-h-screen flex flex-col">
+
+    <!-- 頂部校慶視覺橫幅 -->
+    <header class="relative overflow-hidden bg-gradient-to-br from-sky-800 via-sky-700 to-emerald-800 text-white shadow-lg">
+        <!-- 航道虛線裝飾 -->
+        <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 1200 280" preserveAspectRatio="none">
+            <path d="M-40,230 Q360,90 760,150 T1240,30" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="10,10" />
+            <circle cx="1060" cy="60" r="130" fill="none" stroke="#ffffff" stroke-width="1.5" />
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-sky-100 text-xs sm:text-sm font-medium mb-2.5 border border-white/20">
+                        <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                        </svg>
+                        <span>桃園市大園區溪海國民小學 · 1957–2027 獨立設校七十週年</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white mb-2">
+                        與飛機賽跑的孩子｜校友紙飛機祈福航道
+                    </h1>
+                    <p class="text-sky-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        飛機從溪海上空掠過，孩子在操場上努力奔跑。無需打字，只需挑選您的「校友屆別」、「夢想紙飛機」與「校史祝福印記」，讓祝福載著回憶飛向七十週年天空！
+                    </p>
+                </div>
+
+                <!-- 總起飛架次統計 -->
+                <div class="flex flex-row md:flex-col items-center md:items-end justify-between bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shrink-0">
+                    <div class="text-left md:text-right">
+                        <span class="block text-xs text-sky-200 tracking-wider">已啟航祝福紙飛機</span>
+                        <span id="total-planes-count" class="text-3xl sm:text-4xl font-black text-amber-300">0</span>
+                        <span class="text-sm text-sky-100 ml-1">架次</span>
+                    </div>
+                    <div class="mt-0 md:mt-2 flex items-center gap-1.5 text-xs text-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>100% 零惡作劇 · 校史印記點亮</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 提示訊息容器 (取代 alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主工作區 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+            <!-- 左側：溪海七十・祈福天空航道互動畫布 (佔 8 欄) -->
+            <section class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+                <!-- 工具列 -->
+                <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-sky-500"></span>
+                        <h2 class="font-bold text-slate-800 text-base sm:text-lg">溪海七十週年祈福天空</h2>
+                        <span class="hidden sm:inline-block text-xs text-slate-500">（點擊天空中的任一架紙飛機可查看祝福詳情）</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- 篩選顯示屆別 -->
+                        <select id="sky-filter-select" aria-label="篩選天空中的紙飛機" class="text-xs sm:text-sm bg-white border border-slate-300 text-slate-700 font-medium rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                            <option value="ALL">🌤️ 顯示全部航道紙飛機</option>
+                            <option value="1950–1977 草創扎根期">✈️ 第 1–20 屆（草創扎根期）</option>
+                            <option value="1978–1997 成長茁壯期">✈️ 第 21–40 屆（成長茁壯期）</option>
+                            <option value="1998–2012 愛閱卓越期">✈️ 第 41–55 屆（愛閱卓越期）</option>
+                            <option value="2013–2027 雙語綠旗期">✈️ 第 56–69 屆（雙語綠旗期）</option>
+                            <option value="歷任師長 / 教職員">🍎 歷任師長 / 教職員</option>
+                            <option value="家長會 / 社區 / 學弟妹">🌱 家長會 / 社區 / 在校學弟妹</option>
+                        </select>
+
+                        <!-- 下載天空紀念圖 -->
+                        <button id="btn-download-sky" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white font-medium px-3 py-1.5 rounded-xl shadow-sm transition active:scale-95 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span>典藏天空紀念圖</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 互動天空畫布舞台 -->
+                <div id="sky-stage" class="relative w-full h-[430px] sm:h-[520px] bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-50 overflow-hidden select-none">
+                    <!-- 遠方背景：太陽、雲朵、客機剪影與溪海校舍剪影 -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#bae6fd" />
+                                <stop offset="62%" stop-color="#e0f2fe" />
+                                <stop offset="88%" stop-color="#ecfdf5" />
+                                <stop offset="100%" stop-color="#d1fae5" />
+                            </linearGradient>
+                            <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9" />
+                                <stop offset="100%" stop-color="#fde047" stop-opacity="0.2" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="900" height="520" fill="url(#skyGrad)" />
+
+                        <!-- 晨曦太陽光芒 -->
+                        <circle cx="790" cy="85" r="56" fill="url(#sunGlow)" />
+                        <circle cx="790" cy="85" r="32" fill="#fef08a" opacity="0.85" />
+
+                        <!-- 飄浮白雲 -->
+                        <g class="cloud-drift-slow" opacity="0.75" fill="#ffffff">
+                            <path d="M120,95 Q135,70 165,78 Q185,55 215,72 Q245,72 250,95 Z" />
+                            <path d="M520,65 Q535,45 560,52 Q580,35 605,50 Q625,52 630,68 Z" />
+                            <path d="M320,145 Q332,128 352,134 Q368,120 388,132 Q405,134 408,148 Z" opacity="0.65" />
+                        </g>
+
+                        <!-- 遠方掠過的大園客機與凝結尾 -->
+                        <g opacity="0.45">
+                            <path d="M40,125 Q280,85 520,55" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6,6" />
+                            <g transform="translate(532, 47) rotate(-8) scale(0.85)" fill="#0369a1">
+                                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)"/>
+                            </g>
+                        </g>
+
+                        <!-- 底部地景：溪海稻田綠浪、校舍剪影與紅土跑道 -->
+                        <path d="M0,455 Q220,432 450,450 T900,440 L900,520 L0,520 Z" fill="#a7f3d0" />
+                        <path d="M0,472 Q280,455 580,475 T900,465 L900,520 L0,520 Z" fill="#6ee7b7" />
+
+                        <!-- 簡約溪海校舍與玉山圖書館剪影 -->
+                        <g transform="translate(65, 412)" opacity="0.88">
+                            <!-- 教學大樓 -->
+                            <rect x="0" y="18" width="135" height="36" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" />
+                            <rect x="48" y="8" width="38" height="46" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+                            <circle cx="67" cy="20" r="5" fill="#f59e0b" />
+                            <!-- 窗戶 -->
+                            <rect x="10" y="25" width="10" height="8" fill="#7dd3fc" />
+                            <rect x="26" y="25" width="10" height="8" fill="#7dd3fc" />
+                            <rect x="98" y="25" width="10" height="8" fill="#7dd3fc" />
+                            <rect x="114" y="25" width="10" height="8" fill="#7dd3fc" />
+                            <!-- 玉山圖書館小屋 -->
+                            <polygon points="150,32 175,16 200,32" fill="#059669" />
+                            <rect x="155" y="32" width="40" height="22" fill="#fef3c7" stroke="#059669" stroke-width="1.5" />
+                        </g>
+
+                        <!-- 紅土跑道弧線 -->
+                        <path d="M0,492 Q450,476 900,496 L900,520 L0,520 Z" fill="#fb923c" opacity="0.85" />
+                        <path d="M0,504 Q450,488 900,508" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="12,8" opacity="0.85" />
+                    </svg>
+
+                    <!-- 背景大字浮水印 -->
+                    <div class="absolute inset-x-0 top-14 flex flex-col items-center pointer-events-none opacity-15">
+                        <span class="text-5xl sm:text-7xl font-black tracking-widest text-sky-900">HHES 70</span>
+                        <span class="text-xs sm:text-sm font-bold tracking-[0.35em] text-sky-900 mt-1">1957 — 2027 展翼高飛</span>
+                    </div>
+
+                    <!-- 動態生成的紙飛機群組層 -->
+                    <div id="airplanes-layer" class="absolute inset-0 z-10">
+                        <!-- 由 JavaScript 渲染每一架校友紙飛機 -->
+                    </div>
+
+                    <!-- 點擊紙飛機後的詳細祝福檢視卡 -->
+                    <div id="plane-inspector-card" class="hidden absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-96 z-30 bg-white/95 backdrop-blur-md border-2 border-sky-300 shadow-2xl rounded-2xl p-4 transition-all">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span id="inspector-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white bg-sky-600">航道藍</span>
+                                <span id="inspector-cohort" class="text-xs font-bold text-slate-600">第 41–55 屆校友</span>
+                            </div>
+                            <button id="btn-close-inspector" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                        <h3 id="inspector-blessing" class="text-base sm:text-lg font-black text-slate-800 mt-2">「永遠記得在操場看飛機飛過！」</h3>
+                        <p id="inspector-memory" class="text-xs text-slate-500 mt-1 leading-relaxed">校園記憶地標：大操場與紅土跑道</p>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                            <span id="inspector-date">放飛時間：2027 校慶紀念</span>
+                            <button id="btn-cheer-plane" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold transition cursor-pointer">
+                                <span>✨ 為這架飛機集氣 (<span id="inspector-cheers">1</span>)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部圖例說明 -->
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="font-bold text-slate-500">紙飛機航隊色系：</span>
+                        <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></i>航道藍（夢想起飛）</span>
+                        <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>綠旗綠（生態永續）</span>
+                        <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i>稻穗金（食米豐收）</span>
+                        <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></i>百合粉（花卉家鄉）</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">點擊飛機可為同屆校友集氣</span>
+                </div>
+            </section>
+
+            <!-- 右側：摺一架您的校友祝福紙飛機 (佔 4 欄，完全結構化零風險設計) -->
+            <aside class="lg:col-span-4 bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-lg">摺一架祝福紙飛機</h2>
+                        <p class="text-xs text-slate-500">三步驟選擇專屬校史印記，一鍵起飛！</p>
+                    </div>
+                </div>
+
+                <form id="launch-plane-form" class="space-y-4">
+                    <!-- 步驟 1：選擇畢業屆別 / 身分 -->
+                    <div>
+                        <label for="select-cohort" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            1. 選擇您的畢業年代 / 溪海身分
+                        </label>
+                        <select id="select-cohort" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition cursor-pointer">
+                            <option value="1950–1977 草創扎根期" data-short="第1-20屆">第 1–20 屆校友（1950和平分校～草創期）</option>
+                            <option value="1978–1997 成長茁壯期" data-short="第21-40屆">第 21–40 屆校友（1978～1997 成長茁壯期）</option>
+                            <option value="1998–2012 愛閱卓越期" data-short="第41-55屆" selected>第 41–55 屆校友（1998～2012 愛閱卓越期）</option>
+                            <option value="2013–2027 雙語綠旗期" data-short="第56-69屆">第 56–69 屆校友（2013～2027 雙語綠旗期）</option>
+                            <option value="歷任師長 / 教職員" data-short="溪海師長">歷任師長 / 教職員</option>
+                            <option value="家長會 / 社區 / 學弟妹" data-short="社區學弟妹">家長會 / 社區好友 / 在校學弟妹</option>
+                        </select>
+                    </div>
+
+                    <!-- 步驟 2：挑選代表色系紙飛機 -->
+                    <div>
+                        <span class="block text-xs font-bold text-slate-700 mb-1.5">2. 挑選夢想紙飛機色系</span>
+                        <div class="grid grid-cols-2 gap-2" id="color-picker-grid">
+                            <button type="button" data-color="sky" class="color-option active flex items-center gap-2 p-2.5 rounded-xl border-2 border-sky-500 bg-sky-50/80 text-left transition cursor-pointer">
+                                <span class="w-4 h-4 rounded-full bg-sky-500 shrink-0 shadow-inner"></span>
+                                <div>
+                                    <span class="block text-xs font-bold text-sky-900">航道藍</span>
+                                    <span class="block text-[10px] text-sky-700">與飛機賽跑</span>
+                                </div>
+                            </button>
+
+                            <button type="button" data-color="emerald" class="color-option flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 hover:border-emerald-300 bg-white text-left transition cursor-pointer">
+                                <span class="w-4 h-4 rounded-full bg-emerald-500 shrink-0 shadow-inner"></span>
+                                <div>
+                                    <span class="block text-xs font-bold text-emerald-900">綠旗綠</span>
+                                    <span class="block text-[10px] text-emerald-700">台美生態綠旗</span>
+                                </div>
+                            </button>
+
+                            <button type="button" data-color="amber" class="color-option flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 hover:border-amber-300 bg-white text-left transition cursor-pointer">
+                                <span class="w-4 h-4 rounded-full bg-amber-500 shrink-0 shadow-inner"></span>
+                                <div>
+                                    <span class="block text-xs font-bold text-amber-900">稻穗金</span>
+                                    <span class="block text-[10px] text-amber-700">食米香米豐收</span>
+                                </div>
+                            </button>
+
+                            <button type="button" data-color="rose" class="color-option flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 hover:border-rose-300 bg-white text-left transition cursor-pointer">
+                                <span class="w-4 h-4 rounded-full bg-rose-500 shrink-0 shadow-inner"></span>
+                                <div>
+                                    <span class="block text-xs font-bold text-rose-900">百合粉</span>
+                                    <span class="block text-[10px] text-rose-700">大園花卉地景</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 步驟 3：選擇校史祝福印記（精選校史詞庫，零惡作劇風險） -->
+                    <div>
+                        <label for="select-blessing" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            3. 寫上機翼祝福印記（校史精選金句）
+                        </label>
+                        <select id="select-blessing" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition cursor-pointer">
+                            <option value="祝溪海七十週年，展翼高飛！">🎂 祝溪海七十週年，展翼高飛！</option>
+                            <option value="永遠記得在操場與飛機賽跑的童年！">✈️ 永遠記得在操場與飛機賽跑的童年！</option>
+                            <option value="愛閱溪海書香傳承，玉山圖書館最美！">📖 愛閱溪海書香傳承，玉山圖書館最美！</option>
+                            <option value="難忘食米學園下田割稻與香米飯糰！">🌾 難忘食米學園下田割稻與香米飯糰！</option>
+                            <option value="為生態綠旗與可食地景感到驕傲！">🚩 為生態綠旗與可食地景感到驕傲！</option>
+                            <option value="扎根本土眺望國際，溪海桃李滿天下！">🌏 扎根本土眺望國際，溪海桃李滿天下！</option>
+                            <option value="從和平分校到獨立設校，飲水思源！">🏫 從和平分校到獨立設校，飲水思源！</option>
+                            <option value="健康活力、感恩關懷、創新卓越！">✨ 健康活力、感恩關懷、創新卓越！</option>
+                        </select>
+                    </div>
+
+                    <!-- 選擇校園難忘地標 -->
+                    <div>
+                        <label for="select-landmark" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            4. 最想念的溪海校園角落
+                        </label>
+                        <select id="select-landmark" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition cursor-pointer">
+                            <option value="大操場與紅土跑道（抬頭看飛機掠過）">🏃 大操場與紅土跑道（抬頭看飛機掠過）</option>
+                            <option value="溫馨明亮的玉山圖書館">📚 溫馨明亮的玉山圖書館</option>
+                            <option value="香水百合、海芋與有機小黃瓜可食地景">🌻 香水百合、海芋與有機小黃瓜可食地景</option>
+                            <option value="大園稻田與食米學園割稻體驗田">🌾 大園稻田與食米學園割稻體驗田</option>
+                            <option value="智慧農業與創客機器人數位教室">🤖 智慧農業與創客機器人數位教室</option>
+                            <option value="早年和平分校／溪海分校紅磚教室記憶">🧱 早年和平分校／溪海分校教室記憶</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-sky-600 via-sky-500 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white font-black text-sm rounded-xl shadow-md hover:shadow-lg transition transform active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                        <span>放飛我的祝福紙飛機</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </form>
+            </aside>
+        </div>
+
+        <!-- 下方：歷屆校友航隊能量統計儀表板 & 最新起飛紀錄 -->
+        <section class="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 左側 5 欄：各世代校友起飛架次能量榜 -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-1">
+                    <span>📊 歷屆校友航隊應援能量榜</span>
+                </h2>
+                <p class="text-xs text-slate-500 mb-4">看看哪一個世代的溪海人放飛了最多祝福紙飛機！</p>
+                <div id="cohort-stats-container" class="space-y-3.5">
+                    <!-- 由 JS 動態渲染進度條 -->
+                </div>
+            </div>
+
+            <!-- 右側 7 欄：最新啟航祝福航行日誌 -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span>🛫 祝福航道即時塔台日誌</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">點擊卡片可為該架紙飛機「集氣按讚」，並在天空高亮顯示</p>
+                    </div>
+                </div>
+                <div id="flight-log-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+                    <!-- 由 JS 動態渲染塔台卡片 -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾與管理者恢復原設定 -->
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="text-center sm:text-left">
+                <p class="text-slate-200 font-bold">桃園市大園區溪海國民小學（HHES）</p>
+                <p class="mt-1">1950 設立大園國校和平分校 · 1957 獨立設校 · 2027 七十週年校慶紀念</p>
+            </div>
+            <div class="text-center sm:text-right text-slate-500">
+                <p>愛閱溪海 · 健康活力 · 感恩關懷 · 創新卓越</p>
+                <p class="mt-1">桃園市大園區溪海里和平西路一段 420 號</p>
+                <div class="mt-2.5 flex justify-center sm:justify-end">
+                    <button id="btn-open-admin-reset" type="button" class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-amber-300 bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700/80 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <span>管理者恢復原設定</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 管理者恢復原設定確認視窗（無畫面密碼明文提醒） -->
+    <div id="admin-reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">管理者恢復原設定</h3>
+                    <p class="text-xs text-slate-500">清除新增紙飛機並還原至預設校史天空狀態</p>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4 bg-amber-50/80 border border-amber-200/80 rounded-xl p-3">
+                此操作將會清除目前裝置中新增的紙飛機紀錄，並將祈福航道恢復為初始的 <strong>10 架經典校史紙飛機</strong>。請完成管理者身分驗證。
+            </p>
+
+            <div id="admin-setup-notice" class="hidden mb-3 text-xs text-sky-800 bg-sky-50 border border-sky-200 rounded-xl p-3">
+                偵測到尚未設定本機管理者密碼，請先設定一組專屬管理者通行碼（至少 4 碼），設定完成後即可執行重設。
+            </div>
+
+            <div class="mb-4">
+                <label id="admin-passcode-label" for="admin-passcode-input" class="block text-xs font-semibold text-slate-700 mb-1">管理者通行碼</label>
+                <input type="password" id="admin-passcode-input" placeholder="請輸入管理者通行碼"
+                    class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                <p id="admin-passcode-error" class="hidden text-xs text-rose-600 font-medium mt-1.5">⚠️ 通行碼驗證失敗，請重新確認！</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="btn-cancel-admin-reset" type="button" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                    取消
+                </button>
+                <button id="btn-confirm-admin-reset" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition cursor-pointer">
+                    確認恢復原設定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 溪海國小七十週年校慶「與飛機賽跑的孩子｜校友紙飛機祈福航道」
+         * 零自由輸入設計，100% 杜絕不雅與惡作劇留言
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'xihai_70th_paper_planes_v1';
+            const ADMIN_PASSCODE_KEY = 'xihai_70th_admin_passcode_v1';
+
+            // 紙飛機色系視覺設定
+            const planeThemes = {
+                sky: {
+                    label: '航道藍',
+                    fillMain: '#0284c7',
+                    fillWing: '#38bdf8',
+                    fillFold: '#0369a1',
+                    badgeBg: 'bg-sky-600',
+                    tagText: 'text-sky-900 bg-white/90 border-sky-300'
+                },
+                emerald: {
+                    label: '綠旗綠',
+                    fillMain: '#059669',
+                    fillWing: '#34d399',
+                    fillFold: '#047857',
+                    badgeBg: 'bg-emerald-600',
+                    tagText: 'text-emerald-900 bg-white/90 border-emerald-300'
+                },
+                amber: {
+                    label: '稻穗金',
+                    fillMain: '#d97706',
+                    fillWing: '#fbbf24',
+                    fillFold: '#b45309',
+                    badgeBg: 'bg-amber-600',
+                    tagText: 'text-amber-900 bg-white/90 border-amber-300'
+                },
+                rose: {
+                    label: '百合粉',
+                    fillMain: '#e11d48',
+                    fillWing: '#fb7185',
+                    fillFold: '#be123c',
+                    badgeBg: 'bg-rose-600',
+                    tagText: 'text-rose-900 bg-white/90 border-rose-300'
+                }
+            };
+
+            // 預設 10 架校史紀念紙飛機
+            const defaultPlanes = [
+                {
+                    id: 101,
+                    cohort: '1950–1977 草創扎根期',
+                    shortTag: '第1-20屆',
+                    color: 'amber',
+                    blessing: '從和平分校到獨立設校，飲水思源！',
+                    landmark: '早年和平分校／溪海分校教室記憶',
+                    x: 16, y: 22, rot: -8, cheers: 18,
+                    date: '1957 創校紀念'
+                },
+                {
+                    id: 102,
+                    cohort: '1998–2012 愛閱卓越期',
+                    shortTag: '第41-55屆',
+                    color: 'sky',
+                    blessing: '永遠記得在操場與飛機賽跑的童年！',
+                    landmark: '大操場與紅土跑道（抬頭看飛機掠過）',
+                    x: 42, y: 18, rot: -12, cheers: 26,
+                    date: '校友會領航'
+                },
+                {
+                    id: 103,
+                    cohort: '1998–2012 愛閱卓越期',
+                    shortTag: '第41-55屆',
+                    color: 'emerald',
+                    blessing: '愛閱溪海書香傳承，玉山圖書館最美！',
+                    landmark: '溫馨明亮的玉山圖書館',
+                    x: 68, y: 25, rot: -6, cheers: 21,
+                    date: '閱讀磐石紀念'
+                },
+                {
+                    id: 104,
+                    cohort: '2013–2027 雙語綠旗期',
+                    shortTag: '第56-69屆',
+                    color: 'amber',
+                    blessing: '難忘食米學園下田割稻與香米飯糰！',
+                    landmark: '大園稻田與食米學園割稻體驗田',
+                    x: 27, y: 44, rot: -10, cheers: 19,
+                    date: '食米學園梯隊'
+                },
+                {
+                    id: 105,
+                    cohort: '歷任師長 / 教職員',
+                    shortTag: '溪海師長',
+                    color: 'emerald',
+                    blessing: '為生態綠旗與可食地景感到驕傲！',
+                    landmark: '香水百合、海芋與有機小黃瓜可食地景',
+                    x: 54, y: 40, rot: -5, cheers: 31,
+                    date: '永續教育團隊'
+                },
+                {
+                    id: 106,
+                    cohort: '2013–2027 雙語綠旗期',
+                    shortTag: '第56-69屆',
+                    color: 'sky',
+                    blessing: '扎根本土眺望國際，溪海桃李滿天下！',
+                    landmark: '智慧農業與創客機器人數位教室',
+                    x: 78, y: 46, rot: -14, cheers: 15,
+                    date: '台韓交流梯隊'
+                },
+                {
+                    id: 107,
+                    cohort: '1978–1997 成長茁壯期',
+                    shortTag: '第21-40屆',
+                    color: 'rose',
+                    blessing: '祝溪海七十週年，展翼高飛！',
+                    landmark: '大操場與紅土跑道（抬頭看飛機掠過）',
+                    x: 19, y: 62, rot: -7, cheers: 22,
+                    date: '校友會徵集'
+                },
+                {
+                    id: 108,
+                    cohort: '家長會 / 社區 / 學弟妹',
+                    shortTag: '社區學弟妹',
+                    color: 'rose',
+                    blessing: '健康活力、感恩關懷、創新卓越！',
+                    landmark: '香水百合、海芋與有機小黃瓜可食地景',
+                    x: 46, y: 63, rot: -9, cheers: 17,
+                    date: '溪海社區發展協會'
+                },
+                {
+                    id: 109,
+                    cohort: '1978–1997 成長茁壯期',
+                    shortTag: '第21-40屆',
+                    color: 'sky',
+                    blessing: '祝溪海七十週年，展翼高飛！',
+                    landmark: '溫馨明亮的玉山圖書館',
+                    x: 71, y: 64, rot: -11, cheers: 14,
+                    date: '校友會徵集'
+                },
+                {
+                    id: 110,
+                    cohort: '家長會 / 社區 / 學弟妹',
+                    shortTag: '社區學弟妹',
+                    color: 'amber',
+                    blessing: '永遠記得在操場與飛機賽跑的童年！',
+                    landmark: '大操場與紅土跑道（抬頭看飛機掠過）',
+                    x: 84, y: 31, rot: -8, cheers: 24,
+                    date: '在校學弟妹應援'
+                }
+            ];
+
+            let planes = [];
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    planes = JSON.parse(saved);
+                } else {
+                    planes = [...defaultPlanes];
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(planes));
+                }
+            } catch (e) {
+                planes = [...defaultPlanes];
+            }
+
+            let selectedColor = 'sky';
+            let currentSkyFilter = 'ALL';
+            let inspectedPlaneId = null;
+            let newlyLaunchedId = null;
+
+            // DOM 參照
+            const airplanesLayer = document.getElementById('airplanes-layer');
+            const totalCountEl = document.getElementById('total-planes-count');
+            const skyFilterSelect = document.getElementById('sky-filter-select');
+            const launchForm = document.getElementById('launch-plane-form');
+            const selectCohort = document.getElementById('select-cohort');
+            const selectBlessing = document.getElementById('select-blessing');
+            const selectLandmark = document.getElementById('select-landmark');
+            const cohortStatsContainer = document.getElementById('cohort-stats-container');
+            const flightLogGrid = document.getElementById('flight-log-grid');
+
+            // 檢視卡 DOM
+            const inspectorCard = document.getElementById('plane-inspector-card');
+            const inspectorBadge = document.getElementById('inspector-badge');
+            const inspectorCohort = document.getElementById('inspector-cohort');
+            const inspectorBlessing = document.getElementById('inspector-blessing');
+            const inspectorMemory = document.getElementById('inspector-memory');
+            const inspectorDate = document.getElementById('inspector-date');
+            const inspectorCheers = document.getElementById('inspector-cheers');
+            const btnCloseInspector = document.getElementById('btn-close-inspector');
+            const btnCheerPlane = document.getElementById('btn-cheer-plane');
+
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const bgClass = type === 'success' ? 'bg-slate-800 text-white border-sky-400' : 'bg-rose-700 text-white border-rose-400';
+                toast.className = `${bgClass} border-l-4 px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+                toast.innerHTML = `<span>${type === 'success' ? '✈️' : '⚠️'}</span><span>${message}</span>`;
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            /**
+             * 產生精緻的紙飛機 SVG
+             */
+            function createPaperPlaneSVG(colorKey, isSelected = false) {
+                const theme = planeThemes[colorKey] || planeThemes.sky;
+                const glowFilter = isSelected ? 'drop-shadow(0 0 8px rgba(245, 158, 11, 0.95))' : 'drop-shadow(0 4px 6px rgba(15, 23, 42, 0.16))';
+                return `
+                    <svg width="46" height="36" viewBox="0 0 64 48" style="filter: ${glowFilter};" class="transition-transform duration-200 group-hover:scale-110">
+                        <!-- 左上主機翼 -->
+                        <polygon points="4,22 60,4 26,28" fill="${theme.fillWing}" />
+                        <!-- 機身摺痕陰影 -->
+                        <polygon points="26,28 60,4 32,35" fill="${theme.fillFold}" />
+                        <!-- 右下主機翼 -->
+                        <polygon points="32,35 60,4 46,44" fill="${theme.fillMain}" />
+                        <!-- 機腹尾翼 -->
+                        <polygon points="26,28 32,35 24,42" fill="${theme.fillFold}" opacity="0.85" />
+                    </svg>
+                `;
+            }
+
+            /**
+             * 渲染天空中的所有紙飛機
+             */
+            function renderSkyPlanes() {
+                totalCountEl.textContent = planes.length;
+                airplanesLayer.innerHTML = '';
+
+                const visiblePlanes = currentSkyFilter === 'ALL'
+                    ? planes
+                    : planes.filter(p => p.cohort === currentSkyFilter);
+
+                visiblePlanes.forEach((plane, idx) => {
+                    const theme = planeThemes[plane.color] || planeThemes.sky;
+                    const isNew = plane.id === newlyLaunchedId;
+                    const isInspected = plane.id === inspectedPlaneId;
+
+                    const node = document.createElement('button');
+                    node.type = 'button';
+                    node.style.left = `${plane.x}%`;
+                    node.style.top = `${plane.y}%`;
+                    node.style.setProperty('--rot', `${plane.rot || -8}deg`);
+                    node.style.animationDelay = `${(idx % 7) * 0.45}s`;
+                    node.className = `group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer focus:outline-none ${isNew ? 'plane-launching z-20' : 'plane-hover-float z-10'}`;
+
+                    node.innerHTML = `
+                        <div class="relative">
+                            ${createPaperPlaneSVG(plane.color, isInspected || isNew)}
+                            ${plane.cheers >= 20 ? '<span class="absolute -top-1.5 -right-2 text-xs">✨</span>' : ''}
+                        </div>
+                        <span class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border shadow-sm whitespace-nowrap ${theme.tagText} ${isInspected ? 'ring-2 ring-amber-400' : ''}">
+                            ${plane.shortTag}
+                        </span>
+                    `;
+
+                    node.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openPlaneInspector(plane.id);
+                    });
+
+                    airplanesLayer.appendChild(node);
+                });
+            }
+
+            /**
+             * 開啟指定紙飛機的祝福詳情卡
+             */
+            function openPlaneInspector(planeId) {
+                const plane = planes.find(p => p.id === planeId);
+                if (!plane) return;
+
+                inspectedPlaneId = planeId;
+                const theme = planeThemes[plane.color] || planeThemes.sky;
+
+                inspectorBadge.textContent = theme.label;
+                inspectorBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold text-white ${theme.badgeBg}`;
+                inspectorCohort.textContent = plane.cohort;
+                inspectorBlessing.textContent = `「${plane.blessing}」`;
+                inspectorMemory.textContent = `難忘校園角落：${plane.landmark}`;
+                inspectorDate.textContent = `航行紀錄：${plane.date}`;
+                inspectorCheers.textContent = plane.cheers || 1;
+
+                inspectorCard.classList.remove('hidden');
+                renderSkyPlanes();
+            }
+
+            // 為檢視中的紙飛機集氣按讚
+            btnCheerPlane.addEventListener('click', () => {
+                if (!inspectedPlaneId) return;
+                const target = planes.find(p => p.id === inspectedPlaneId);
+                if (!target) return;
+
+                target.cheers = (target.cheers || 1) + 1;
+                inspectorCheers.textContent = target.cheers;
+                savePlanes();
+                renderSkyPlanes();
+                renderFlightLogs();
+                showToast(`已為「${target.shortTag}」的祝福紙飛機集氣！`, 'success');
+            });
+
+            btnCloseInspector.addEventListener('click', () => {
+                inspectedPlaneId = null;
+                inspectorCard.classList.add('hidden');
+                renderSkyPlanes();
+            });
+
+            /**
+             * 渲染歷屆校友航隊應援能量榜
+             */
+            function renderCohortStats() {
+                const cohorts = [
+                    { key: '1950–1977 草創扎根期', label: '第 1–20 屆（草創扎根期）', barColor: 'bg-amber-500' },
+                    { key: '1978–1997 成長茁壯期', label: '第 21–40 屆（成長茁壯期）', barColor: 'bg-rose-500' },
+                    { key: '1998–2012 愛閱卓越期', label: '第 41–55 屆（愛閱卓越期）', barColor: 'bg-sky-500' },
+                    { key: '2013–2027 雙語綠旗期', label: '第 56–69 屆（雙語綠旗期）', barColor: 'bg-emerald-500' },
+                    { key: '歷任師長 / 教職員', label: '歷任師長 / 教職員', barColor: 'bg-indigo-500' },
+                    { key: '家長會 / 社區 / 學弟妹', label: '家長會 / 社區 / 在校學弟妹', barColor: 'bg-teal-500' }
+                ];
+
+                const total = Math.max(1, planes.length);
+                cohortStatsContainer.innerHTML = '';
+
+                cohorts.forEach(c => {
+                    const count = planes.filter(p => p.cohort === c.key).length;
+                    const pct = Math.round((count / total) * 100);
+
+                    const row = document.createElement('div');
+                    row.innerHTML = `
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-bold text-slate-700">${c.label}</span>
+                            <span class="font-bold text-slate-500">${count} 架 (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="${c.barColor} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    `;
+                    cohortStatsContainer.appendChild(row);
+                });
+            }
+
+            /**
+             * 渲染右下方塔台航行日誌
+             */
+            function renderFlightLogs() {
+                flightLogGrid.innerHTML = '';
+                const recentPlanes = [...planes].reverse();
+
+                recentPlanes.forEach(plane => {
+                    const theme = planeThemes[plane.color] || planeThemes.sky;
+                    const card = document.createElement('div');
+                    card.className = 'p-3.5 rounded-2xl border border-slate-200/90 bg-slate-50/60 hover:bg-white hover:shadow-md transition cursor-pointer flex flex-col justify-between';
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold text-white ${theme.badgeBg}">${plane.shortTag}</span>
+                                <span class="text-[11px] text-amber-600 font-bold">✨ ${plane.cheers || 1} 集氣</span>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">「${plane.blessing}」</p>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2 truncate">📍 ${plane.landmark}</p>
+                    `;
+                    card.addEventListener('click', () => {
+                        openPlaneInspector(plane.id);
+                        document.getElementById('sky-stage').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    });
+                    flightLogGrid.appendChild(card);
+                });
+            }
+
+            function savePlanes() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(planes));
+                } catch (e) {
+                    console.warn('無法儲存至 localStorage', e);
+                }
+            }
+
+            // 選擇紙飛機色系按鈕互動
+            document.querySelectorAll('.color-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.color-option').forEach(b => {
+                        b.classList.remove('active', 'border-sky-500', 'border-emerald-500', 'border-amber-500', 'border-rose-500', 'bg-sky-50/80', 'bg-emerald-50/80', 'bg-amber-50/80', 'bg-rose-50/80');
+                        b.classList.add('border-slate-200', 'bg-white');
+                    });
+
+                    selectedColor = btn.getAttribute('data-color');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('active', `border-${selectedColor}-500`, `bg-${selectedColor}-50/80`);
+                });
+            });
+
+            // 放飛新的紙飛機
+            launchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const cohortVal = selectCohort.value;
+                const shortTagVal = selectCohort.options[selectCohort.selectedIndex].getAttribute('data-short');
+                const blessingVal = selectBlessing.value;
+                const landmarkVal = selectLandmark.value;
+
+                // 計算天空停泊座標（避開太邊緣與底部地景，並盡量錯開現有飛機）
+                const posX = Math.round(12 + Math.random() * 76);
+                const posY = Math.round(14 + Math.random() * 54);
+                const rotDeg = Math.round(-15 + Math.random() * 12);
+
+                const now = new Date();
+                const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+
+                const newPlane = {
+                    id: Date.now(),
+                    cohort: cohortVal,
+                    shortTag: shortTagVal,
+                    color: selectedColor,
+                    blessing: blessingVal,
+                    landmark: landmarkVal,
+                    x: posX,
+                    y: posY,
+                    rot: rotDeg,
+                    cheers: 1,
+                    date: dateStr
+                };
+
+                planes.push(newPlane);
+                savePlanes();
+
+                // 若目前有篩選其他屆別，自動切回顯示全部以讓使用者立即看見自己的紙飛機起飛
+                currentSkyFilter = 'ALL';
+                skyFilterSelect.value = 'ALL';
+                newlyLaunchedId = newPlane.id;
+
+                renderSkyPlanes();
+                renderCohortStats();
+                renderFlightLogs();
+                openPlaneInspector(newPlane.id);
+                showToast(`「${shortTagVal}」的祝福紙飛機已成功飛上溪海天空！`, 'success');
+            });
+
+            // 篩選天空航道
+            skyFilterSelect.addEventListener('change', (e) => {
+                currentSkyFilter = e.target.value;
+                inspectedPlaneId = null;
+                inspectorCard.classList.add('hidden');
+                renderSkyPlanes();
+            });
+
+            // 典藏天空紀念圖（繪製 Canvas 並下載 PNG）
+            document.getElementById('btn-download-sky').addEventListener('click', () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    const width = 1000;
+                    const height = 620;
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+
+                    // 天空漸層背景
+                    const grad = ctx.createLinearGradient(0, 0, 0, 540);
+                    grad.addColorStop(0, '#bae6fd');
+                    grad.addColorStop(0.65, '#e0f2fe');
+                    grad.addColorStop(1, '#d1fae5');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, width, 540);
+
+                    // 太陽與浮水印
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(870, 95, 42, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'rgba(12, 74, 110, 0.08)';
+                    ctx.font = '900 84px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('HHES 70 · 展翼高飛', width / 2, 160);
+
+                    // 繪製每一架紙飛機與屆別標籤
+                    const colorHexMap = {
+                        sky: '#0284c7',
+                        emerald: '#059669',
+                        amber: '#d97706',
+                        rose: '#e11d48'
+                    };
+
+                    planes.forEach(p => {
+                        const px = (p.x / 100) * width;
+                        const py = (p.y / 100) * 510;
+                        const mainColor = colorHexMap[p.color] || '#0284c7';
+
+                        ctx.save();
+                        ctx.translate(px, py);
+                        ctx.rotate(((p.rot || -8) * Math.PI) / 180);
+
+                        // 紙飛機三角造型
+                        ctx.fillStyle = mainColor;
+                        ctx.beginPath();
+                        ctx.moveTo(-22, 0);
+                        ctx.lineTo(24, -12);
+                        ctx.lineTo(10, 14);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+
+                        // 標籤膠囊
+                        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                        ctx.beginPath();
+                        ctx.roundRect(px - 34, py + 14, 68, 20, 10);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#1e293b';
+                        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(p.shortTag, px, py + 28);
+                    });
+
+                    // 底部校慶紀念落款橫幅
+                    ctx.fillStyle = '#0369a1';
+                    ctx.fillRect(0, 540, width, 80);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('桃園市大園區溪海國民小學 · 1957–2027 獨立設校七十週年祈福航道', width / 2, 575);
+
+                    ctx.fillStyle = '#fde68a';
+                    ctx.font = '14px "Noto Sans TC", sans-serif';
+                    ctx.fillText(`與飛機賽跑的孩子 ｜ 天空中共有 ${planes.length} 架校友祝福紙飛機展翼翱翔`, width / 2, 602);
+
+                    const link = document.createElement('a');
+                    link.href = canvas.toDataURL('image/png');
+                    link.download = `溪海國小70週年校友紙飛機祈福航道_${new Date().toISOString().slice(0, 10)}.png`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    showToast('已成功典藏並下載「祈福天空紀念圖」！', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('紀念圖產生失敗，請稍後再試！', 'error');
+                }
+            });
+
+            // 管理者恢復原設定邏輯（無畫面密碼提醒）
+            const adminModal = document.getElementById('admin-reset-modal');
+            const btnOpenAdminReset = document.getElementById('btn-open-admin-reset');
+            const btnCancelAdminReset = document.getElementById('btn-cancel-admin-reset');
+            const btnConfirmAdminReset = document.getElementById('btn-confirm-admin-reset');
+            const adminPasscodeInput = document.getElementById('admin-passcode-input');
+            const adminPasscodeError = document.getElementById('admin-passcode-error');
+            const adminSetupNotice = document.getElementById('admin-setup-notice');
+            const adminPasscodeLabel = document.getElementById('admin-passcode-label');
+
+            // 支援網址參數 ?setAdminCode=自訂密碼 靜默初始化
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const presetAdminCode = urlParams.get('setAdminCode');
+                if (presetAdminCode && presetAdminCode.trim().length >= 4) {
+                    localStorage.setItem(ADMIN_PASSCODE_KEY, presetAdminCode.trim());
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            } catch (e) {}
+
+            function getStoredAdminPasscode() {
+                try {
+                    return localStorage.getItem(ADMIN_PASSCODE_KEY) || '';
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            function closeAdminModal() {
+                adminModal.classList.add('hidden');
+                adminPasscodeInput.value = '';
+                adminPasscodeError.classList.add('hidden');
+            }
+
+            btnOpenAdminReset.addEventListener('click', () => {
+                const currentCode = getStoredAdminPasscode();
+                adminModal.classList.remove('hidden');
+                adminPasscodeInput.value = '';
+                adminPasscodeError.classList.add('hidden');
+
+                if (!currentCode) {
+                    adminSetupNotice.classList.remove('hidden');
+                    adminPasscodeLabel.textContent = '設定並確認管理者通行碼（至少 4 碼）';
+                    adminPasscodeInput.placeholder = '請輸入欲設定的管理者通行碼';
+                } else {
+                    adminSetupNotice.classList.add('hidden');
+                    adminPasscodeLabel.textContent = '管理者通行碼';
+                    adminPasscodeInput.placeholder = '請輸入管理者通行碼';
+                }
+                setTimeout(() => adminPasscodeInput.focus(), 50);
+            });
+
+            btnCancelAdminReset.addEventListener('click', closeAdminModal);
+            adminModal.addEventListener('click', (e) => {
+                if (e.target === adminModal) closeAdminModal();
+            });
+
+            function executeAdminReset() {
+                const enteredCode = adminPasscodeInput.value.trim();
+                const storedCode = getStoredAdminPasscode();
+
+                if (!storedCode) {
+                    if (enteredCode.length < 4) {
+                        adminPasscodeError.textContent = '⚠️ 通行碼長度需至少 4 個字元！';
+                        adminPasscodeError.classList.remove('hidden');
+                        adminPasscodeInput.focus();
+                        return;
+                    }
+                    try {
+                        localStorage.setItem(ADMIN_PASSCODE_KEY, enteredCode);
+                    } catch (err) {}
+                } else if (enteredCode !== storedCode) {
+                    adminPasscodeError.textContent = '⚠️ 通行碼驗證失敗，請重新確認！';
+                    adminPasscodeError.classList.remove('hidden');
+                    adminPasscodeInput.focus();
+                    return;
+                }
+
+                planes = [...defaultPlanes];
+                savePlanes();
+                inspectedPlaneId = null;
+                newlyLaunchedId = null;
+                currentSkyFilter = 'ALL';
+                skyFilterSelect.value = 'ALL';
+                inspectorCard.classList.add('hidden');
+
+                renderSkyPlanes();
+                renderCohortStats();
+                renderFlightLogs();
+                closeAdminModal();
+                showToast('管理者已成功將祈福航道恢復為預設設定！', 'success');
+            }
+
+            btnConfirmAdminReset.addEventListener('click', executeAdminReset);
+            adminPasscodeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    executeAdminReset();
+                }
+            });
+
+            // 初始渲染
+            renderSkyPlanes();
+            renderCohortStats();
+            renderFlightLogs();
+        });
+    </script>
+</body>
+</html>
