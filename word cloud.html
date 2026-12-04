@@ -285,9 +285,54 @@
             <div class="text-center sm:text-right text-slate-500">
                 <p>愛閱溪海 · 健康活力 · 感恩關懷 · 創新卓越</p>
                 <p class="mt-1">桃園市大園區溪海里和平西路一段 420 號</p>
+                <div class="mt-2.5 flex justify-center sm:justify-end">
+                    <button id="btn-open-admin-reset" type="button" class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-amber-300 bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700/80 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <span>管理者恢復原設定</span>
+                    </button>
+                </div>
             </div>
         </div>
     </footer>
+
+    <!-- 管理者恢復原設定驗證與確認視窗 (自訂 Modal，避免使用 confirm/prompt) -->
+    <div id="admin-reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">管理者恢復原設定</h3>
+                    <p class="text-xs text-slate-500">清除新增留言並還原至預設校史祝福狀態</p>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4 bg-amber-50/80 border border-amber-200/80 rounded-xl p-3">
+                此操作將會清除目前瀏覽器中新增的所有校友賀詞，並將文字雲與留言牆恢復為初始的 <strong>12 則經典校史祝福</strong>。為避免訪客誤觸，請輸入管理者通行碼（預設：<code class="font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">xihai70</code>）。
+            </p>
+
+            <div class="mb-4">
+                <label for="admin-passcode-input" class="block text-xs font-semibold text-slate-700 mb-1">管理者通行碼</label>
+                <input type="password" id="admin-passcode-input" placeholder="請輸入通行碼 (xihai70)"
+                    class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                <p id="admin-passcode-error" class="hidden text-xs text-rose-600 font-medium mt-1.5">⚠️ 通行碼錯誤，請重新確認！</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="btn-cancel-admin-reset" type="button" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                    取消
+                </button>
+                <button id="btn-confirm-admin-reset" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition cursor-pointer">
+                    確認恢復原設定
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script>
         /**
@@ -984,6 +1029,75 @@
                 resizeTimer = setTimeout(() => {
                     renderWordCloud();
                 }, 250);
+            });
+
+            // 管理者恢復原設定功能與驗證視窗邏輯
+            const ADMIN_PASSCODE = 'xihai70';
+            const adminModal = document.getElementById('admin-reset-modal');
+            const btnOpenAdminReset = document.getElementById('btn-open-admin-reset');
+            const btnCancelAdminReset = document.getElementById('btn-cancel-admin-reset');
+            const btnConfirmAdminReset = document.getElementById('btn-confirm-admin-reset');
+            const adminPasscodeInput = document.getElementById('admin-passcode-input');
+            const adminPasscodeError = document.getElementById('admin-passcode-error');
+
+            function closeAdminModal() {
+                adminModal.classList.add('hidden');
+                adminPasscodeInput.value = '';
+                adminPasscodeError.classList.add('hidden');
+            }
+
+            btnOpenAdminReset.addEventListener('click', () => {
+                adminModal.classList.remove('hidden');
+                adminPasscodeInput.value = '';
+                adminPasscodeError.classList.add('hidden');
+                setTimeout(() => adminPasscodeInput.focus(), 50);
+            });
+
+            btnCancelAdminReset.addEventListener('click', closeAdminModal);
+
+            adminModal.addEventListener('click', (e) => {
+                if (e.target === adminModal) closeAdminModal();
+            });
+
+            function executeAdminReset() {
+                const enteredCode = adminPasscodeInput.value.trim();
+                if (enteredCode !== ADMIN_PASSCODE) {
+                    adminPasscodeError.classList.remove('hidden');
+                    adminPasscodeInput.focus();
+                    return;
+                }
+
+                // 還原預設祝福資料與介面狀態
+                blessings = [...defaultBlessings];
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(blessings));
+                } catch (err) {
+                    console.warn('無法重設 localStorage', err);
+                }
+
+                activeFilterKeyword = null;
+                livePreviewWord = '';
+                latestHighlightedWord = '';
+                currentWeightMode = 'frequency';
+                currentPalette = 'xihai';
+
+                weightModeSelect.value = 'frequency';
+                themeSelect.value = 'xihai';
+                livePreviewBadge.classList.add('hidden');
+                detailBanner.classList.add('hidden');
+
+                renderWordCloud();
+                renderBlessingsList();
+                closeAdminModal();
+                showToast('管理者已成功將文字雲與留言牆恢復為預設設定！', 'success');
+            }
+
+            btnConfirmAdminReset.addEventListener('click', executeAdminReset);
+            adminPasscodeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    executeAdminReset();
+                }
             });
 
             // 初始渲染
