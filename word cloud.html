@@ -99,6 +99,13 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
+                        <!-- 權重演算模式切換（立即呈現文字雲變化） -->
+                        <select id="weight-mode-select" aria-label="選擇文字雲呈現模式" class="text-xs sm:text-sm bg-sky-50 border border-sky-200 text-sky-900 font-medium rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                            <option value="frequency">📊 熱門詞頻（重複越多越大）</option>
+                            <option value="latest">✨ 最新祝福放大模式</option>
+                            <option value="balanced">⚖️ 均勻星雲分佈</option>
+                        </select>
+
                         <!-- 主題配色切換 -->
                         <select id="theme-select" aria-label="選擇文字雲配色" class="text-xs sm:text-sm bg-white border border-slate-300 text-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
                             <option value="xihai">🌊 溪海印象（藍綠稻金）</option>
@@ -131,6 +138,12 @@
                         <span class="text-7xl sm:text-9xl font-black tracking-widest text-slate-900">溪海70</span>
                     </div>
                     <svg id="wordcloud-svg" class="w-full h-full cursor-pointer"></svg>
+
+                    <!-- 即時輸入動態預覽浮標 -->
+                    <div id="live-preview-badge" class="hidden absolute top-3 left-3 bg-amber-500/95 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 animate-pulse pointer-events-none">
+                        <span>👁️ 即時預覽中：</span>
+                        <span id="live-preview-text"></span>
+                    </div>
                     
                     <!-- 詞彙點擊互動提示卡 -->
                     <div id="word-detail-banner" class="hidden absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm bg-white/95 backdrop-blur-md border border-sky-200 shadow-lg rounded-2xl p-4 transition-all">
@@ -196,11 +209,19 @@
 
                     <!-- 核心祝福短語 (直接放大文字雲權重) -->
                     <div>
-                        <label for="blessing-keyword" class="block text-xs font-semibold text-slate-700 mb-1">
-                            核心祝福關鍵詞（4–8字效果最佳）<span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="blessing-keyword" class="block text-xs font-semibold text-slate-700">
+                                核心祝福關鍵詞（輸入時左側文字雲立即變化）<span class="text-rose-500">*</span>
+                            </label>
+                            <span id="profanity-status" class="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
+                                🛡️ 友善詞彙守護中
+                            </span>
+                        </div>
                         <input type="text" id="blessing-keyword" required maxlength="14" placeholder="例如：生日快樂、展翼高飛、永遠愛溪海"
                             class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition">
+                        <p id="input-warning-msg" class="hidden text-[11px] text-rose-600 font-medium mt-1">
+                            ⚠️ 請使用溫暖正向的校慶祝福語彙，系統已自動攔截不雅或敏感字詞。
+                        </p>
                         
                         <!-- 快速點選賀詞建議 -->
                         <div class="mt-2 flex flex-wrap gap-1.5">
@@ -410,7 +431,31 @@
             };
 
             let currentPalette = 'xihai';
+            let currentWeightMode = 'frequency';
             let activeFilterKeyword = null;
+            let livePreviewWord = '';
+            let latestHighlightedWord = '';
+
+            // 友善校園不雅字詞與不當用語過濾清單（支援中英文與常見諧音拆字防護）
+            const blockedTerms = [
+                '幹你', '幹您', '靠北', '靠杯', '靠腰', '靠邀', '他媽', '她媽', '操你', '肏', '機掰', '雞掰', '擊敗',
+                '白痴', '白癡', '智障', '腦殘', '低能', '廢物', '垃圾', '去死', '死全家', '王八', '混蛋', '畜生',
+                '婊子', '賤人', '妓女', '破麻', '傻逼', '傻B', '神經病', '北七', '白目', '三小', '屁眼', '懶叫',
+                'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'pussy', 'cunt', 'motherfucker', 'wtf', 'stfu'
+            ];
+
+            /**
+             * 檢測文字是否包含不雅或攻擊性內容
+             */
+            function containsProfanity(text) {
+                if (!text) return false;
+                // 移除空白、底線、星號、標點符號，防止拆字規避（例如：白*癡、f.u.c.k）
+                const normalized = text
+                    .toLowerCase()
+                    .replace(/[\s\-_.*~!@#$%^&()+=\[\]{};:'",.<>/?\\|`~，。！？、；：「」『』（）]/g, '');
+
+                return blockedTerms.some(term => normalized.includes(term.toLowerCase()));
+            }
 
             // DOM 元素參照
             const svgEl = document.getElementById('wordcloud-svg');
@@ -418,6 +463,7 @@
             const countEl = document.getElementById('total-blessings-count');
             const gridEl = document.getElementById('blessings-grid');
             const formEl = document.getElementById('blessing-form');
+            const weightModeSelect = document.getElementById('weight-mode-select');
             const themeSelect = document.getElementById('theme-select');
             const btnReshuffle = document.getElementById('btn-reshuffle');
             const btnDownload = document.getElementById('btn-download');
@@ -426,6 +472,13 @@
             const detailTitle = document.getElementById('detail-word-title');
             const detailDesc = document.getElementById('detail-word-desc');
             const btnCloseDetail = document.getElementById('btn-close-detail');
+            const keywordInputEl = document.getElementById('blessing-keyword');
+            const messageInputEl = document.getElementById('blessing-message');
+            const nameInputEl = document.getElementById('alumni-name');
+            const warningMsgEl = document.getElementById('input-warning-msg');
+            const profanityStatusEl = document.getElementById('profanity-status');
+            const livePreviewBadge = document.getElementById('live-preview-badge');
+            const livePreviewText = document.getElementById('live-preview-text');
 
             /**
              * 顯示自訂提示訊息 (替代 alert)
@@ -449,22 +502,41 @@
             }
 
             /**
-             * 統計關鍵字權重並準備文字雲資料
+             * 統計關鍵字權重並準備文字雲資料（支援多維度切換與即時輸入預覽）
              */
             function buildCloudWords() {
                 const map = new Map();
-                blessings.forEach(item => {
+                const totalItems = blessings.length;
+
+                blessings.forEach((item, index) => {
                     const kw = item.keyword.trim();
-                    if (!kw) return;
+                    if (!kw || containsProfanity(kw)) return;
+
+                    // 依據切換模式計算動態權重
+                    let dynamicBoost = 0;
+                    if (currentWeightMode === 'latest') {
+                        // 最新送出的前 4 筆祝福大幅放大
+                        const recency = totalItems - 1 - index;
+                        dynamicBoost = recency < 4 ? (4 - recency) * 8 : -4;
+                    } else if (currentWeightMode === 'balanced') {
+                        dynamicBoost = 0;
+                    }
+
                     if (map.has(kw)) {
                         const existing = map.get(kw);
                         existing.count += 1;
-                        existing.size = Math.min(62, existing.size + 6);
+                        if (currentWeightMode === 'frequency') {
+                            existing.size = Math.min(68, existing.size + 9);
+                        } else if (currentWeightMode === 'latest') {
+                            existing.size = Math.min(68, Math.max(existing.size, (item.weight || 30) + dynamicBoost));
+                        }
                     } else {
+                        let baseSize = currentWeightMode === 'balanced' ? 28 : (item.weight || 30) + dynamicBoost;
                         map.set(kw, {
                             text: kw,
-                            size: item.weight || 28,
-                            count: 1
+                            size: Math.max(18, Math.min(68, baseSize)),
+                            count: 1,
+                            isLatest: kw === latestHighlightedWord
                         });
                     }
                 });
@@ -485,9 +557,31 @@
 
                 auxiliaryWords.forEach(aux => {
                     if (!map.has(aux.text)) {
-                        map.set(aux.text, { text: aux.text, size: aux.size, count: 1, isAux: true });
+                        map.set(aux.text, {
+                            text: aux.text,
+                            size: currentWeightMode === 'balanced' ? 24 : aux.size,
+                            count: 1,
+                            isAux: true
+                        });
                     }
                 });
+
+                // 若使用者正在輸入核心祝福關鍵詞，立即加入或放大該詞彙以即時呈現變化
+                const previewClean = livePreviewWord.trim();
+                if (previewClean && !containsProfanity(previewClean)) {
+                    if (map.has(previewClean)) {
+                        const target = map.get(previewClean);
+                        target.size = Math.min(72, target.size + 16);
+                        target.isPreview = true;
+                    } else {
+                        map.set(previewClean, {
+                            text: previewClean,
+                            size: 46,
+                            count: 1,
+                            isPreview: true
+                        });
+                    }
+                }
 
                 return Array.from(map.values());
             }
@@ -511,12 +605,14 @@
                     .words(wordsData.map(d => ({
                         text: d.text,
                         size: Math.max(14, Math.round(d.size * scaleFactor)),
-                        rawCount: d.count
+                        rawCount: d.count,
+                        isPreview: d.isPreview,
+                        isLatest: d.isLatest
                     })))
                     .padding(width < 500 ? 4 : 7)
-                    .rotate(() => (Math.random() > 0.82 ? (Math.random() > 0.5 ? 12 : -12) : 0))
+                    .rotate(d => (d.isPreview || d.isLatest ? 0 : (Math.random() > 0.84 ? (Math.random() > 0.5 ? 10 : -10) : 0)))
                     .font('"Noto Sans TC", sans-serif')
-                    .fontWeight(d => (d.size > 30 ? '900' : '700'))
+                    .fontWeight(d => (d.size > 30 || d.isPreview || d.isLatest ? '900' : '700'))
                     .fontSize(d => d.size)
                     .on('end', draw);
 
@@ -536,8 +632,13 @@
                         .enter().append('text')
                         .style('font-size', d => `${d.size}px`)
                         .style('font-family', '"Noto Sans TC", "Inter", sans-serif')
-                        .style('font-weight', d => (d.size > 30 ? '900' : '700'))
-                        .style('fill', (d, i) => palette[i % palette.length])
+                        .style('font-weight', d => (d.size > 30 || d.isPreview || d.isLatest ? '900' : '700'))
+                        .style('fill', (d, i) => {
+                            if (d.isPreview) return '#d97706'; // 即時輸入預覽為醒目金橘色
+                            if (d.isLatest) return '#e11d48';  // 最新送出祝福為慶典紅寶石色
+                            return palette[i % palette.length];
+                        })
+                        .style('text-decoration', d => (d.isPreview ? 'underline' : 'none'))
                         .style('cursor', 'pointer')
                         .style('user-select', 'none')
                         .attr('text-anchor', 'middle')
@@ -560,10 +661,11 @@
                             handleWordClick(d.text);
                         });
 
-                    // 進場淡入動畫
+                    // 進場淡入動畫（即時預覽或剛送出時加快反應速度）
+                    const isInstant = Boolean(livePreviewWord || latestHighlightedWord);
                     textNodes.transition()
-                        .duration(550)
-                        .delay((d, i) => i * 18)
+                        .duration(isInstant ? 240 : 500)
+                        .delay((d, i) => (isInstant ? 0 : i * 15))
                         .style('opacity', 1);
                 }
             }
@@ -668,22 +770,25 @@
             }
 
             /**
-             * 處理表單送出新增祝福
+             * 處理表單送出新增祝福（含完整不雅文字攔截與立即文字雲變化）
              */
             formEl.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const nameInput = document.getElementById('alumni-name');
-                const cohortInput = document.getElementById('alumni-cohort');
-                const keywordInput = document.getElementById('blessing-keyword');
-                const messageInput = document.getElementById('blessing-message');
 
-                const name = nameInput.value.trim();
-                const cohort = cohortInput.value;
-                const keyword = keywordInput.value.trim();
-                const message = messageInput.value.trim();
+                const name = nameInputEl.value.trim();
+                const cohort = document.getElementById('alumni-cohort').value;
+                const keyword = keywordInputEl.value.trim();
+                const message = messageInputEl.value.trim();
 
                 if (!name || !keyword) {
                     showToast('請填寫您的姓名與核心祝福關鍵詞！', 'error');
+                    return;
+                }
+
+                // 嚴格檢查姓名、關鍵詞與留言內容是否含不雅文字
+                if (containsProfanity(name) || containsProfanity(keyword) || containsProfanity(message)) {
+                    warningMsgEl.classList.remove('hidden');
+                    showToast('內容包含不雅或敏感字詞，請修改後再獻上祝福喔！', 'error');
                     return;
                 }
 
@@ -696,7 +801,7 @@
                     cohort,
                     keyword,
                     message: message || `祝福溪海國小七十週年校慶快樂，${keyword}！`,
-                    weight: 38,
+                    weight: 42,
                     timestamp: dateStr
                 };
 
@@ -707,22 +812,75 @@
                     console.warn('無法儲存至 localStorage', err);
                 }
 
+                // 設定最新高亮詞彙，讓文字雲立即突顯剛送出的賀詞
+                latestHighlightedWord = keyword;
+                livePreviewWord = '';
+                livePreviewBadge.classList.add('hidden');
+                warningMsgEl.classList.add('hidden');
+
                 // 重置篩選與表單
                 activeFilterKeyword = null;
                 detailBanner.classList.add('hidden');
-                keywordInput.value = '';
-                messageInput.value = '';
+                keywordInputEl.value = '';
+                messageInputEl.value = '';
 
                 renderWordCloud();
                 renderBlessingsList();
-                showToast(`感謝 ${name}！您的祝福「${keyword}」已飛上溪海文字雲！`, 'success');
+                showToast(`感謝 ${name}！您的祝福「${keyword}」已立即飛上溪海文字雲！`, 'success');
             });
 
-            // 快速填入祝福關鍵詞按鈕
+            // 即時監聽關鍵詞輸入：立即過濾不雅字並即時呈現文字雲變化
+            let previewDebounceTimer;
+            keywordInputEl.addEventListener('input', (e) => {
+                const val = e.target.value;
+                if (containsProfanity(val)) {
+                    warningMsgEl.classList.remove('hidden');
+                    profanityStatusEl.textContent = '⚠️ 偵測到不雅字詞';
+                    profanityStatusEl.className = 'text-[11px] font-medium text-rose-600 flex items-center gap-1';
+                    livePreviewBadge.classList.add('hidden');
+                    livePreviewWord = '';
+                    return;
+                }
+
+                warningMsgEl.classList.add('hidden');
+                profanityStatusEl.textContent = '🛡️ 友善詞彙守護中';
+                profanityStatusEl.className = 'text-[11px] font-medium text-emerald-600 flex items-center gap-1';
+
+                livePreviewWord = val.trim();
+                if (livePreviewWord) {
+                    livePreviewText.textContent = `「${livePreviewWord}」`;
+                    livePreviewBadge.classList.remove('hidden');
+                } else {
+                    livePreviewBadge.classList.add('hidden');
+                }
+
+                clearTimeout(previewDebounceTimer);
+                previewDebounceTimer = setTimeout(() => {
+                    renderWordCloud();
+                }, 180);
+            });
+
+            // 即時監聽姓名與完整留言的不雅文字防護
+            [nameInputEl, messageInputEl].forEach(el => {
+                el.addEventListener('input', (e) => {
+                    if (containsProfanity(e.target.value)) {
+                        warningMsgEl.classList.remove('hidden');
+                        profanityStatusEl.textContent = '⚠️ 偵測到不雅字詞';
+                        profanityStatusEl.className = 'text-[11px] font-medium text-rose-600 flex items-center gap-1';
+                    } else if (!containsProfanity(keywordInputEl.value)) {
+                        warningMsgEl.classList.add('hidden');
+                        profanityStatusEl.textContent = '🛡️ 友善詞彙守護中';
+                        profanityStatusEl.className = 'text-[11px] font-medium text-emerald-600 flex items-center gap-1';
+                    }
+                });
+            });
+
+            // 快速填入祝福關鍵詞按鈕（點擊後立即觸發文字雲預覽）
             document.querySelectorAll('.preset-keyword').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const text = btn.textContent.replace('+ ', '').trim();
-                    document.getElementById('blessing-keyword').value = text;
+                    keywordInputEl.value = text;
+                    keywordInputEl.dispatchEvent(new Event('input'));
                 });
             });
 
@@ -734,7 +892,14 @@
                 });
             });
 
-            // 主題切換與重新排版
+            // 權重模式與主題切換，立即重新演算文字雲
+            weightModeSelect.addEventListener('change', (e) => {
+                currentWeightMode = e.target.value;
+                renderWordCloud();
+                const modeLabel = e.target.options[e.target.selectedIndex].text;
+                showToast(`已切換為「${modeLabel}」`, 'success');
+            });
+
             themeSelect.addEventListener('change', (e) => {
                 currentPalette = e.target.value;
                 renderWordCloud();
