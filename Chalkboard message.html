@@ -335,7 +335,7 @@
                     >
 
                     <!-- 描字樣式：雙鉤空心 / 淡彩實心 -->
-                    <div class="flex items-center gap-0.5 bg-black/35 p-0.5 rounded-lg border border-amber-600/30">
+                    <div id="trace-mode-group" class="flex items-center gap-0.5 bg-black/35 p-0.5 rounded-lg border border-amber-600/30">
                         <button type="button" data-trace-mode="hollow" class="trace-mode-btn active px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-800 text-amber-100 shadow transition" title="雙鉤空心粉筆輪廓，臨摹更工整">
                             雙鉤描字
                         </button>
@@ -345,7 +345,7 @@
                     </div>
 
                     <!-- 字體：行書板書 / 楷韻板書 -->
-                    <div class="flex items-center gap-0.5 bg-black/35 p-0.5 rounded-lg border border-amber-600/30">
+                    <div id="trace-font-group" class="flex items-center gap-0.5 bg-black/35 p-0.5 rounded-lg border border-amber-600/30">
                         <button type="button" data-trace-font="brush" class="trace-font-btn active px-2 py-1 rounded-md text-[11px] font-bold bg-amber-400 text-stone-950 shadow transition">
                             行書板書
                         </button>
@@ -697,6 +697,8 @@
             const watermarkSelect = document.getElementById('watermark-select');
             const tracePanel = document.getElementById('trace-panel');
             const customTraceInput = document.getElementById('custom-trace-input');
+            const traceModeGroup = document.getElementById('trace-mode-group');
+            const traceFontGroup = document.getElementById('trace-font-group');
             const traceModeBtns = document.querySelectorAll('.trace-mode-btn');
             const traceFontBtns = document.querySelectorAll('.trace-font-btn');
             const btnLayoutMode = document.getElementById('btn-layout-mode');
@@ -758,8 +760,16 @@
                 lastVelocity: 0,
                 currentRadius: 9.5,
                 lastPresentedDataUrl: '',
+                lastPresentedThumbUrl: '',
+                hasPostedCurrent: false,
+                prevCanvasWidth: 0,
                 replayTimerId: null
             };
+
+            // 離屏歷史筆畫快取畫布 (避免每次抬筆重繪全部歷史筆畫造成卡頓)
+            const committedCanvas = document.createElement('canvas');
+            const committedCtx = committedCanvas.getContext('2d');
+            let sharedAudioCtx = null;
 
             // 預設懷舊祝福黑板牆典藏示範
             const WALL_STORAGE_KEY = 'hhes_70_blackboard_wall_v2';
@@ -825,12 +835,18 @@
                 brushTiltGroup.setAttribute('transform', `rotate(${dynamicTilt.toFixed(1)}) scale(${scaleX.toFixed(2)}, 1)`);
             }
 
-            // === 懷舊校園鐘聲 × 慶祝五聲樂音 (純 Web Audio API) ===
+            // === 懷舊校園鐘聲 × 慶祝五聲樂音 (純 Web Audio API，單例複用避免資源洩漏) ===
             function playSchoolBellChime() {
                 try {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (!AudioCtx) return;
-                    const audioCtx = new AudioCtx();
+                    if (!sharedAudioCtx) {
+                        sharedAudioCtx = new AudioCtx();
+                    }
+                    if (sharedAudioCtx.state === 'suspended') {
+                        sharedAudioCtx.resume();
+                    }
+                    const audioCtx = sharedAudioCtx;
                     // 經典西敏寺校園鐘聲懷舊旋律 (E5 - C5 - D5 - G4, G4 - D5 - E5 - C5)
                     const notes = [
                         { f: 659.25, t: 0.0, d: 0.42 },
@@ -959,25 +975,28 @@
                 const w = Math.floor(rect.width);
                 if (w <= 0) return;
 
-                const m = getBlackboardMetrics(w, state.watermarkText);
+                const isCalligraphy = state.watermarkText === '__calligraphy__';
+                const m = isCalligraphy ? null : getBlackboardMetrics(w, state.watermarkText);
                 // 原稿為直式長幅書法；專屬增加黑板高度，讓字帖能以接近全寬的尺寸呈現。
-                const targetHeight = state.watermarkText === '__calligraphy__'
-                    ? Math.max(m.targetHeight, Math.round(w * 2.22) + 48)
+                const targetHeight = isCalligraphy
+                    ? Math.max(620, Math.round(w * 2.22) + 48)
                     : m.targetHeight;
                 const newHeightPx = `${targetHeight}px`;
                 if (container.style.height !== newHeightPx) {
                     container.style.height = newHeightPx;
                 }
 
-                // 僅在字數 >= 5 時顯示雙行/單行切換鈕
+                // 僅在文字字帖且字數 >= 5 時顯示雙行/單行切換鈕
                 if (btnLayoutMode) {
-                    const canToggleLayout = m.count >= 5;
+                    const canToggleLayout = !isCalligraphy && m.count >= 5;
                     btnLayoutMode.classList.toggle('hidden', !canToggleLayout);
                     btnLayoutMode.textContent = state.layoutMode === 'double' ? '📐 直書雙行' : '📏 單行特大';
                 }
 
                 if (scrollSizeBadge) {
-                    if (m.count === 0) {
+                    if (isCalligraphy) {
+                        scrollSizeBadge.textContent = '懷舊黑板・泮翁書法字帖';
+                    } else if (m.count === 0) {
                         scrollSizeBadge.textContent = '懷舊黑板・自由板書';
                     } else if (m.cols === 2) {
                         scrollSizeBadge.textContent = `懷舊黑板・直書雙行${m.count}字`;
@@ -1265,12 +1284,33 @@
                 targetCtx.rotate(angle + 0.3);
 
                 if (style === 'rustic') {
-                    // 【1950粉筆質感】：帶細緻粉筆顆粒與石板微孔飛白
+                    // 【1950粉筆質感】：以分層微粒與透明度呈現枯筆飛白，避免交叉筆畫出現黑板底色破洞
                     const rx = radius * 1.04;
                     const ry = radius * 0.78;
-                    targetCtx.beginPath();
-                    targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-                    targetCtx.fill();
+                    const dryFactor = Math.max(0, Math.min(1, (speedRatio - 0.32) * 1.15 + (0.62 - moisture) * 0.9));
+
+                    if (dryFactor > 0.12 && radius > 2.4) {
+                        // 飛白枯筆狀態：降低主體不透明度並以多道粉筆細絲疊出石板透氣感
+                        targetCtx.globalAlpha = alpha * Math.max(0.28, 0.78 - dryFactor * 0.45);
+                        targetCtx.beginPath();
+                        targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                        targetCtx.fill();
+
+                        targetCtx.globalAlpha = alpha * 0.88;
+                        const bristles = 4;
+                        for (let i = 0; i < bristles; i++) {
+                            const offY = Math.sin(x * 0.45 + y * 0.25 + i * 1.9) * ry * 0.68;
+                            const offX = Math.cos(y * 0.4 - x * 0.2 + i * 1.7) * rx * 0.35;
+                            const br = Math.max(0.95, radius * (0.28 - dryFactor * 0.08));
+                            targetCtx.beginPath();
+                            targetCtx.ellipse(offX, offY, br * 1.25, br * 0.65, 0, 0, Math.PI * 2);
+                            targetCtx.fill();
+                        }
+                    } else {
+                        targetCtx.beginPath();
+                        targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
 
                     // 粉筆邊緣細微粉塵微粒 (使用確定性三角函式避免重繪閃爍)
                     targetCtx.globalAlpha = alpha * 0.42;
@@ -1279,49 +1319,69 @@
                         const dustY = Math.sin(y * 0.65 - x * 0.25 + d * 2.4) * ry * 1.15;
                         targetCtx.fillRect(dustX, dustY, 1.35, 1.35);
                     }
-
-                    // 速度較快或粉量略乾時露出黑板石板紋路飛白
-                    if ((speedRatio > 0.36 || moisture < 0.56) && radius > 2.6) {
-                        targetCtx.fillStyle = '#18241e';
-                        targetCtx.globalAlpha = 0.62;
-                        const streaks = Math.floor((speedRatio + (1 - moisture) * 0.55) * 3.4);
-                        for (let i = 0; i < streaks; i++) {
-                            const offY = Math.sin(x * 0.5 + i * 2.2) * 0.6 * radius;
-                            targetCtx.beginPath();
-                            targetCtx.arc(0, offY, Math.max(0.9, radius * 0.15), 0, Math.PI * 2);
-                            targetCtx.fill();
-                        }
-                    }
                 } else {
                     // 【秀麗板書】：飽滿流暢、收鋒清秀的老師楷行板書
+                    const fastFade = speedRatio > 0.7 ? Math.max(0.72, 1 - (speedRatio - 0.7) * 0.6) : 1;
+                    targetCtx.globalAlpha = alpha * fastFade;
                     targetCtx.beginPath();
                     targetCtx.ellipse(0, 0, radius, radius * 0.86, 0, 0, Math.PI * 2);
                     targetCtx.fill();
-
-                    if (speedRatio > 0.7 && radius > 4.0) {
-                        targetCtx.fillStyle = '#18241e';
-                        targetCtx.globalAlpha = 0.5;
-                        targetCtx.beginPath();
-                        targetCtx.arc(0, Math.sin(x * 0.32) * 0.5 * radius, radius * 0.11, 0, Math.PI * 2);
-                        targetCtx.fill();
-                    }
                 }
 
                 targetCtx.restore();
             }
 
-            // === 重繪所有歷史筆畫 ===
+            // === 繪製單一筆畫至指定畫布 ===
+            function drawSingleStroke(targetCtx, stroke) {
+                for (let i = 0; i < stroke.points.length; i++) {
+                    renderBrushStamp(targetCtx, stroke.points[i], stroke.color, stroke.style);
+                }
+            }
+
+            // === 將離屏快取畫布高速貼回顯示畫布 ===
+            function syncBrushCanvasFromCache() {
+                const rect = container.getBoundingClientRect();
+                ctx.clearRect(0, 0, rect.width, rect.height);
+                if (committedCanvas.width > 0 && committedCanvas.height > 0) {
+                    ctx.drawImage(committedCanvas, 0, 0, rect.width, rect.height);
+                }
+            }
+
+            // === 重繪所有歷史筆畫 (用於復原、縮放與高解析度匯出) ===
             function redrawAllStrokes(targetCtx = ctx, strokeList = state.strokes, clearFirst = true) {
+                if (targetCtx === ctx && strokeList === state.strokes) {
+                    const rect = container.getBoundingClientRect();
+                    committedCtx.clearRect(0, 0, rect.width, rect.height);
+                    for (let s = 0; s < strokeList.length; s++) {
+                        drawSingleStroke(committedCtx, strokeList[s]);
+                    }
+                    syncBrushCanvasFromCache();
+                    return;
+                }
                 if (clearFirst) {
                     const rect = container.getBoundingClientRect();
                     targetCtx.clearRect(0, 0, rect.width, rect.height);
                 }
                 for (let s = 0; s < strokeList.length; s++) {
-                    const stroke = strokeList[s];
-                    for (let i = 0; i < stroke.points.length; i++) {
-                        renderBrushStamp(targetCtx, stroke.points[i], stroke.color, stroke.style);
-                    }
+                    drawSingleStroke(targetCtx, strokeList[s]);
                 }
+            }
+
+            // === 等比縮放歷史筆畫 (視窗縮放或手機旋轉時避免筆跡跑位) ===
+            function scaleStrokesProportionally(scaleRatio) {
+                const applyScale = (list) => {
+                    if (!list) return;
+                    for (let s = 0; s < list.length; s++) {
+                        const pts = list[s].points;
+                        for (let i = 0; i < pts.length; i++) {
+                            pts[i].x *= scaleRatio;
+                            pts[i].y *= scaleRatio;
+                            pts[i].radius *= scaleRatio;
+                        }
+                    }
+                };
+                applyScale(state.strokes);
+                applyScale(state.clearedBackup);
             }
 
             // === 自適應畫布尺寸與高清 DPR 設定 ===
@@ -1333,6 +1393,13 @@
                     requestAnimationFrame(resizeCanvases);
                     return;
                 }
+
+                // 僅在畫布寬度實際變動時等比縮放筆跡，避免切換字帖增減高度時拉扯筆畫
+                if (state.prevCanvasWidth > 0 && Math.abs(w - state.prevCanvasWidth) > 1) {
+                    scaleStrokesProportionally(w / state.prevCanvasWidth);
+                }
+                state.prevCanvasWidth = w;
+
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
                 const targetW = Math.round(w * dpr);
                 const targetH = Math.round(h * dpr);
@@ -1348,6 +1415,12 @@
                     brushCanvas.height = targetH;
                 }
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (committedCanvas.width !== targetW || committedCanvas.height !== targetH) {
+                    committedCanvas.width = targetW;
+                    committedCanvas.height = targetH;
+                }
+                committedCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
                 drawGuideLayer();
                 buildTraceMask();
@@ -1379,7 +1452,19 @@
                     });
                 }
                 smoothed.push(points[points.length - 2], points[points.length - 1]);
-                return smoothed;
+
+                // 濾除過密點位 (保持最小間距)，大幅降低長句書寫的記憶體與重繪負擔
+                const pruned = [smoothed[0]];
+                for (let i = 1; i < smoothed.length - 1; i++) {
+                    const prev = pruned[pruned.length - 1];
+                    const curr = smoothed[i];
+                    const minGap = Math.max(1.1, curr.radius * 0.22);
+                    if (Math.hypot(curr.x - prev.x, curr.y - prev.y) >= minGap) {
+                        pruned.push(curr);
+                    }
+                }
+                pruned.push(smoothed[smoothed.length - 1]);
+                return pruned;
             }
 
             // === 取得指標座標 (相容 Pointer / Touch / Mouse) ===
@@ -1581,9 +1666,11 @@
                         state.currentStrokeObj.points = applyMeijiSmoothing(pts);
                     }
 
-                    state.strokes.push(state.currentStrokeObj);
+                    const finishedStroke = state.currentStrokeObj;
+                    state.strokes.push(finishedStroke);
                     state.currentStrokeObj = null;
-                    redrawAllStrokes();
+                    drawSingleStroke(committedCtx, finishedStroke);
+                    syncBrushCanvasFromCache();
                 }
 
                 if (e && e.pointerId !== undefined && brushCanvas.hasPointerCapture) {
@@ -1642,6 +1729,7 @@
                 updateInkIndicator();
 
                 const rect = container.getBoundingClientRect();
+                committedCtx.clearRect(0, 0, rect.width, rect.height);
                 ctx.clearRect(0, 0, rect.width, rect.height);
                 startHint.classList.remove('opacity-0');
 
@@ -1798,9 +1886,12 @@
             // 6. 描字帖選擇與細部控制
             function syncTracePanelVisibility() {
                 const isCustom = watermarkSelect.value === '__custom__';
+                const isCalligraphy = state.watermarkText === '__calligraphy__';
                 const hasTrace = state.watermarkText.trim().length > 0 || isCustom;
                 tracePanel.classList.toggle('hidden', !hasTrace);
                 customTraceInput.classList.toggle('hidden', !isCustom);
+                if (traceModeGroup) traceModeGroup.classList.toggle('hidden', isCalligraphy);
+                if (traceFontGroup) traceFontGroup.classList.toggle('hidden', isCalligraphy);
             }
 
             watermarkSelect.addEventListener('change', (e) => {
@@ -2107,8 +2198,18 @@
                 }
                 drawVintageSeal(eCtx, w - padX - 48, h - 80, 46, '溪海七十', false);
 
-                // 輸出圖片並開啟典禮呈現舞台
+                // 輸出高解析 PNG 供下載，並另轉輕量縮圖供祝福牆與 localStorage 穩定保存
                 state.lastPresentedDataUrl = exportCanvas.toDataURL('image/png');
+                const thumbCanvas = document.createElement('canvas');
+                const thumbMaxW = 480;
+                const thumbScale = Math.min(1, thumbMaxW / exportCanvas.width);
+                thumbCanvas.width = Math.round(exportCanvas.width * thumbScale);
+                thumbCanvas.height = Math.round(exportCanvas.height * thumbScale);
+                const tCtx = thumbCanvas.getContext('2d');
+                tCtx.drawImage(exportCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+                state.lastPresentedThumbUrl = thumbCanvas.toDataURL('image/jpeg', 0.82);
+                state.hasPostedCurrent = false;
+
                 presentedImage.src = state.lastPresentedDataUrl;
 
                 scrollShowcase.classList.remove('animate-reveal');
@@ -2256,6 +2357,15 @@
 
             btnPostWall.addEventListener('click', () => {
                 if (!state.lastPresentedDataUrl) return;
+                if (state.hasPostedCurrent) {
+                    presentationModal.classList.add('hidden');
+                    presentationModal.classList.remove('flex');
+                    wallModal.classList.remove('hidden');
+                    wallModal.classList.add('flex');
+                    showToast('這幅作品已經張貼在祝福牆上囉！', '🏫');
+                    return;
+                }
+                state.hasPostedCurrent = true;
                 const signerName = signerInput.value.trim() || '溪海校友';
                 const now = new Date();
                 const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 親筆板書`;
@@ -2265,7 +2375,7 @@
                     time: timeStr,
                     text: '親筆祝福',
                     chalkColor: state.inkColor,
-                    imageUrl: state.lastPresentedDataUrl
+                    imageUrl: state.lastPresentedThumbUrl || state.lastPresentedDataUrl
                 });
                 wallItems = wallItems.slice(0, 12);
                 saveWallItems();
@@ -2286,6 +2396,32 @@
             btnCloseWall.addEventListener('click', () => {
                 wallModal.classList.add('hidden');
                 wallModal.classList.remove('flex');
+            });
+
+            // 支援點擊背景遮罩或按 Esc 鍵關閉模態視窗
+            presentationModal.addEventListener('click', (e) => {
+                if (e.target === presentationModal) {
+                    presentationModal.classList.add('hidden');
+                    presentationModal.classList.remove('flex');
+                }
+            });
+            wallModal.addEventListener('click', (e) => {
+                if (e.target === wallModal) {
+                    wallModal.classList.add('hidden');
+                    wallModal.classList.remove('flex');
+                }
+            });
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!presentationModal.classList.contains('hidden')) {
+                        presentationModal.classList.add('hidden');
+                        presentationModal.classList.remove('flex');
+                    }
+                    if (!wallModal.classList.contains('hidden')) {
+                        wallModal.classList.add('hidden');
+                        wallModal.classList.remove('flex');
+                    }
+                }
             });
 
             // === 初始化啟動 ===
