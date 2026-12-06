@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>溪海七十・展翼高飛｜1950年代懷舊教室黑板祝福板</title>
+    <meta name="theme-color" content="#24180f">
+    <meta name="description" content="溪海國小七十週年懷舊黑板祝福板，邀請師長、校友與孩子留下粉筆祝福。">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入書法板書與懷舊楷體襯線字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* 1950年代木造教室老白灰牆與檜木護牆板氛圍 */
+        body {
+            font-family: 'Noto Serif TC', serif;
+            background-color: #2f2319;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(235, 214, 178, 0.14) 0%, rgba(47, 35, 25, 0.96) 70%),
+                repeating-linear-gradient(90deg, rgba(20, 12, 6, 0.18) 0px, rgba(20, 12, 6, 0.18) 2px, transparent 2px, transparent 58px),
+                linear-gradient(180deg, #4b3929 0%, #37281c 45%, #261b12 100%);
+            overscroll-behavior-y: contain;
+        }
+
+        .font-calligraphy {
+            font-family: 'Ma Shan Zheng', cursive, 'Noto Serif TC', serif;
+        }
+
+        /* 1950年代教室上方木雕校訓牌匾質感 */
+        .vintage-plaque {
+            background: linear-gradient(180deg, #4a2a14 0%, #2f190b 55%, #221107 100%);
+            border: 2px solid #b58947;
+            box-shadow:
+                0 6px 18px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 229, 176, 0.35),
+                inset 0 0 16px rgba(0, 0, 0, 0.45);
+        }
+
+        /* 寬幅老檜木黑板外框 (留大邊距供上下滑動頁面，避免誤觸黑板區) */
+        .cypress-frame {
+            background-color: #6b4322;
+            background-image:
+                repeating-linear-gradient(12deg, rgba(38, 20, 7, 0.12) 0px, rgba(38, 20, 7, 0.12) 2px, transparent 2px, transparent 9px),
+                linear-gradient(135deg, #8b5a2f 0%, #684020 35%, #533117 70%, #784b26 100%);
+            box-shadow:
+                0 18px 42px rgba(0, 0, 0, 0.65),
+                inset 0 2px 3px rgba(255, 222, 173, 0.35),
+                inset 0 -3px 6px rgba(22, 10, 2, 0.6);
+            border: 3px solid #3c220f;
+            touch-action: pan-y;
+        }
+
+        /* 1950年代經典老黑板霧面石板漆與淡淡板擦粉塵痕跡 */
+        .chalkboard-surface {
+            background-color: #192620;
+            background-image:
+                radial-gradient(ellipse at 25% 22%, rgba(255, 255, 255, 0.045) 0%, transparent 45%),
+                radial-gradient(ellipse at 74% 68%, rgba(255, 255, 255, 0.038) 0%, transparent 52%),
+                radial-gradient(ellipse at 50% 45%, rgba(220, 235, 225, 0.025) 0%, transparent 65%),
+                repeating-linear-gradient(110deg, rgba(255, 255, 255, 0.014) 0px, rgba(255, 255, 255, 0.014) 1px, transparent 1px, transparent 7px),
+                linear-gradient(180deg, #1d2b25 0%, #16221c 55%, #121c17 100%);
+            box-shadow:
+                inset 0 0 38px rgba(0, 0, 0, 0.72),
+                inset 0 2px 10px rgba(0, 0, 0, 0.55);
+        }
+
+        /* 僅在內層黑板書寫區鎖定觸控捲動，外圍檜木框可順暢滑動頁面 */
+        #canvas-container, #brush-canvas {
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* 黑板底部木質粉筆槽 */
+        .chalk-ledge {
+            background: linear-gradient(180deg, #8e5e32 0%, #5e391b 45%, #3d230e 100%);
+            border-top: 2px solid #b58352;
+            border-bottom: 3px solid #261407;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6);
+        }
+
+        /* 經典毛氈木柄黑板擦 */
+        .board-eraser {
+            background: linear-gradient(180deg, #c28e54 0%, #996733 58%, #2e2a27 58%, #47413d 100%);
+            border: 1.5px solid #422610;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+            transition: transform 0.14s ease, filter 0.15s ease;
+        }
+        .board-eraser:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+        .board-eraser:active {
+            transform: scale(0.95);
+        }
+
+        /* 懷舊暖金送出按鈕 */
+        .btn-vintage-gold {
+            background: linear-gradient(135deg, #fef08a 0%, #eab308 48%, #b45309 100%);
+            border: 1.5px solid #fef9c3;
+            box-shadow: 0 4px 16px rgba(202, 138, 4, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+        .btn-vintage-gold:hover {
+            filter: brightness(1.06);
+        }
+        .btn-vintage-gold:active {
+            transform: scale(0.97);
+        }
+
+        /* 擬真1950年代復古銅套粉筆浮動指標 */
+        #virtual-brush {
+            pointer-events: none;
+            will-change: transform, opacity;
+            transition: opacity 0.12s ease-out;
+            filter: drop-shadow(5px 9px 7px rgba(0, 0, 0, 0.55));
+        }
+
+        /* 擦黑板掃過粉塵動畫 */
+        @keyframes eraserSweep {
+            0% {
+                opacity: 0;
+                transform: translateY(-105%);
+            }
+            25% {
+                opacity: 0.72;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(105%);
+            }
+        }
+        .animate-eraser-sweep {
+            animation: eraserSweep 0.48s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        /* 典藏黑板照展開動畫 */
+        @keyframes revealBoard {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(-14px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .animate-reveal {
+            animation: revealBoard 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 紀念校印蓋章動畫 */
+        @keyframes stampDown {
+            0% {
+                opacity: 0;
+                transform: scale(2.1) rotate(-14deg);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(0.95) rotate(-5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(-5deg);
+            }
+        }
+        .animate-stamp {
+            animation: stampDown 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s both;
+        }
+    </style>
+</head>
+<body class="text-amber-50 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- 慶祝粒子特效畫布 (全螢幕覆蓋層，不阻擋點擊) -->
+    <canvas id="celebration-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- 自訂提示訊息 Toast (取代 alert) -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="bg-[#23170d]/95 border-2 border-amber-300/80 text-amber-100 px-5 py-2 rounded-full shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold tracking-wider whitespace-nowrap">
+            <span id="toast-icon">✨</span>
+            <span id="toast-text">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- 1950年代教室黑板上方木雕題額與頂部功能列 -->
+    <header class="w-full bg-[#24180f]/95 border-b-2 border-amber-700/50 px-3 sm:px-6 py-2 shadow-xl z-20">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- 左側：溪海七十校慶復古徽章與主題題額 -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-200 via-amber-500 to-amber-800 p-0.5 shadow-md flex-shrink-0">
+                    <div class="w-full h-full rounded-full bg-[#192620] flex flex-col items-center justify-center border border-amber-200/70">
+                        <span class="text-amber-200 font-black text-sm sm:text-base leading-none">70</span>
+                        <span class="text-amber-100/90 text-[8px] sm:text-[9px] tracking-tighter leading-none mt-0.5">溪海校慶</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <h1 class="text-base sm:text-xl font-black tracking-widest text-amber-100">
+                            溪海七十・展翼高飛
+                        </h1>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-900/70 border border-amber-500/40 text-[10px] text-amber-200 font-bold tracking-wider">
+                            1950年代懷舊教室黑板
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-amber-200/75 tracking-wide">
+                        民國四十六年創校・智慧e筆粉筆板書・指尖重溫兒時黑板祝福
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右側：板書回放與懷舊祝福牆 -->
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-replay" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow" title="一筆一筆重播粉筆板書過程">
+                    <span>🎬</span>
+                    <span>板書回放</span>
+                </button>
+                <button type="button" id="btn-toggle-wall" class="px-3 py-1.5 rounded-xl bg-[#192620] hover:bg-[#22352c] border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+                    <span>🏫</span>
+                    <span>祝福黑板牆</span>
+                    <span id="wall-count-badge" class="px-1.5 py-0.5 text-xs bg-amber-400 text-stone-950 rounded-full font-black">2</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要書寫工作區 -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-8 md:px-12 py-3 sm:py-4 flex flex-col items-center gap-3 pb-6">
+
+        <!-- 智慧e筆 × 1950年代粉筆板書工具列 -->
+        <div class="w-full bg-[#2a1d13]/92 backdrop-blur-sm border border-amber-700/55 rounded-2xl p-2 sm:p-2.5 shadow-xl flex flex-col gap-1.5">
+
+            <!-- 第一排：粉筆顏色 + 換新粉筆 + 粗細 + 板書筆鋒風格 -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                <!-- 1. 經典1950年代粉筆色盒 -->
+                <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1 bg-black/35 p-1 rounded-xl border border-amber-600/30">
+                        <button type="button" data-color="#f8fafc" data-name="純白粉筆" class="ink-btn active w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#f8fafc] border-2 border-amber-400 shadow flex items-center justify-center transition transform scale-105" title="純白粉筆">
+                            <span class="text-[10px] text-stone-800 font-black">白</span>
+                        </button>
+                        <button type="button" data-color="#fde047" data-name="鵝黃粉筆" class="ink-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#fde047] border border-white/25 shadow flex items-center justify-center transition hover:scale-105" title="鵝黃粉筆">
+                            <span class="text-[10px] text-stone-900 font-black">黃</span>
+                        </button>
+                        <button type="button" data-color="#fda4af" data-name="喜慶粉紅粉筆" class="ink-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#fda4af] border border-white/25 shadow flex items-center justify-center transition hover:scale-105" title="喜慶粉紅粉筆">
+                            <span class="text-[10px] text-rose-950 font-black">紅</span>
+                        </button>
+                        <button type="button" data-color="#7dd3fc" data-name="天藍粉筆" class="ink-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#7dd3fc] border border-white/25 shadow flex items-center justify-center transition hover:scale-105" title="天藍粉筆">
+                            <span class="text-[10px] text-sky-950 font-black">藍</span>
+                        </button>
+                    </div>
+                    <!-- 換新粉筆 (補滿粉量) -->
+                    <button type="button" id="btn-dip-ink" class="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-500/45 text-amber-100 text-xs font-bold flex items-center gap-1.5 transition shadow" title="更換飽滿新粉筆，色澤更清晰">
+                        <span id="ink-level-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>新粉筆</span>
+                    </button>
+                </div>
+
+                <!-- 2. 細膩筆鋒粗細 (細 / 中 / 粗) -->
+                <div class="flex items-center gap-1 bg-black/35 p-1 rounded-xl border border-amber-600/30">
+                    <button type="button" data-size="6" class="size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100/80 hover:bg-amber-500/20 transition">
+                        細字
+                    </button>
+                    <button type="button" data-size="9.5" class="size-btn active px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-stone-950 shadow transition">
+                        標準
+                    </button>
+                    <button type="button" data-size="14" class="size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100/80 hover:bg-amber-500/20 transition">
+                        粗字
+                    </button>
+                </div>
+
+                <!-- 3. 智慧e筆雙筆鋒：拙樸粉筆 (真實粉塵顆粒) vs 秀麗板書 -->
+                <div class="flex items-center gap-1 bg-black/35 p-1 rounded-xl border border-amber-600/30">
+                    <button type="button" data-style="rustic" class="style-btn active px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-stone-950 shadow transition" title="重現1950年代老黑板真實粉筆顆粒與飛白筆觸">
+                        粉筆質感
+                    </button>
+                    <button type="button" data-style="elegant" class="style-btn px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100/80 hover:bg-amber-500/20 transition" title="線條滑順飽滿，宛如老師工整板書">
+                        秀麗板書
+                    </button>
+                </div>
+            </div>
+
+            <!-- 第二排：美跡修順 + 溪海七十主題描帖 + 格線/復原/重新書寫 -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-amber-600/25">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <!-- 智慧e筆「美跡」修順 -->
+                    <button type="button" id="btn-meiji" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-stone-950 border border-amber-200 text-xs font-black flex items-center gap-1 shadow transition" title="智慧e筆「美跡」功能：抬筆瞬間自動修順線條、去除手抖">
+                        <span>✨</span>
+                        <span>美跡修順</span>
+                    </button>
+
+                    <!-- 主題描字範本 -->
+                    <select id="watermark-select" class="bg-[#192620] border border-amber-500/55 text-amber-100 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-amber-300">
+                        <option value="溪海七十展翼高飛" selected>主題字帖：溪海七十展翼高飛</option>
+                        <option value="溪海七十">描帖：溪海七十</option>
+                        <option value="展翼高飛">描帖：展翼高飛</option>
+                        <option value="七十風華">描帖：七十風華</option>
+                        <option value="桃李滿天下">描帖：桃李滿天下</option>
+                        <option value="作育英才">描帖：作育英才</option>
+                        <option value="百年樹人">描帖：百年樹人</option>
+                        <option value="春風化雨">描帖：春風化雨</option>
+                        <option value="">自由板書 (無字帖)</option>
+                        <option value="__custom__">✏️ 自訂祝福字句...</option>
+                    </select>
+                </div>
+
+                <!-- 右側操作：格線 / 復原 / 醒目「重新書寫」 -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-grid" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-100 text-xs font-bold hover:bg-amber-500/25 transition">
+                        格線：開
+                    </button>
+                    <button type="button" id="btn-undo" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-50 text-xs font-bold border border-white/15 transition">
+                        ↩ 復原
+                    </button>
+                    <button type="button" id="btn-clear" class="px-3 py-1.5 rounded-xl bg-rose-700/90 hover:bg-rose-600 text-amber-50 text-xs font-black border border-rose-300/60 shadow transition flex items-center gap-1" title="擦拭整面黑板並重新書寫">
+                        <span>🧽</span>
+                        <span>重新書寫</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 第三排：專業板書描字細部控制條 -->
+            <div id="trace-panel" class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-amber-600/25">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <!-- 自訂描字輸入 -->
+                    <input
+                        type="text"
+                        id="custom-trace-input"
+                        maxlength="8"
+                        placeholder="輸入1~8字"
+                        class="hidden w-28 sm:w-36 bg-black/45 border border-amber-400/60 rounded-lg px-2 py-1 text-xs text-amber-100 placeholder-amber-200/50 focus:outline-none focus:border-amber-300"
+                    >
+
+                    <!-- 描字樣式：雙鉤空心 / 淡彩實心 -->
+                    <div class="flex items-center gap-0.5 bg-black/35 p-0.5 rounded-lg border border-amber-600/30">
+                        <button type="button" data-trace-mode="hollow" class="trace-mode-btn active px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-800 text-amber-100 shadow transition" title="雙鉤空心粉筆輪廓，臨摹更工整">
+                            雙鉤描字
+                        </button>
+                        <button type="button" data-trace-mode="solid" class="trace-mode-btn px-2 py-1 rounded-md text-[11px] font-bold text-amber-100/75 hover:bg-amber-500/20 transition" title="淡色實心範字底稿">
+                            淡影實心
+                        </button>
+                    </div>
+
+                    <!-- 字體：行書板書 / 楷韻板書 -->
+                    <div class="flex items-center gap-0.5 bg-black/35 p-0.5 rounded-lg border border-amber-600/30">
+                        <button type="button" data-trace-font="brush" class="trace-font-btn active px-2 py-1 rounded-md text-[11px] font-bold bg-amber-400 text-stone-950 shadow transition">
+                            行書板書
+                        </button>
+                        <button type="button" data-trace-font="kai" class="trace-font-btn px-2 py-1 rounded-md text-[11px] font-bold text-amber-100/75 hover:bg-amber-500/20 transition">
+                            楷韻板書
+                        </button>
+                    </div>
+
+                    <!-- 5字以上可切換：傳統右起雙行 vs 單行特大 -->
+                    <button type="button" id="btn-layout-mode" class="px-2 py-1 rounded-lg bg-[#192620] hover:bg-[#23362d] border border-amber-400/45 text-amber-100 text-[11px] font-bold transition" title="切換直書雙行或單行特大字格">
+                        📐 直書雙行
+                    </button>
+
+                    <!-- 智慧磁吸美化開關 -->
+                    <button type="button" id="btn-trace-assist" class="px-2 py-1 rounded-lg bg-amber-600 text-amber-50 border border-amber-300/80 text-[11px] font-black flex items-center gap-1 shadow transition" title="開啟後，描寫時筆尖會柔和貼合字帖結構與粗細，提升美觀度">
+                        <span>🧲</span>
+                        <span>磁吸美化</span>
+                    </button>
+                </div>
+
+                <!-- 右側：底字明暗滑桿 + 檢視純跡 -->
+                <div class="flex items-center gap-2">
+                    <label for="trace-opacity-range" class="flex items-center gap-1 text-[11px] text-amber-200/90 font-bold">
+                        <span>底字明暗</span>
+                        <input type="range" id="trace-opacity-range" min="15" max="70" value="38" class="w-16 sm:w-20 accent-amber-400 cursor-pointer">
+                    </label>
+                    <button type="button" id="btn-peek-ink" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-100 text-[11px] font-bold transition" title="暫時隱藏底字，檢視純粉筆筆跡">
+                        👁️ 檢視純跡
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 中央 1950年代教室木框黑板主體 (寬幅老檜木護邊防誤觸，隨字帖自動調整大小) -->
+        <!-- ========================================== -->
+        <section class="w-full flex flex-col items-center py-1">
+            <!-- 黑板正上方：1950年代教室經典木雕題額 -->
+            <div class="vintage-plaque px-5 sm:px-8 py-1.5 sm:py-2 rounded-lg mb-2.5 flex items-center gap-3 select-none">
+                <span class="w-2 h-2 rounded-full bg-amber-400/80 shadow"></span>
+                <div class="text-center">
+                    <p class="text-sm sm:text-lg font-black tracking-[0.28em] text-amber-200 leading-tight">
+                        溪海七十・展翼高飛
+                    </p>
+                    <p class="text-[10px] text-amber-300/75 tracking-[0.2em] mt-0.5">
+                        民國四十六年 — 民國一一六年・七十週年校慶
+                    </p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-amber-400/80 shadow"></span>
+            </div>
+
+            <!-- 復古檜木框黑板主體 -->
+            <div class="w-full max-w-[440px] sm:max-w-[560px] md:max-w-[620px] flex flex-col items-center">
+                <!-- 寬幅老檜木黑板框 (左右留白寬大，滑動頁面時不誤觸黑板) -->
+                <div class="cypress-frame w-full rounded-t-xl px-6 py-5 sm:px-10 sm:py-7 relative flex flex-col items-center">
+                    <!-- 四角復古銅釘裝飾 -->
+                    <span class="absolute top-2.5 left-2.5 w-2.5 h-2.5 rounded-full bg-amber-700/90 border border-amber-300/40 shadow-inner pointer-events-none"></span>
+                    <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-amber-700/90 border border-amber-300/40 shadow-inner pointer-events-none"></span>
+                    <span class="absolute bottom-2.5 left-2.5 w-2.5 h-2.5 rounded-full bg-amber-700/90 border border-amber-300/40 shadow-inner pointer-events-none"></span>
+                    <span class="absolute bottom-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-amber-700/90 border border-amber-300/40 shadow-inner pointer-events-none"></span>
+
+                    <!-- 黑板內框頂部懷舊資訊列 (1950年代教室日期與值日生角落) -->
+                    <div class="w-full flex items-center justify-between gap-2 mb-2 px-1 text-[11px] sm:text-xs text-amber-100/90 font-bold select-none">
+                        <span class="tracking-wider">📅 校慶日・民國116年</span>
+                        <span id="scroll-size-badge" class="px-2 py-0.5 rounded bg-black/35 border border-amber-300/35 text-[10px] sm:text-xs text-amber-200">
+                            懷舊黑板・直書雙行8字
+                        </span>
+                    </div>
+
+                    <!-- 內層1950年代老黑板書寫畫布容器 (高度隨字帖字數自動放大) -->
+                    <div id="canvas-container" class="chalkboard-surface relative w-full rounded border-2 border-[#101814] cursor-crosshair" style="height: 620px;">
+                        <!-- 畫布裁切內層 (外層保留 overflow-visible 讓擬真粉筆筆桿自然伸展不被裁切) -->
+                        <div class="absolute inset-0 rounded-sm overflow-hidden">
+                            <!-- 1950年代黑板右上角微淡粉筆裝飾框 (值日生/校慶班級懷舊感，不影響描字) -->
+                            <div class="absolute top-2 left-2.5 pointer-events-none select-none z-0 opacity-40 text-[10px] sm:text-xs text-amber-50 font-serif tracking-widest border border-amber-50/40 px-1.5 py-0.5 rounded-sm">
+                                值日生：校友
+                            </div>
+
+                            <!-- 底層：黑板粉筆格線與專業描字帖 -->
+                            <canvas id="guide-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0 block"></canvas>
+
+                            <!-- 上層：即時粉筆板書筆跡畫布 -->
+                            <canvas id="brush-canvas" class="absolute inset-0 w-full h-full z-10 block"></canvas>
+
+                            <!-- 擦黑板粉塵掃過特效層 -->
+                            <div id="eraser-wipe-overlay" class="absolute inset-0 pointer-events-none z-25 opacity-0 bg-gradient-to-b from-transparent via-stone-200/35 to-transparent"></div>
+                        </div>
+
+                        <!-- 擬真1950年代復古銅套粉筆夾視覺指標 (手指碰觸黑板瞬間浮現) -->
+                        <div id="virtual-brush" class="absolute top-0 left-0 opacity-0 z-30 pointer-events-none">
+                            <svg width="140" height="210" viewBox="-30 -190 140 210" overflow="visible">
+                                <defs>
+                                    <!-- 復古黃銅粉筆夾漸層 -->
+                                    <linearGradient id="brass-holder" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#854d0e"/>
+                                        <stop offset="35%" stop-color="#facc15"/>
+                                        <stop offset="68%" stop-color="#ca8a04"/>
+                                        <stop offset="100%" stop-color="#713f12"/>
+                                    </linearGradient>
+                                    <!-- 懷舊木質尾柄 -->
+                                    <linearGradient id="vintage-wood-handle" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#451a03"/>
+                                        <stop offset="40%" stop-color="#92400e"/>
+                                        <stop offset="100%" stop-color="#3b1504"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- 筆身傾斜群組 (軸心在 (0,0) 即粉筆著點，向右上方自然傾斜不擋視線) -->
+                                <g id="brush-tilt-group" transform="rotate(28)">
+                                    <!-- 1. 粉筆前端 (顏色隨所選粉筆即時切換) -->
+                                    <path id="chalk-body-tip" d="M -3.4 -1.5 L -5.5 -40 L 5.5 -40 L 3.4 -1.5 C 2 0.8, -2 0.8, -3.4 -1.5 Z" fill="#f8fafc" stroke="rgba(0,0,0,0.22)" stroke-width="0.6"/>
+                                    <!-- 粉筆斜切磨損亮面 -->
+                                    <ellipse cx="0" cy="-1.2" rx="3.2" ry="1.4" fill="#ffffff" opacity="0.7"/>
+
+                                    <!-- 2. 1950年代復古金屬爪夾與防滑銅套 -->
+                                    <rect x="-6.6" y="-48" width="13.2" height="9" rx="1.4" fill="url(#brass-holder)" stroke="#5c3508" stroke-width="0.6"/>
+                                    <line x1="-2.2" y1="-48" x2="-2.2" y2="-39" stroke="#5c3508" stroke-width="0.8"/>
+                                    <line x1="2.2" y1="-48" x2="2.2" y2="-39" stroke="#5c3508" stroke-width="0.8"/>
+
+                                    <!-- 3. 黃銅筆管 -->
+                                    <rect x="-6.2" y="-128" width="12.4" height="80" rx="2" fill="url(#brass-holder)" stroke="#5c3508" stroke-width="0.6"/>
+                                    <!-- 推動滑環 -->
+                                    <rect x="-7.2" y="-76" width="14.4" height="8" rx="2" fill="#a16207" stroke="#fef08a" stroke-width="0.7"/>
+                                    <line x1="-6" y1="-98" x2="6" y2="-98" stroke="#fef08a" stroke-width="0.9" opacity="0.6"/>
+                                    <line x1="-6" y1="-102" x2="6" y2="-102" stroke="#713f12" stroke-width="0.9" opacity="0.6"/>
+
+                                    <!-- 4. 深紅木質尾端 -->
+                                    <rect x="-5.4" y="-168" width="10.8" height="40" rx="3" fill="url(#vintage-wood-handle)"/>
+                                    <circle cx="0" cy="-168" r="5" fill="url(#brass-holder)"/>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- 初始引導提示膠囊 (落筆後自動淡出) -->
+                        <div id="start-hint" class="absolute inset-x-0 top-2.5 flex justify-center pointer-events-none transition-opacity duration-500 z-20">
+                            <div class="bg-black/75 border border-amber-300/60 px-3 py-1 rounded-full text-center shadow-md mx-2">
+                                <p class="text-amber-100 text-[11px] font-bold tracking-wider">
+                                    ✏️ 請在黑板上用手指書寫・滑動兩側檜木框可上下捲動
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 黑板下緣護邊提示 -->
+                    <div class="w-full flex items-center justify-between gap-2 mt-2.5 px-1 text-[11px] text-amber-100/85 font-bold select-none">
+                        <span>↕ 滑動兩側檜木框可上下捲動</span>
+                        <span>點下方黑板擦可立即重新書寫 ↓</span>
+                    </div>
+                </div>
+
+                <!-- 1950年代經典木質粉筆槽 (放有可點擊的復古黑板擦與彩色粉筆) -->
+                <div class="chalk-ledge w-[104%] rounded-b-xl px-4 sm:px-7 py-2.5 flex items-center justify-between gap-3 relative z-10">
+                    <!-- 左側：斜放的懷舊粉筆 (視覺點綴，點擊可快速切換粉筆色) -->
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-quick-chalk="#f8fafc" class="quick-chalk w-10 h-2.5 rounded-sm bg-[#f8fafc] shadow hover:scale-110 transition transform -rotate-2" title="拿白粉筆"></button>
+                        <button type="button" data-quick-chalk="#fde047" class="quick-chalk w-9 h-2.5 rounded-sm bg-[#fde047] shadow hover:scale-110 transition transform rotate-2" title="拿鵝黃粉筆"></button>
+                        <button type="button" data-quick-chalk="#fda4af" class="quick-chalk w-8 h-2.5 rounded-sm bg-[#fda4af] shadow hover:scale-110 transition transform -rotate-1" title="拿粉紅粉筆"></button>
+                        <button type="button" data-quick-chalk="#7dd3fc" class="quick-chalk hidden sm:inline-block w-8 h-2.5 rounded-sm bg-[#7dd3fc] shadow hover:scale-110 transition transform rotate-1" title="拿天藍粉筆"></button>
+                    </div>
+
+                    <!-- 右側：可點擊的懷舊木柄毛氈黑板擦 (直接觸發重新書寫) -->
+                    <button type="button" id="btn-tray-eraser" class="board-eraser px-3.5 py-1.5 rounded-md flex items-center gap-1.5 text-amber-50 text-xs font-black tracking-wider cursor-pointer" title="點擊黑板擦，擦淨黑板重新書寫">
+                        <span>🧽</span>
+                        <span>黑板擦・重新書寫</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部常駐懸浮列：署名、校慶印記、復原、重新書寫與「呈獻祝福・立即展示」 -->
+    <footer class="sticky bottom-0 z-30 w-full bg-[#24180f]/95 backdrop-blur-md border-t-2 border-amber-700/60 px-3 sm:px-6 py-2 shadow-[0_-8px_24px_rgba(0,0,0,0.55)]">
+        <div class="max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-2">
+            <!-- 左側：祝福人署名 + 個人印章 -->
+            <div class="w-full lg:w-auto flex flex-row items-center gap-2 flex-1">
+                <div class="flex-1 flex items-center gap-1.5">
+                    <label for="signer-input" class="text-xs sm:text-sm font-bold text-amber-200 whitespace-nowrap">
+                        ✍️ 署名：
+                    </label>
+                    <input
+                        type="text"
+                        id="signer-input"
+                        maxlength="16"
+                        placeholder="例：第12屆校友 王小明"
+                        class="w-full bg-black/45 border border-amber-600/55 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm text-amber-50 placeholder-amber-200/40 focus:outline-none focus:border-amber-300"
+                    >
+                </div>
+                <div class="w-28 sm:w-40 flex items-center gap-1.5">
+                    <label for="seal-input" class="text-xs sm:text-sm font-bold text-amber-200 whitespace-nowrap">
+                        🔖 印章：
+                    </label>
+                    <input
+                        type="text"
+                        id="seal-input"
+                        maxlength="4"
+                        placeholder="2-4字"
+                        class="w-full bg-black/45 border border-amber-600/55 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm text-amber-50 placeholder-amber-200/40 focus:outline-none focus:border-amber-300"
+                    >
+                </div>
+            </div>
+
+            <!-- 右側：快速復原 + 重新書寫 + 立即展示祝福 -->
+            <div class="w-full lg:w-auto flex items-center gap-1.5 sm:gap-2">
+                <button type="button" id="btn-quick-undo" class="px-2.5 sm:px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-500/40 text-amber-100 text-xs sm:text-sm font-bold whitespace-nowrap transition" title="復原上一筆">
+                    ↩ 復原
+                </button>
+                <button type="button" id="btn-quick-clear" class="px-2.5 sm:px-3 py-2.5 rounded-xl bg-rose-800/90 hover:bg-rose-700 border border-rose-300/50 text-amber-50 text-xs sm:text-sm font-black whitespace-nowrap transition flex items-center gap-1" title="擦拭黑板重新書寫">
+                    <span>🧽</span>
+                    <span>重新書寫</span>
+                </button>
+                <button type="button" id="btn-present" class="flex-1 lg:flex-initial btn-vintage-gold text-stone-950 font-black text-xs sm:text-base px-4 sm:px-6 py-2.5 rounded-xl tracking-wider flex items-center justify-center gap-1.5 cursor-pointer flex-shrink-0">
+                    <span>📸</span>
+                    <span>呈獻祝福・立即展示</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 模態視窗 1：1950年代黑板墨寶「立即呈現」典禮舞台 -->
+    <!-- ========================================== -->
+    <div id="presentation-modal" class="fixed inset-0 z-40 bg-black/85 backdrop-blur-md hidden flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div class="w-full max-w-2xl flex flex-col items-center my-auto">
+
+            <!-- 舞台上方慶賀標語 -->
+            <div class="text-center mb-3">
+                <span class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-200 text-xs sm:text-sm font-bold tracking-widest mb-1">
+                    🔔 下課鐘響・祝福留影 🔔
+                </span>
+                <h2 class="text-xl sm:text-3xl font-black text-amber-100 tracking-wider">
+                    溪海七十・展翼高飛 懷舊黑板典藏
+                </h2>
+            </div>
+
+            <!-- 裝裱完成的懷舊黑板預覽圖容器 -->
+            <div id="scroll-showcase" class="w-auto max-w-full bg-gradient-to-b from-[#784b26] via-[#4a2a14] to-[#2c1709] p-2 sm:p-3 rounded-2xl border-2 border-amber-400/80 shadow-[0_0_50px_rgba(234,179,8,0.35)] animate-reveal">
+                <div class="relative rounded-xl overflow-hidden bg-[#192620] flex items-center justify-center">
+                    <!-- 最終合成的高解析度懷舊教室黑板留影 -->
+                    <img id="presented-image" src="" alt="溪海七十展翼高飛黑板祝福" class="w-auto max-w-full h-auto max-h-[56dvh] object-contain block mx-auto">
+
+                    <!-- 動態蓋章視覺強化標籤 -->
+                    <div class="absolute bottom-3 right-3 pointer-events-none animate-stamp">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 border-2 border-red-600 bg-red-700/20 rounded-md flex items-center justify-center p-0.5 shadow-sm">
+                            <div class="w-full h-full border border-red-500 flex flex-col items-center justify-center text-red-400 font-black text-[10px] sm:text-xs leading-tight tracking-tighter">
+                                <span>溪海</span>
+                                <span>七十</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按鈕列 (含一鍵「重新書寫」) -->
+            <div class="w-full mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <button type="button" id="btn-modal-replay" class="px-2.5 py-2.5 rounded-xl bg-amber-900/90 hover:bg-amber-800 border border-amber-400/60 text-amber-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition shadow-lg">
+                    <span>🎬</span>
+                    <span>重播板書</span>
+                </button>
+                <button type="button" id="btn-download-card" class="px-2.5 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 border border-amber-400/55 text-amber-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition shadow-lg">
+                    <span>📥</span>
+                    <span>下載留念</span>
+                </button>
+                <button type="button" id="btn-post-wall" class="btn-vintage-gold text-stone-950 font-black text-xs sm:text-sm px-2.5 py-2.5 rounded-xl flex items-center justify-center gap-1 shadow-lg">
+                    <span>🏫</span>
+                    <span>貼祝福牆</span>
+                </button>
+                <button type="button" id="btn-modal-rewrite" class="px-2.5 py-2.5 rounded-xl bg-rose-800 hover:bg-rose-700 border border-rose-300/60 text-amber-50 font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition shadow-lg">
+                    <span>🧽</span>
+                    <span>重新書寫</span>
+                </button>
+                <button type="button" id="btn-close-present" class="col-span-2 sm:col-span-1 px-2.5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-500 text-stone-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition">
+                    <span>✍️</span>
+                    <span>繼續修改</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 模態視窗 2：溪海七十懷舊黑板祝福牆 -->
+    <!-- ========================================== -->
+    <div id="wall-modal" class="fixed inset-0 z-40 bg-[#231810]/96 backdrop-blur-md hidden flex-col">
+        <!-- 祝福牆頂部 -->
+        <div class="border-b-2 border-amber-700/50 px-4 sm:px-8 py-4 flex items-center justify-between bg-black/35">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl sm:text-3xl">🏫</span>
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-black text-amber-200 tracking-wider">溪海七十・懷舊黑板祝福牆</h2>
+                    <p class="text-xs text-amber-200/75">匯聚歷屆溪海校友、師長與在校學子的親筆粉筆祝福</p>
+                </div>
+            </div>
+            <button type="button" id="btn-close-wall" class="px-4 py-2 rounded-xl bg-amber-400 text-stone-950 font-black text-sm hover:bg-amber-300 transition shadow">
+                ✕ 返回黑板
+            </button>
+        </div>
+
+        <!-- 祝福牆網格展示區 -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+            <div id="wall-grid" class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- 祝福卡片將由 JavaScript 動態渲染於此 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 溪海七十・展翼高飛 — 1950年代懷舊教室黑板智慧e筆引擎
+         * 核心功能：
+         * 1. 重現1950年代木造教室老黑板、復古檜木框防誤觸護邊與木質粉筆槽黑板擦
+         * 2. 真實粉筆板書筆鋒動力學（顆粒飛白粉塵、速度粗細變化、起筆頓點與收筆出鋒）
+         * 3. 智慧e筆核心功能：「美跡」修順、雙筆鋒質感、板書回放、描字磁吸美化
+         * 4. 多入口一鍵「重新書寫」（附擦黑板粉塵動畫，且復原鍵可救回誤擦筆跡）
+         * 5. 立即合成高解析度「1950年代黑板紀念照」，含雙印章、下載與數位祝福牆
+         */
+        function initBlackboardApp() {
+            // === DOM 元素取得 ===
+            const container = document.getElementById('canvas-container');
+            const guideCanvas = document.getElementById('guide-canvas');
+            const brushCanvas = document.getElementById('brush-canvas');
+            const celebrationCanvas = document.getElementById('celebration-canvas');
+            const startHint = document.getElementById('start-hint');
+            const eraserWipeOverlay = document.getElementById('eraser-wipe-overlay');
+
+            if (!container || !guideCanvas || !brushCanvas) return;
+
+            const guideCtx = guideCanvas.getContext('2d');
+            const ctx = brushCanvas.getContext('2d');
+            const confettiCtx = celebrationCanvas.getContext('2d');
+
+            // 擬真復古粉筆夾視覺元件
+            const virtualBrush = document.getElementById('virtual-brush');
+            const brushTiltGroup = document.getElementById('brush-tilt-group');
+            const chalkBodyTip = document.getElementById('chalk-body-tip');
+
+            // Toast 提示元件
+            const toastBox = document.getElementById('toast-box');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastText = document.getElementById('toast-text');
+            let toastTimer = null;
+
+            // 工具列控制項
+            const inkBtns = document.querySelectorAll('.ink-btn');
+            const quickChalkBtns = document.querySelectorAll('.quick-chalk');
+            const sizeBtns = document.querySelectorAll('.size-btn');
+            const styleBtns = document.querySelectorAll('.style-btn');
+            const btnDipInk = document.getElementById('btn-dip-ink');
+            const inkLevelDot = document.getElementById('ink-level-dot');
+            const btnMeiji = document.getElementById('btn-meiji');
+            const watermarkSelect = document.getElementById('watermark-select');
+            const tracePanel = document.getElementById('trace-panel');
+            const customTraceInput = document.getElementById('custom-trace-input');
+            const traceModeBtns = document.querySelectorAll('.trace-mode-btn');
+            const traceFontBtns = document.querySelectorAll('.trace-font-btn');
+            const btnLayoutMode = document.getElementById('btn-layout-mode');
+            const btnTraceAssist = document.getElementById('btn-trace-assist');
+            const traceOpacityRange = document.getElementById('trace-opacity-range');
+            const btnPeekInk = document.getElementById('btn-peek-ink');
+            const btnGrid = document.getElementById('btn-grid');
+            const btnUndo = document.getElementById('btn-undo');
+            const btnQuickUndo = document.getElementById('btn-quick-undo');
+            const btnClear = document.getElementById('btn-clear');
+            const btnQuickClear = document.getElementById('btn-quick-clear');
+            const btnTrayEraser = document.getElementById('btn-tray-eraser');
+            const btnReplay = document.getElementById('btn-replay');
+            const scrollSizeBadge = document.getElementById('scroll-size-badge');
+
+            // 署名、印章與呈現控制項
+            const signerInput = document.getElementById('signer-input');
+            const sealInput = document.getElementById('seal-input');
+            const btnPresent = document.getElementById('btn-present');
+
+            // 模態視窗與祝福牆控制項
+            const presentationModal = document.getElementById('presentation-modal');
+            const presentedImage = document.getElementById('presented-image');
+            const scrollShowcase = document.getElementById('scroll-showcase');
+            const btnModalReplay = document.getElementById('btn-modal-replay');
+            const btnDownloadCard = document.getElementById('btn-download-card');
+            const btnPostWall = document.getElementById('btn-post-wall');
+            const btnModalRewrite = document.getElementById('btn-modal-rewrite');
+            const btnClosePresent = document.getElementById('btn-close-present');
+
+            const wallModal = document.getElementById('wall-modal');
+            const btnToggleWall = document.getElementById('btn-toggle-wall');
+            const btnCloseWall = document.getElementById('btn-close-wall');
+            const wallGrid = document.getElementById('wall-grid');
+            const wallCountBadge = document.getElementById('wall-count-badge');
+
+            // === 核心繪圖狀態 ===
+            const state = {
+                isDrawing: false,
+                isReplaying: false,
+                inkColor: '#f8fafc',             // 預設純白粉筆
+                baseRadius: 9.5,                 // 預設標準板書粗細
+                brushStyle: 'rustic',            // 'rustic' 1950粉筆質感 | 'elegant' 秀麗板書
+                meijiEnabled: true,              // 智慧e筆「美跡」修順
+                inkMoisture: 1.0,                // 粉筆飽滿度 (0.35 ~ 1.0)
+                showGrid: true,
+                watermarkText: '溪海七十展翼高飛', // 預設校慶主題字帖
+                layoutMode: 'double',            // 5字以上：'double' 傳統右起雙行 | 'single' 單行特大
+                traceMode: 'hollow',             // 'hollow' 雙鉤描字 | 'solid' 淡影實心
+                traceFont: 'brush',              // 'brush' 行書板書 | 'kai' 楷韻板書
+                traceOpacity: 0.38,              // 底字明暗 (0.15 ~ 0.70)
+                traceAssistEnabled: true,        // 智慧磁吸美化
+                peekPureInk: false,              // 暫時隱藏底字檢視純粉筆跡
+                strokes: [],                     // 完整筆畫紀錄
+                clearedBackup: null,             // 誤按「重新書寫」時可透過「復原」一鍵救回
+                currentStrokeObj: null,
+                lastPoint: null,
+                lastMidPoint: null,
+                lastVelocity: 0,
+                currentRadius: 9.5,
+                lastPresentedDataUrl: '',
+                replayTimerId: null
+            };
+
+            // 預設懷舊祝福黑板牆典藏示範
+            const WALL_STORAGE_KEY = 'hhes_70_blackboard_wall_v2';
+            const sampleWallItems = [
+                { signer: '溪海母校校長室', time: '七十週年開幕板書', text: '溪海七十展翼高飛', chalkColor: '#fde047', imageUrl: '' },
+                { signer: '民國46年首屆校友會', time: '懷舊同窗齊賀', text: '展翼高飛', chalkColor: '#f8fafc', imageUrl: '' }
+            ];
+            let wallItems = sampleWallItems;
+            try {
+                const savedWall = JSON.parse(localStorage.getItem(WALL_STORAGE_KEY) || 'null');
+                if (Array.isArray(savedWall)) wallItems = savedWall.slice(0, 12);
+            } catch (_) { wallItems = sampleWallItems; }
+
+            // 離屏描字遮罩畫布 (供零延遲磁吸美化即時查詢)
+            const traceMaskCanvas = document.createElement('canvas');
+            const traceMaskCtx = traceMaskCanvas.getContext('2d', { willReadFrequently: true });
+            let traceMaskPixels = null;
+            let traceMaskW = 0;
+            let traceMaskH = 0;
+
+            // === 自訂提示訊息 Toast ===
+            function showToast(message, icon = '✨') {
+                toastIcon.textContent = icon;
+                toastText.textContent = message;
+                toastBox.classList.remove('opacity-0', '-translate-y-2');
+                toastBox.classList.add('opacity-100', 'translate-y-0');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBox.classList.remove('opacity-100', 'translate-y-0');
+                    toastBox.classList.add('opacity-0', '-translate-y-2');
+                }, 2300);
+            }
+
+            // === 更新粉筆飽滿度指示燈 ===
+            function updateInkIndicator() {
+                if (state.inkMoisture > 0.68) {
+                    inkLevelDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                } else if (state.inkMoisture > 0.45) {
+                    inkLevelDot.className = 'w-2 h-2 rounded-full bg-amber-300';
+                } else {
+                    inkLevelDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse';
+                }
+            }
+
+            // === 更新擬真復古粉筆位置與傾角 ===
+            function updateVirtualBrush(x, y, visible, vx = 0, pressureScale = 1) {
+                if (!virtualBrush) return;
+                if (!visible) {
+                    virtualBrush.style.opacity = '0';
+                    return;
+                }
+                virtualBrush.style.opacity = '1';
+                virtualBrush.style.transform = `translate3d(${(x - 30).toFixed(1)}px, ${(y - 190).toFixed(1)}px, 0)`;
+
+                const dynamicTilt = Math.max(14, Math.min(42, 28 + vx * 6));
+                const scaleX = Math.max(0.86, Math.min(1.16, 0.94 + pressureScale * 0.1));
+                brushTiltGroup.setAttribute('transform', `rotate(${dynamicTilt.toFixed(1)}) scale(${scaleX.toFixed(2)}, 1)`);
+            }
+
+            // === 懷舊校園鐘聲 × 慶祝五聲樂音 (純 Web Audio API) ===
+            function playSchoolBellChime() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const audioCtx = new AudioCtx();
+                    // 經典西敏寺校園鐘聲懷舊旋律 (E5 - C5 - D5 - G4, G4 - D5 - E5 - C5)
+                    const notes = [
+                        { f: 659.25, t: 0.0, d: 0.42 },
+                        { f: 523.25, t: 0.22, d: 0.42 },
+                        { f: 587.33, t: 0.44, d: 0.42 },
+                        { f: 392.00, t: 0.66, d: 0.65 },
+                        { f: 783.99, t: 1.05, d: 0.55 }
+                    ];
+                    const now = audioCtx.currentTime;
+                    notes.forEach((n) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(n.f, now + n.t);
+                        gain.gain.setValueAtTime(0.001, now + n.t);
+                        gain.gain.exponentialRampToValueAtTime(0.11, now + n.t + 0.025);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + n.t);
+                        osc.stop(now + n.t + n.d + 0.05);
+                    });
+                } catch (_) {
+                    // 若瀏覽器限制自動播放音訊則靜默略過
+                }
+            }
+
+            // === 喜慶暖金彩帶與粉筆星光特效 ===
+            function launchConfetti() {
+                celebrationCanvas.width = window.innerWidth;
+                celebrationCanvas.height = window.innerHeight;
+                const colors = ['#fef08a', '#facc15', '#f8fafc', '#fda4af', '#7dd3fc', '#fbbf24'];
+                const particles = [];
+
+                for (let i = 0; i < 95; i++) {
+                    particles.push({
+                        x: celebrationCanvas.width * (0.15 + Math.random() * 0.7),
+                        y: celebrationCanvas.height * (0.15 + Math.random() * 0.3),
+                        vx: (Math.random() - 0.5) * 11,
+                        vy: -Math.random() * 10 - 3,
+                        size: 5 + Math.random() * 6,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rotation: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 0.25,
+                        life: 1
+                    });
+                }
+
+                function animateConfetti() {
+                    confettiCtx.clearRect(0, 0, celebrationCanvas.width, celebrationCanvas.height);
+                    let alive = false;
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.27;
+                        p.vx *= 0.99;
+                        p.rotation += p.vRot;
+                        p.life -= 0.012;
+
+                        if (p.life > 0 && p.y < celebrationCanvas.height + 30) {
+                            alive = true;
+                            confettiCtx.save();
+                            confettiCtx.globalAlpha = Math.max(0, p.life);
+                            confettiCtx.translate(p.x, p.y);
+                            confettiCtx.rotate(p.rotation);
+                            confettiCtx.fillStyle = p.color;
+                            confettiCtx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+                            confettiCtx.restore();
+                        }
+                    }
+                    if (alive) {
+                        requestAnimationFrame(animateConfetti);
+                    } else {
+                        confettiCtx.clearRect(0, 0, celebrationCanvas.width, celebrationCanvas.height);
+                    }
+                }
+
+                requestAnimationFrame(animateConfetti);
+            }
+
+            // === 計算黑板直書排版幾何參數 (支援「傳統右起雙行」與「單行特大」) ===
+            function getBlackboardMetrics(innerWidth, text) {
+                const chars = Array.from((text || '').trim());
+                const count = chars.length;
+                const safeW = Math.max(200, innerWidth);
+                const padX = Math.max(14, Math.round(safeW * 0.06));
+                const availW = Math.max(150, safeW - padX * 2);
+
+                if (count === 0) {
+                    const freeHeight = Math.max(500, Math.round(safeW * 1.35));
+                    return {
+                        chars: [],
+                        count: 0,
+                        cols: 1,
+                        rowsPerCol: 0,
+                        cellSize: Math.min(availW, 220),
+                        rowGap: 14,
+                        colGap: 18,
+                        padTop: 38,
+                        padBottom: 28,
+                        targetHeight: freeHeight
+                    };
+                }
+
+                const useDouble = count >= 5 && state.layoutMode === 'double';
+                const cols = useDouble ? 2 : 1;
+                const rowsPerCol = useDouble ? Math.ceil(count / 2) : count;
+                const colGap = useDouble ? Math.max(14, Math.round(safeW * 0.055)) : 0;
+
+                const maxCellW = useDouble
+                    ? Math.floor((availW - colGap) / 2)
+                    : Math.floor(availW);
+                const cellSize = Math.max(76, Math.min(maxCellW, useDouble ? 205 : 245));
+                const rowGap = Math.max(10, Math.round(cellSize * 0.085));
+                const padTop = Math.max(40, Math.round(cellSize * 0.24));
+                const padBottom = Math.max(28, Math.round(cellSize * 0.16));
+                const targetHeight = Math.round(padTop + padBottom + rowsPerCol * cellSize + (rowsPerCol - 1) * rowGap);
+
+                return { chars, count, cols, rowsPerCol, cellSize, rowGap, colGap, padTop, padBottom, targetHeight };
+            }
+
+            // === 依字帖與排版自動調整黑板高度 ===
+            function updateScrollHeight() {
+                const rect = container.getBoundingClientRect();
+                const w = Math.floor(rect.width);
+                if (w <= 0) return;
+
+                const m = getBlackboardMetrics(w, state.watermarkText);
+                const newHeightPx = `${m.targetHeight}px`;
+                if (container.style.height !== newHeightPx) {
+                    container.style.height = newHeightPx;
+                }
+
+                // 僅在字數 >= 5 時顯示雙行/單行切換鈕
+                if (btnLayoutMode) {
+                    const canToggleLayout = m.count >= 5;
+                    btnLayoutMode.classList.toggle('hidden', !canToggleLayout);
+                    btnLayoutMode.textContent = state.layoutMode === 'double' ? '📐 直書雙行' : '📏 單行特大';
+                }
+
+                if (scrollSizeBadge) {
+                    if (m.count === 0) {
+                        scrollSizeBadge.textContent = '懷舊黑板・自由板書';
+                    } else if (m.cols === 2) {
+                        scrollSizeBadge.textContent = `懷舊黑板・直書雙行${m.count}字`;
+                    } else {
+                        scrollSizeBadge.textContent = `懷舊黑板・單行放大${m.count}字`;
+                    }
+                }
+            }
+
+            // === 計算每個字格座標 (傳統中式直書：雙行時右行在前、左行在後) ===
+            function getTraceLayout(w, h, text) {
+                const chars = Array.from(text.trim());
+                const count = chars.length;
+                if (count === 0) return null;
+
+                const m = getBlackboardMetrics(w, text);
+                const availH = Math.max(120, h - m.padTop - m.padBottom);
+                const maxCellByH = (availH - m.rowGap * (m.rowsPerCol - 1)) / m.rowsPerCol;
+                const cellSize = Math.max(58, Math.min(m.cellSize, maxCellByH));
+                const rowGap = Math.max(6, Math.round(cellSize * 0.085));
+                const colGap = m.cols === 2 ? Math.max(12, Math.round(cellSize * 0.14)) : 0;
+
+                const totalW = m.cols * cellSize + (m.cols - 1) * colGap;
+                const totalH = m.rowsPerCol * cellSize + (m.rowsPerCol - 1) * rowGap;
+                const startX = (w - totalW) / 2;
+                const startY = m.padTop + Math.max(0, (availH - totalH) / 2);
+
+                const fontSize = Math.round(cellSize * (state.traceFont === 'brush' ? 0.85 : 0.77));
+                const fontFamily = state.traceFont === 'brush'
+                    ? '"Ma Shan Zheng", "Noto Serif TC", serif'
+                    : '"LXGW WenKai TC", "Noto Serif TC", serif';
+                const fontWeight = state.traceFont === 'brush' ? '400' : '700';
+
+                const cells = chars.map((ch, idx) => {
+                    if (m.cols === 2) {
+                        const colFromRight = Math.floor(idx / m.rowsPerCol); // 0 = 右行, 1 = 左行
+                        const row = idx % m.rowsPerCol;
+                        const x = colFromRight === 0
+                            ? startX + cellSize + colGap
+                            : startX;
+                        const y = startY + row * (cellSize + rowGap);
+                        return { ch, x, y, size: cellSize };
+                    } else {
+                        const x = startX;
+                        const y = startY + idx * (cellSize + rowGap);
+                        return { ch, x, y, size: cellSize };
+                    }
+                });
+
+                return { cells, fontSize, fontFamily, fontWeight };
+            }
+
+            // === 建立離屏描字像素遮罩 (供智慧磁吸美化查詢) ===
+            function buildTraceMask() {
+                const rect = container.getBoundingClientRect();
+                const w = Math.floor(rect.width);
+                const h = Math.floor(rect.height);
+                if (w <= 0 || h <= 0 || !state.watermarkText.trim()) {
+                    traceMaskPixels = null;
+                    traceMaskW = 0;
+                    traceMaskH = 0;
+                    return;
+                }
+
+                traceMaskCanvas.width = w;
+                traceMaskCanvas.height = h;
+                traceMaskW = w;
+                traceMaskH = h;
+                traceMaskCtx.clearRect(0, 0, w, h);
+
+                const layout = getTraceLayout(w, h, state.watermarkText);
+                if (!layout) {
+                    traceMaskPixels = null;
+                    return;
+                }
+
+                traceMaskCtx.save();
+                traceMaskCtx.font = `${layout.fontWeight} ${layout.fontSize}px ${layout.fontFamily}`;
+                traceMaskCtx.fillStyle = '#000000';
+                traceMaskCtx.textAlign = 'center';
+                traceMaskCtx.textBaseline = 'middle';
+
+                layout.cells.forEach((cell) => {
+                    const cx = cell.x + cell.size / 2;
+                    const cy = cell.y + cell.size / 2 + layout.fontSize * 0.03;
+                    traceMaskCtx.fillText(cell.ch, cx, cy);
+                });
+                traceMaskCtx.restore();
+
+                try {
+                    traceMaskPixels = traceMaskCtx.getImageData(0, 0, w, h).data;
+                } catch (_) {
+                    traceMaskPixels = null;
+                }
+            }
+
+            // === 智慧描字磁吸美化引擎 ===
+            function isTraceInkAt(ix, iy) {
+                if (!traceMaskPixels || ix < 0 || iy < 0 || ix >= traceMaskW || iy >= traceMaskH) return false;
+                return traceMaskPixels[(iy * traceMaskW + ix) * 4 + 3] > 85;
+            }
+
+            function applyTraceAssist(x, y, suggestedRadius) {
+                if (!state.traceAssistEnabled || !state.watermarkText.trim() || !traceMaskPixels || state.peekPureInk) {
+                    return { x, y, radius: suggestedRadius };
+                }
+
+                const ix = Math.round(x);
+                const iy = Math.round(y);
+                const onInk = isTraceInkAt(ix, iy);
+
+                if (onInk) {
+                    const maxScan = 22;
+                    let left = 0, right = 0, up = 0, down = 0;
+                    while (left < maxScan && isTraceInkAt(ix - left - 1, iy)) left += 2;
+                    while (right < maxScan && isTraceInkAt(ix + right + 1, iy)) right += 2;
+                    while (up < maxScan && isTraceInkAt(ix, iy - up - 1)) up += 2;
+                    while (down < maxScan && isTraceInkAt(ix, iy + down + 1)) down += 2;
+
+                    const spanH = left + right + 1;
+                    const spanV = up + down + 1;
+                    const localHalfWidth = Math.min(spanH, spanV) * 0.52;
+
+                    let adjX = x;
+                    let adjY = y;
+                    if (spanH < spanV * 1.4) adjX += ((right - left) * 0.5) * 0.14;
+                    if (spanV < spanH * 1.4) adjY += ((down - up) * 0.5) * 0.14;
+
+                    const clampedLocal = Math.max(state.baseRadius * 0.42, Math.min(state.baseRadius * 1.32, localHalfWidth));
+                    const adjRadius = suggestedRadius * 0.68 + clampedLocal * 0.32;
+                    return { x: adjX, y: adjY, radius: adjRadius };
+                }
+
+                // 略微偏出字帖輪廓時柔和磁吸回歸
+                const dirs = [
+                    [1, 0], [-1, 0], [0, 1], [0, -1],
+                    [0.707, 0.707], [-0.707, 0.707], [0.707, -0.707], [-0.707, -0.707]
+                ];
+                const radii = [4, 8, 12, 16];
+                for (let rIdx = 0; rIdx < radii.length; rIdx++) {
+                    const dist = radii[rIdx];
+                    let sumDx = 0, sumDy = 0, hits = 0;
+                    for (let d = 0; d < dirs.length; d++) {
+                        const sx = Math.round(x + dirs[d][0] * dist);
+                        const sy = Math.round(y + dirs[d][1] * dist);
+                        if (isTraceInkAt(sx, sy)) {
+                            sumDx += dirs[d][0] * dist;
+                            sumDy += dirs[d][1] * dist;
+                            hits++;
+                        }
+                    }
+                    if (hits > 0) {
+                        const pullStrength = 0.4 - rIdx * 0.06;
+                        return {
+                            x: x + (sumDx / hits) * pullStrength,
+                            y: y + (sumDy / hits) * pullStrength,
+                            radius: suggestedRadius * 0.85
+                        };
+                    }
+                }
+
+                return { x, y, radius: suggestedRadius };
+            }
+
+            // === 繪製底層黑板淡粉筆米字格與專業描字帖 ===
+            function drawGuideLayer() {
+                const rect = container.getBoundingClientRect();
+                const w = rect.width;
+                const h = rect.height;
+                guideCtx.clearRect(0, 0, w, h);
+
+                if (state.peekPureInk) return;
+
+                const hasTrace = state.watermarkText.trim().length > 0;
+                const layout = hasTrace ? getTraceLayout(w, h, state.watermarkText) : null;
+
+                // 1. 懷舊黑板淡粉筆米字輔助格線
+                if (state.showGrid) {
+                    guideCtx.save();
+                    if (layout) {
+                        layout.cells.forEach((cell) => {
+                            const { x, y, size: s } = cell;
+
+                            guideCtx.setLineDash([]);
+                            guideCtx.strokeStyle = 'rgba(248, 250, 252, 0.22)';
+                            guideCtx.lineWidth = 1.25;
+                            guideCtx.strokeRect(x, y, s, s);
+
+                            guideCtx.setLineDash([4, 5]);
+                            guideCtx.strokeStyle = 'rgba(248, 250, 252, 0.12)';
+                            guideCtx.lineWidth = 1;
+                            guideCtx.beginPath();
+                            guideCtx.moveTo(x, y + s / 2);
+                            guideCtx.lineTo(x + s, y + s / 2);
+                            guideCtx.moveTo(x + s / 2, y);
+                            guideCtx.lineTo(x + s / 2, y + s);
+                            guideCtx.moveTo(x, y);
+                            guideCtx.lineTo(x + s, y + s);
+                            guideCtx.moveTo(x + s, y);
+                            guideCtx.lineTo(x, y + s);
+                            guideCtx.stroke();
+                        });
+                    } else {
+                        // 自由板書模式：經典黑板教學九宮參考虛線
+                        guideCtx.strokeStyle = 'rgba(248, 250, 252, 0.14)';
+                        guideCtx.lineWidth = 1;
+                        guideCtx.setLineDash([5, 6]);
+                        guideCtx.beginPath();
+                        guideCtx.moveTo(w / 2, 0);
+                        guideCtx.lineTo(w / 2, h);
+                        const step = Math.max(110, Math.round(w * 0.45));
+                        for (let gy = step; gy < h; gy += step) {
+                            guideCtx.moveTo(0, gy);
+                            guideCtx.lineTo(w, gy);
+                        }
+                        guideCtx.stroke();
+                    }
+                    guideCtx.restore();
+                }
+
+                // 2. 黑板描字底稿 (雙鉤淡黃粉筆線 / 淡影實心粉筆字)
+                if (layout) {
+                    guideCtx.save();
+                    guideCtx.font = `${layout.fontWeight} ${layout.fontSize}px ${layout.fontFamily}`;
+                    guideCtx.textAlign = 'center';
+                    guideCtx.textBaseline = 'middle';
+                    guideCtx.lineJoin = 'round';
+                    guideCtx.lineCap = 'round';
+
+                    const alpha = state.traceOpacity;
+                    layout.cells.forEach((cell) => {
+                        const cx = cell.x + cell.size / 2;
+                        const cy = cell.y + cell.size / 2 + layout.fontSize * 0.03;
+
+                        if (state.traceMode === 'hollow') {
+                            // 雙鉤空心粉筆輪廓：在深墨綠石板底色上清晰優雅
+                            guideCtx.fillStyle = `rgba(254, 243, 199, ${(alpha * 0.16).toFixed(3)})`;
+                            guideCtx.fillText(cell.ch, cx, cy);
+                            guideCtx.strokeStyle = `rgba(254, 240, 138, ${Math.min(0.82, alpha * 1.45).toFixed(3)})`;
+                            guideCtx.lineWidth = Math.max(1.3, layout.fontSize * 0.017);
+                            guideCtx.strokeText(cell.ch, cx, cy);
+                        } else {
+                            // 淡影實心粉筆字帖
+                            guideCtx.fillStyle = `rgba(248, 250, 252, ${(alpha * 0.72).toFixed(3)})`;
+                            guideCtx.fillText(cell.ch, cx, cy);
+                        }
+                    });
+                    guideCtx.restore();
+                }
+            }
+
+            // === 單一粉筆板書觸點渲染 (重現1950年代粉筆顆粒與飛白) ===
+            function renderBrushStamp(targetCtx, pt, color, style) {
+                const { x, y, radius, speedRatio, angle, moisture } = pt;
+                targetCtx.save();
+                targetCtx.fillStyle = color;
+
+                const alpha = Math.max(0.72, Math.min(0.98, 0.68 + moisture * 0.3));
+                targetCtx.globalAlpha = alpha;
+
+                targetCtx.translate(x, y);
+                targetCtx.rotate(angle + 0.3);
+
+                if (style === 'rustic') {
+                    // 【1950粉筆質感】：帶細緻粉筆顆粒與石板微孔飛白
+                    const rx = radius * 1.04;
+                    const ry = radius * 0.78;
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
+
+                    // 粉筆邊緣細微粉塵微粒 (使用確定性三角函式避免重繪閃爍)
+                    targetCtx.globalAlpha = alpha * 0.42;
+                    for (let d = 0; d < 3; d++) {
+                        const dustX = Math.cos(x * 0.7 + y * 0.3 + d * 2.1) * rx * 0.95;
+                        const dustY = Math.sin(y * 0.65 - x * 0.25 + d * 2.4) * ry * 1.15;
+                        targetCtx.fillRect(dustX, dustY, 1.35, 1.35);
+                    }
+
+                    // 速度較快或粉量略乾時露出黑板石板紋路飛白
+                    if ((speedRatio > 0.36 || moisture < 0.56) && radius > 2.6) {
+                        targetCtx.fillStyle = '#18241e';
+                        targetCtx.globalAlpha = 0.62;
+                        const streaks = Math.floor((speedRatio + (1 - moisture) * 0.55) * 3.4);
+                        for (let i = 0; i < streaks; i++) {
+                            const offY = Math.sin(x * 0.5 + i * 2.2) * 0.6 * radius;
+                            targetCtx.beginPath();
+                            targetCtx.arc(0, offY, Math.max(0.9, radius * 0.15), 0, Math.PI * 2);
+                            targetCtx.fill();
+                        }
+                    }
+                } else {
+                    // 【秀麗板書】：飽滿流暢、收鋒清秀的老師楷行板書
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(0, 0, radius, radius * 0.86, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
+
+                    if (speedRatio > 0.7 && radius > 4.0) {
+                        targetCtx.fillStyle = '#18241e';
+                        targetCtx.globalAlpha = 0.5;
+                        targetCtx.beginPath();
+                        targetCtx.arc(0, Math.sin(x * 0.32) * 0.5 * radius, radius * 0.11, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
+                }
+
+                targetCtx.restore();
+            }
+
+            // === 重繪所有歷史筆畫 ===
+            function redrawAllStrokes(targetCtx = ctx, strokeList = state.strokes, clearFirst = true) {
+                if (clearFirst) {
+                    const rect = container.getBoundingClientRect();
+                    targetCtx.clearRect(0, 0, rect.width, rect.height);
+                }
+                for (let s = 0; s < strokeList.length; s++) {
+                    const stroke = strokeList[s];
+                    for (let i = 0; i < stroke.points.length; i++) {
+                        renderBrushStamp(targetCtx, stroke.points[i], stroke.color, stroke.style);
+                    }
+                }
+            }
+
+            // === 自適應畫布尺寸與高清 DPR 設定 ===
+            function resizeCanvases() {
+                const rect = container.getBoundingClientRect();
+                const w = Math.floor(rect.width);
+                const h = Math.floor(rect.height);
+                if (w <= 0 || h <= 0) {
+                    requestAnimationFrame(resizeCanvases);
+                    return;
+                }
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const targetW = Math.round(w * dpr);
+                const targetH = Math.round(h * dpr);
+
+                if (guideCanvas.width !== targetW || guideCanvas.height !== targetH) {
+                    guideCanvas.width = targetW;
+                    guideCanvas.height = targetH;
+                }
+                guideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (brushCanvas.width !== targetW || brushCanvas.height !== targetH) {
+                    brushCanvas.width = targetW;
+                    brushCanvas.height = targetH;
+                }
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                drawGuideLayer();
+                buildTraceMask();
+                redrawAllStrokes();
+            }
+
+            // === 智慧e筆「美跡」曲線修順演算法 (Chaikin Smoothing) ===
+            function applyMeijiSmoothing(points) {
+                if (points.length < 6) return points;
+                const smoothed = [points[0], points[1]];
+                for (let i = 1; i < points.length - 2; i++) {
+                    const p0 = points[i];
+                    const p1 = points[i + 1];
+                    smoothed.push({
+                        x: p0.x * 0.75 + p1.x * 0.25,
+                        y: p0.y * 0.75 + p1.y * 0.25,
+                        radius: p0.radius * 0.75 + p1.radius * 0.25,
+                        speedRatio: p0.speedRatio,
+                        angle: p0.angle,
+                        moisture: p0.moisture
+                    });
+                    smoothed.push({
+                        x: p0.x * 0.25 + p1.x * 0.75,
+                        y: p0.y * 0.25 + p1.y * 0.75,
+                        radius: p0.radius * 0.25 + p1.radius * 0.75,
+                        speedRatio: p1.speedRatio,
+                        angle: p1.angle,
+                        moisture: p1.moisture
+                    });
+                }
+                smoothed.push(points[points.length - 2], points[points.length - 1]);
+                return smoothed;
+            }
+
+            // === 取得指標座標 (相容 Pointer / Touch / Mouse) ===
+            function getPointerPos(e, rect) {
+                const box = rect || brushCanvas.getBoundingClientRect();
+                let clientX, clientY;
+                if (e.touches && e.touches.length > 0) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else if (e.changedTouches && e.changedTouches.length > 0) {
+                    clientX = e.changedTouches[0].clientX;
+                    clientY = e.changedTouches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                if (typeof clientX !== 'number' || typeof clientY !== 'number' || Number.isNaN(clientX) || Number.isNaN(clientY)) {
+                    return null;
+                }
+                return {
+                    x: clientX - box.left,
+                    y: clientY - box.top,
+                    time: performance.now()
+                };
+            }
+
+            // === 落筆 (Start Stroke) ===
+            function startStroke(e) {
+                if (state.isReplaying) return;
+                if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                if (e.cancelable) e.preventDefault();
+
+                if (brushCanvas.width === 0 || brushCanvas.height === 0) {
+                    resizeCanvases();
+                }
+
+                const rect = brushCanvas.getBoundingClientRect();
+                const pos = getPointerPos(e, rect);
+                if (!pos) return;
+                // Pointer Capture：手指/觸控筆移出畫布邊界時，仍能正確收到收筆事件
+                if (e.pointerId !== undefined && brushCanvas.setPointerCapture) {
+                    try { brushCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+
+                // 一開始寫新筆跡就清除舊擦拭備份
+                state.clearedBackup = null;
+                startHint.classList.add('opacity-0');
+
+                const entryRadius = state.baseRadius * 1.12;
+                const assistedStart = applyTraceAssist(pos.x, pos.y, entryRadius);
+                const startPos = { x: assistedStart.x, y: assistedStart.y, time: pos.time };
+
+                state.isDrawing = true;
+                state.lastPoint = startPos;
+                state.lastMidPoint = { x: startPos.x, y: startPos.y };
+                state.lastVelocity = 0;
+                state.currentRadius = assistedStart.radius;
+
+                state.currentStrokeObj = {
+                    color: state.inkColor,
+                    style: state.brushStyle,
+                    points: []
+                };
+
+                const entryStamp = {
+                    x: startPos.x,
+                    y: startPos.y,
+                    radius: assistedStart.radius,
+                    speedRatio: 0,
+                    angle: 0.4,
+                    moisture: state.inkMoisture
+                };
+
+                state.currentStrokeObj.points.push(entryStamp);
+                renderBrushStamp(ctx, entryStamp, state.inkColor, state.brushStyle);
+
+                // 手指碰觸黑板瞬間立即出現復古粉筆夾
+                updateVirtualBrush(startPos.x, startPos.y, true, 0, 1.12);
+            }
+
+            // === 處理單一移動點 (即時速度響應 + 二次貝茲插值 + 智慧磁吸美化) ===
+            function processMovePoint(rawPt) {
+                if (!rawPt || !state.lastPoint) return;
+
+                const assisted = applyTraceAssist(rawPt.x, rawPt.y, state.currentRadius);
+                const pt = { x: assisted.x, y: assisted.y, time: rawPt.time };
+
+                const dx = pt.x - state.lastPoint.x;
+                const dy = pt.y - state.lastPoint.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < 0.5) return;
+
+                const dt = Math.max(pt.time - state.lastPoint.time, 1);
+                const rawVelocity = dist / dt;
+                const velocity = state.lastVelocity * 0.15 + rawVelocity * 0.85;
+                state.lastVelocity = velocity;
+
+                // 粉筆隨書寫距離緩慢耗損
+                state.inkMoisture = Math.max(0.35, state.inkMoisture - dist * 0.00038);
+                updateInkIndicator();
+
+                const speedRatio = Math.min(velocity / 2.0, 1);
+                const minRadius = Math.max(state.baseRadius * 0.24, 1.5);
+                const maxRadius = state.baseRadius * 1.1;
+                let targetRadius = maxRadius - (maxRadius - minRadius) * Math.pow(speedRatio, 0.68);
+                targetRadius = applyTraceAssist(pt.x, pt.y, targetRadius).radius;
+
+                const midPoint = {
+                    x: (state.lastPoint.x + pt.x) * 0.5,
+                    y: (state.lastPoint.y + pt.y) * 0.5
+                };
+                const angle = Math.atan2(dy, dx);
+                const stepSpacing = Math.max(1.0, state.currentRadius * 0.25);
+                const steps = Math.max(1, Math.min(40, Math.ceil(dist / stepSpacing)));
+
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps;
+                    const invT = 1 - t;
+                    const bx = invT * invT * state.lastMidPoint.x + 2 * invT * t * state.lastPoint.x + t * t * midPoint.x;
+                    const by = invT * invT * state.lastMidPoint.y + 2 * invT * t * state.lastPoint.y + t * t * midPoint.y;
+
+                    state.currentRadius += (targetRadius - state.currentRadius) * 0.65;
+
+                    const stampData = {
+                        x: bx,
+                        y: by,
+                        radius: state.currentRadius,
+                        speedRatio: speedRatio,
+                        angle: angle,
+                        moisture: state.inkMoisture
+                    };
+
+                    state.currentStrokeObj.points.push(stampData);
+                    renderBrushStamp(ctx, stampData, state.inkColor, state.brushStyle);
+                }
+
+                const vx = dx / dt;
+                const pressureScale = state.currentRadius / state.baseRadius;
+                updateVirtualBrush(pt.x, pt.y, true, vx, pressureScale);
+
+                state.lastPoint = pt;
+                state.lastMidPoint = midPoint;
+            }
+
+            // === 行筆 (Move Stroke) ===
+            function moveStroke(e) {
+                if (state.isReplaying) return;
+                const rect = brushCanvas.getBoundingClientRect();
+
+                if (!state.isDrawing) {
+                    if (e.pointerType === 'mouse' || e.type === 'mousemove') {
+                        const hoverPt = getPointerPos(e, rect);
+                        if (hoverPt) updateVirtualBrush(hoverPt.x, hoverPt.y, true, 0, 0.92);
+                    }
+                    return;
+                }
+
+                if (e.cancelable) e.preventDefault();
+                const pt = getPointerPos(e, rect);
+                if (pt) {
+                    processMovePoint(pt);
+                }
+            }
+
+            // === 收筆 (End Stroke - 含出鋒筆尾與「美跡」自動修順) ===
+            function endStroke(e) {
+                if (state.isDrawing && state.currentStrokeObj) {
+                    state.isDrawing = false;
+                    const pts = state.currentStrokeObj.points;
+
+                    if (pts.length >= 3) {
+                        const tailA = pts[pts.length - 2];
+                        const tailB = pts[pts.length - 1];
+                        const vx = tailB.x - tailA.x;
+                        const vy = tailB.y - tailA.y;
+                        const tailDist = Math.hypot(vx, vy);
+
+                        if (tailDist > 0.3) {
+                            const ux = vx / tailDist;
+                            const uy = vy / tailDist;
+                            const taperSteps = 5;
+                            const taperLen = Math.min(tailB.radius * 1.5, 13);
+                            for (let k = 1; k <= taperSteps; k++) {
+                                const ratio = k / taperSteps;
+                                pts.push({
+                                    x: tailB.x + ux * taperLen * ratio,
+                                    y: tailB.y + uy * taperLen * ratio,
+                                    radius: Math.max(tailB.radius * (1 - ratio * 0.84), 0.9),
+                                    speedRatio: Math.min(1, tailB.speedRatio + ratio * 0.25),
+                                    angle: tailB.angle,
+                                    moisture: tailB.moisture
+                                });
+                            }
+                        }
+                    }
+
+                    if (state.meijiEnabled && pts.length >= 6) {
+                        state.currentStrokeObj.points = applyMeijiSmoothing(pts);
+                    }
+
+                    state.strokes.push(state.currentStrokeObj);
+                    state.currentStrokeObj = null;
+                    redrawAllStrokes();
+                }
+
+                if (e && e.pointerId !== undefined && brushCanvas.hasPointerCapture) {
+                    try { if (brushCanvas.hasPointerCapture(e.pointerId)) brushCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+                if (e && (e.pointerType === 'touch' || e.pointerType === 'pen' || (e.type && e.type.startsWith('touch')))) {
+                    updateVirtualBrush(0, 0, false);
+                }
+            }
+
+            // === 綁定黑板區觸控與滑鼠事件 ===
+            if (window.PointerEvent) {
+                brushCanvas.addEventListener('pointerdown', startStroke, { passive: false });
+                brushCanvas.addEventListener('pointermove', moveStroke, { passive: false });
+                brushCanvas.addEventListener('pointerleave', (e) => {
+                    if (!state.isDrawing && e.pointerType === 'mouse') {
+                        updateVirtualBrush(0, 0, false);
+                    }
+                });
+                window.addEventListener('pointerup', endStroke);
+                window.addEventListener('pointercancel', endStroke);
+            } else {
+                brushCanvas.addEventListener('mousedown', startStroke);
+                brushCanvas.addEventListener('mousemove', moveStroke);
+                brushCanvas.addEventListener('mouseleave', () => {
+                    if (!state.isDrawing) updateVirtualBrush(0, 0, false);
+                });
+                window.addEventListener('mouseup', endStroke);
+
+                brushCanvas.addEventListener('touchstart', startStroke, { passive: false });
+                brushCanvas.addEventListener('touchmove', moveStroke, { passive: false });
+                brushCanvas.addEventListener('touchend', endStroke, { passive: false });
+                brushCanvas.addEventListener('touchcancel', endStroke, { passive: false });
+            }
+
+            // === 統一的「重新書寫（擦拭黑板）」核心函式 ===
+            function triggerRewrite(fromModal = false) {
+                if (state.isReplaying) {
+                    cancelAnimationFrame(state.replayTimerId);
+                    state.isReplaying = false;
+                    updateVirtualBrush(0, 0, false);
+                }
+
+                if (fromModal) {
+                    presentationModal.classList.add('hidden');
+                    presentationModal.classList.remove('flex');
+                }
+
+                // 若畫布上原本有筆畫，保留一份備份，若使用者誤點可按「↩ 復原」一鍵救回
+                if (state.strokes.length > 0) {
+                    state.clearedBackup = state.strokes.slice();
+                }
+
+                state.strokes = [];
+                state.inkMoisture = 1.0;
+                updateInkIndicator();
+
+                const rect = container.getBoundingClientRect();
+                ctx.clearRect(0, 0, rect.width, rect.height);
+                startHint.classList.remove('opacity-0');
+
+                // 播放黑板擦粉塵掃過動畫
+                if (eraserWipeOverlay) {
+                    eraserWipeOverlay.classList.remove('animate-eraser-sweep');
+                    void eraserWipeOverlay.offsetWidth;
+                    eraserWipeOverlay.classList.add('animate-eraser-sweep');
+                }
+
+                // 讓黑板回到視窗中方便立即書寫
+                if (fromModal) {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                showToast('黑板已擦拭乾淨，請重新書寫祝福！（誤擦可按復原救回）', '🧽');
+            }
+
+            // === 智慧e筆「板書一筆一筆回放」動畫引擎 ===
+            function replayStrokes() {
+                if (state.strokes.length === 0) {
+                    showToast('請先在黑板上寫下祝福文字喔！', '✏️');
+                    return;
+                }
+                if (state.isReplaying) return;
+
+                presentationModal.classList.add('hidden');
+                presentationModal.classList.remove('flex');
+                container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                state.isReplaying = true;
+                const rect = container.getBoundingClientRect();
+                ctx.clearRect(0, 0, rect.width, rect.height);
+                showToast('正在重現您的懷舊粉筆板書過程...', '🎬');
+
+                let strokeIdx = 0;
+                let ptIdx = 0;
+
+                function stepReplay() {
+                    if (!state.isReplaying || strokeIdx >= state.strokes.length) {
+                        state.isReplaying = false;
+                        updateVirtualBrush(0, 0, false);
+                        chalkBodyTip.setAttribute('fill', state.inkColor);
+                        showToast('板書回放完成！', '✨');
+                        return;
+                    }
+
+                    const stroke = state.strokes[strokeIdx];
+                    chalkBodyTip.setAttribute('fill', stroke.color);
+                    const batchSize = 3;
+
+                    for (let b = 0; b < batchSize; b++) {
+                        if (ptIdx < stroke.points.length) {
+                            const pt = stroke.points[ptIdx];
+                            renderBrushStamp(ctx, pt, stroke.color, stroke.style);
+                            updateVirtualBrush(pt.x, pt.y, true, 0.25, pt.radius / state.baseRadius);
+                            ptIdx++;
+                        } else {
+                            strokeIdx++;
+                            ptIdx = 0;
+                            break;
+                        }
+                    }
+
+                    state.replayTimerId = requestAnimationFrame(stepReplay);
+                }
+
+                state.replayTimerId = requestAnimationFrame(stepReplay);
+            }
+
+            // === 切換粉筆顏色的共用函式 ===
+            function selectChalkColor(color, name) {
+                inkBtns.forEach((b) => {
+                    if (b.dataset.color === color) {
+                        b.classList.add('active', 'border-2', 'border-amber-400', 'scale-105');
+                        b.classList.remove('border', 'border-white/25');
+                    } else {
+                        b.classList.remove('active', 'border-2', 'border-amber-400', 'scale-105');
+                        b.classList.add('border', 'border-white/25');
+                    }
+                });
+                state.inkColor = color;
+                state.inkMoisture = 1.0;
+                chalkBodyTip.setAttribute('fill', state.inkColor);
+                updateInkIndicator();
+                if (name) showToast(`已拿起：${name}`, '✏️');
+            }
+
+            // === 工具列事件監聽 ===
+
+            // 1. 粉筆色盒切換 & 粉筆槽快速選色
+            inkBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    selectChalkColor(btn.dataset.color, btn.dataset.name);
+                });
+            });
+            quickChalkBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const color = btn.dataset.quickChalk;
+                    const match = Array.from(inkBtns).find((b) => b.dataset.color === color);
+                    selectChalkColor(color, match ? match.dataset.name : '粉筆');
+                });
+            });
+
+            // 2. 換新粉筆
+            btnDipInk.addEventListener('click', () => {
+                state.inkMoisture = 1.0;
+                updateInkIndicator();
+                showToast('已換上飽滿新粉筆，筆跡更清晰亮眼！', '✨');
+            });
+
+            // 3. 筆鋒粗細切換
+            sizeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    sizeBtns.forEach((b) => {
+                        b.classList.remove('active', 'bg-amber-400', 'text-stone-950', 'shadow');
+                        b.classList.add('text-amber-100/80');
+                    });
+                    btn.classList.add('active', 'bg-amber-400', 'text-stone-950', 'shadow');
+                    btn.classList.remove('text-amber-100/80');
+
+                    state.baseRadius = parseFloat(btn.dataset.size);
+                    showToast(`粉筆粗細：${btn.textContent.trim()}`, '✍️');
+                });
+            });
+
+            // 4. 粉筆質感 / 秀麗板書切換
+            styleBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    styleBtns.forEach((b) => {
+                        b.classList.remove('active', 'bg-amber-400', 'text-stone-950', 'shadow');
+                        b.classList.add('text-amber-100/80');
+                    });
+                    btn.classList.add('active', 'bg-amber-400', 'text-stone-950', 'shadow');
+                    btn.classList.remove('text-amber-100/80');
+
+                    state.brushStyle = btn.dataset.style;
+                    showToast(`板書風格：${btn.textContent.trim()}`, '🏫');
+                });
+            });
+
+            // 5. 「美跡」修順開關
+            btnMeiji.addEventListener('click', () => {
+                state.meijiEnabled = !state.meijiEnabled;
+                if (state.meijiEnabled) {
+                    btnMeiji.className = 'px-2.5 py-1.5 rounded-xl bg-amber-400 text-stone-950 border border-amber-200 text-xs font-black flex items-center gap-1 shadow transition';
+                    showToast('已開啟智慧e筆「美跡」修順功能', '✨');
+                } else {
+                    btnMeiji.className = 'px-2.5 py-1.5 rounded-xl bg-white/10 text-amber-100/80 border border-white/20 text-xs font-bold flex items-center gap-1 transition';
+                    showToast('已關閉「美跡」修順，保留原始粉筆手感', '✍️');
+                }
+            });
+
+            // 6. 描字帖選擇與細部控制
+            function syncTracePanelVisibility() {
+                const isCustom = watermarkSelect.value === '__custom__';
+                const hasTrace = state.watermarkText.trim().length > 0 || isCustom;
+                tracePanel.classList.toggle('hidden', !hasTrace);
+                customTraceInput.classList.toggle('hidden', !isCustom);
+            }
+
+            watermarkSelect.addEventListener('change', (e) => {
+                const val = e.target.value;
+                state.peekPureInk = false;
+                btnPeekInk.textContent = '👁️ 檢視純跡';
+
+                if (val === '__custom__') {
+                    state.watermarkText = customTraceInput.value.trim() || '溪海生日快樂';
+                    if (!customTraceInput.value.trim()) customTraceInput.value = '溪海生日快樂';
+                    syncTracePanelVisibility();
+                    customTraceInput.focus();
+                    showToast('請輸入 1~8 個祝福文字進行黑板描寫', '✏️');
+                } else {
+                    state.watermarkText = val;
+                    syncTracePanelVisibility();
+                    if (val) {
+                        showToast(`已載入黑板字帖：「${val}」`, '🏫');
+                    } else {
+                        showToast('已切換為自由黑板書寫模式', '✏️');
+                    }
+                }
+                updateScrollHeight();
+                resizeCanvases();
+            });
+
+            customTraceInput.addEventListener('input', (e) => {
+                state.watermarkText = e.target.value.trim();
+                updateScrollHeight();
+                resizeCanvases();
+            });
+
+            // 切換直書雙行 vs 單行特大
+            btnLayoutMode.addEventListener('click', () => {
+                state.layoutMode = state.layoutMode === 'double' ? 'single' : 'double';
+                updateScrollHeight();
+                resizeCanvases();
+                showToast(state.layoutMode === 'double' ? '已切換為「傳統右起雙行」板書格局' : '已切換為「單行特大」放大字格', '📐');
+            });
+
+            // 雙鉤描字 / 淡影實心切換
+            traceModeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    traceModeBtns.forEach((b) => {
+                        b.classList.remove('active', 'bg-emerald-800', 'text-amber-100', 'shadow');
+                        b.classList.add('text-amber-100/75');
+                    });
+                    btn.classList.add('active', 'bg-emerald-800', 'text-amber-100', 'shadow');
+                    btn.classList.remove('text-amber-100/75');
+                    state.traceMode = btn.dataset.traceMode;
+                    drawGuideLayer();
+                    showToast(`描字樣式：${btn.textContent.trim()}`, '✏️');
+                });
+            });
+
+            // 行書板書 / 楷韻板書切換
+            traceFontBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    traceFontBtns.forEach((b) => {
+                        b.classList.remove('active', 'bg-amber-400', 'text-stone-950', 'shadow');
+                        b.classList.add('text-amber-100/75');
+                    });
+                    btn.classList.add('active', 'bg-amber-400', 'text-stone-950', 'shadow');
+                    btn.classList.remove('text-amber-100/75');
+                    state.traceFont = btn.dataset.traceFont;
+                    drawGuideLayer();
+                    buildTraceMask();
+                    showToast(`板書字體：${btn.textContent.trim()}`, '📖');
+                });
+            });
+
+            // 智慧磁吸美化開關
+            btnTraceAssist.addEventListener('click', () => {
+                state.traceAssistEnabled = !state.traceAssistEnabled;
+                if (state.traceAssistEnabled) {
+                    btnTraceAssist.className = 'px-2 py-1 rounded-lg bg-amber-600 text-amber-50 border border-amber-300/80 text-[11px] font-black flex items-center gap-1 shadow transition';
+                    showToast('已開啟「磁吸美化」，板書筆畫更工整挺拔！', '🧲');
+                } else {
+                    btnTraceAssist.className = 'px-2 py-1 rounded-lg bg-white/10 text-amber-100/80 border border-white/20 text-[11px] font-bold flex items-center gap-1 transition';
+                    showToast('已關閉磁吸美化，可自由臨摹發揮', '✍️');
+                }
+            });
+
+            // 底字明暗滑桿
+            traceOpacityRange.addEventListener('input', (e) => {
+                state.traceOpacity = parseInt(e.target.value, 10) / 100;
+                drawGuideLayer();
+            });
+
+            // 檢視純跡切換
+            btnPeekInk.addEventListener('click', () => {
+                state.peekPureInk = !state.peekPureInk;
+                btnPeekInk.textContent = state.peekPureInk ? '📖 恢復字帖' : '👁️ 檢視純跡';
+                drawGuideLayer();
+                showToast(state.peekPureInk ? '已暫時隱藏字帖，欣賞純粉筆筆跡' : '已恢復描字底稿', '👁️');
+            });
+
+            // 7. 格線開關
+            btnGrid.addEventListener('click', () => {
+                state.showGrid = !state.showGrid;
+                btnGrid.textContent = state.showGrid ? '格線：開' : '格線：關';
+                drawGuideLayer();
+                showToast(state.showGrid ? '已顯示黑板米字輔助格線' : '已隱藏輔助格線', '📐');
+            });
+
+            // 8. 復原上一筆 (並支援救回剛才誤擦的整面黑板)
+            function handleUndo() {
+                if (state.isReplaying) return;
+                if (state.strokes.length === 0 && state.clearedBackup && state.clearedBackup.length > 0) {
+                    state.strokes = state.clearedBackup.slice();
+                    state.clearedBackup = null;
+                    redrawAllStrokes();
+                    startHint.classList.add('opacity-0');
+                    showToast('已救回剛才擦拭前的全部板書筆跡！', '↩');
+                    return;
+                }
+                if (state.strokes.length === 0) {
+                    showToast('黑板上目前沒有可復原的筆畫', '↩');
+                    return;
+                }
+                state.strokes.pop();
+                redrawAllStrokes();
+                if (state.strokes.length === 0) {
+                    startHint.classList.remove('opacity-0');
+                }
+                showToast('已復原上一筆', '↩');
+            }
+            btnUndo.addEventListener('click', handleUndo);
+            if (btnQuickUndo) btnQuickUndo.addEventListener('click', handleUndo);
+
+            // 9. 多入口「重新書寫」綁定 (頂部工具列、黑板槽板擦、底部懸浮列、展示視窗)
+            btnClear.addEventListener('click', () => triggerRewrite(false));
+            if (btnQuickClear) btnQuickClear.addEventListener('click', () => triggerRewrite(false));
+            if (btnTrayEraser) btnTrayEraser.addEventListener('click', () => triggerRewrite(false));
+            if (btnModalRewrite) btnModalRewrite.addEventListener('click', () => triggerRewrite(true));
+
+            // 10. 板書回放
+            btnReplay.addEventListener('click', replayStrokes);
+            btnModalReplay.addEventListener('click', replayStrokes);
+
+            // === 繪製復古校慶紀念印章 ===
+            function drawVintageSeal(targetCtx, x, y, size, text, isSolid = false) {
+                targetCtx.save();
+                targetCtx.translate(x, y);
+                targetCtx.rotate(-0.04);
+
+                if (isSolid) {
+                    targetCtx.fillStyle = '#b91c1c';
+                    targetCtx.fillRect(0, 0, size, size);
+                    targetCtx.strokeStyle = '#fca5a5';
+                    targetCtx.lineWidth = 1.5;
+                    targetCtx.strokeRect(3, 3, size - 6, size - 6);
+                    targetCtx.fillStyle = '#fef2f2';
+                } else {
+                    targetCtx.fillStyle = 'rgba(220, 38, 38, 0.16)';
+                    targetCtx.fillRect(0, 0, size, size);
+                    targetCtx.strokeStyle = '#ef4444';
+                    targetCtx.lineWidth = 2.4;
+                    targetCtx.strokeRect(0, 0, size, size);
+                    targetCtx.lineWidth = 1;
+                    targetCtx.strokeRect(3.5, 3.5, size - 7, size - 7);
+                    targetCtx.fillStyle = '#f87171';
+                }
+
+                targetCtx.font = `900 ${Math.round(size * 0.34)}px "Noto Serif TC", serif`;
+                targetCtx.textAlign = 'center';
+                targetCtx.textBaseline = 'middle';
+
+                const chars = Array.from(text).slice(0, 4);
+                if (chars.length <= 2) {
+                    targetCtx.fillText(chars[0] || '溪', size * 0.5, size * 0.32);
+                    targetCtx.fillText(chars[1] || '海', size * 0.5, size * 0.7);
+                } else {
+                    const c0 = chars[0] || '';
+                    const c1 = chars[1] || '';
+                    const c2 = chars[2] || '';
+                    const c3 = chars[3] || '印';
+                    targetCtx.fillText(c0, size * 0.72, size * 0.32);
+                    targetCtx.fillText(c1, size * 0.72, size * 0.7);
+                    targetCtx.fillText(c2, size * 0.28, size * 0.32);
+                    targetCtx.fillText(c3, size * 0.28, size * 0.7);
+                }
+                targetCtx.restore();
+            }
+
+            // === 繪製1950年代黑板紋理底色 (供匯出紀念照與示範卡片共用) ===
+            function paintBlackboardBackground(eCtx, x, y, width, height) {
+                const bgGrad = eCtx.createLinearGradient(x, y, x, y + height);
+                bgGrad.addColorStop(0, '#1d2c25');
+                bgGrad.addColorStop(0.55, '#16221c');
+                bgGrad.addColorStop(1, '#111a16');
+                eCtx.fillStyle = bgGrad;
+                eCtx.fillRect(x, y, width, height);
+
+                // 模擬老黑板淡淡板擦粉塵光暈
+                const smudge1 = eCtx.createRadialGradient(x + width * 0.28, y + height * 0.25, 10, x + width * 0.28, y + height * 0.25, width * 0.45);
+                smudge1.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
+                smudge1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                eCtx.fillStyle = smudge1;
+                eCtx.fillRect(x, y, width, height);
+
+                const smudge2 = eCtx.createRadialGradient(x + width * 0.72, y + height * 0.7, 10, x + width * 0.72, y + height * 0.7, width * 0.48);
+                smudge2.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
+                smudge2.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                eCtx.fillStyle = smudge2;
+                eCtx.fillRect(x, y, width, height);
+            }
+
+            // === 合成高解析度「1950年代懷舊教室黑板紀念照」並立即展示 ===
+            function generateAndPresentBlackboard() {
+                if (state.strokes.length === 0) {
+                    showToast('請先在黑板上寫下您的祝福再呈獻喔！', '✏️');
+                    return;
+                }
+
+                const rect = container.getBoundingClientRect();
+                const exportCanvas = document.createElement('canvas');
+                const padX = 38;
+                const padTop = 86;
+                const padBottom = 112;
+
+                const w = rect.width + padX * 2;
+                const h = rect.height + padTop + padBottom;
+                const scale = Math.min(2, Math.sqrt(12000000 / Math.max(1, w * h)));
+                exportCanvas.width = Math.round(w * scale);
+                exportCanvas.height = Math.round(h * scale);
+
+                const eCtx = exportCanvas.getContext('2d');
+                eCtx.scale(scale, scale);
+
+                // 1. 1950年代檜木教室外框底色
+                const woodGrad = eCtx.createLinearGradient(0, 0, w, h);
+                woodGrad.addColorStop(0, '#85552c');
+                woodGrad.addColorStop(0.5, '#5e391b');
+                woodGrad.addColorStop(1, '#472811');
+                eCtx.fillStyle = woodGrad;
+                eCtx.fillRect(0, 0, w, h);
+
+                eCtx.strokeStyle = '#331c0b';
+                eCtx.lineWidth = 6;
+                eCtx.strokeRect(3, 3, w - 6, h - 6);
+
+                // 2. 頂部木雕題額牌匾：溪海七十・展翼高飛
+                const plaqueW = Math.min(w - 56, 320);
+                const plaqueX = (w - plaqueW) / 2;
+                eCtx.fillStyle = '#2d180a';
+                eCtx.fillRect(plaqueX, 16, plaqueW, 52);
+                eCtx.strokeStyle = '#ca8a04';
+                eCtx.lineWidth = 2;
+                eCtx.strokeRect(plaqueX, 16, plaqueW, 52);
+
+                eCtx.fillStyle = '#fef08a';
+                eCtx.font = '900 18px "Noto Serif TC", serif';
+                eCtx.textAlign = 'center';
+                eCtx.fillText('溪海七十・展翼高飛', w / 2, 40);
+
+                eCtx.fillStyle = 'rgba(254, 240, 138, 0.78)';
+                eCtx.font = '500 11px "Noto Serif TC", serif';
+                eCtx.fillText('民國四十六年 — 民國一一六年・1950年代懷舊黑板', w / 2, 59);
+
+                // 3. 內層老黑板石板面
+                paintBlackboardBackground(eCtx, padX, padTop, rect.width, rect.height);
+                eCtx.strokeStyle = '#0c1310';
+                eCtx.lineWidth = 3;
+                eCtx.strokeRect(padX, padTop, rect.width, rect.height);
+
+                // 懷舊黑板左上角「值日生」粉筆小框
+                eCtx.save();
+                eCtx.strokeStyle = 'rgba(248, 250, 252, 0.32)';
+                eCtx.lineWidth = 1;
+                eCtx.strokeRect(padX + 12, padTop + 10, 74, 22);
+                eCtx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+                eCtx.font = '500 11px "Noto Serif TC", serif';
+                eCtx.textAlign = 'left';
+                eCtx.fillText('值日生：校友', padX + 16, padTop + 25);
+                eCtx.restore();
+
+                // 4. 繪入使用者的粉筆板書墨寶 (純淨無描字底稿與格線)
+                eCtx.save();
+                eCtx.translate(padX, padTop);
+                redrawAllStrokes(eCtx, state.strokes, false);
+                eCtx.restore();
+
+                // 5. 底部黑板粉筆槽木條與敬賀落款
+                eCtx.fillStyle = '#3d220e';
+                eCtx.fillRect(10, h - 98, w - 20, 86);
+                eCtx.fillStyle = '#a87747';
+                eCtx.fillRect(10, h - 98, w - 20, 3);
+
+                const signerName = signerInput.value.trim() || '溪海校友';
+                const customSeal = sealInput.value.trim();
+
+                eCtx.fillStyle = '#fef3c7';
+                eCtx.font = '700 16px "Noto Serif TC", serif';
+                eCtx.textAlign = 'left';
+                eCtx.fillText(`祝福人：${signerName}`, padX, h - 62);
+
+                eCtx.fillStyle = 'rgba(254, 243, 199, 0.78)';
+                eCtx.font = '500 12.5px "Noto Serif TC", serif';
+                eCtx.fillText('溪海七十週年校慶・展翼高飛誌慶', padX, h - 38);
+
+                if (customSeal) {
+                    drawVintageSeal(eCtx, w - padX - 102, h - 80, 44, customSeal, true);
+                }
+                drawVintageSeal(eCtx, w - padX - 48, h - 80, 46, '溪海七十', false);
+
+                // 輸出圖片並開啟典禮呈現舞台
+                state.lastPresentedDataUrl = exportCanvas.toDataURL('image/png');
+                presentedImage.src = state.lastPresentedDataUrl;
+
+                scrollShowcase.classList.remove('animate-reveal');
+                void scrollShowcase.offsetWidth;
+                scrollShowcase.classList.add('animate-reveal');
+
+                presentationModal.classList.remove('hidden');
+                presentationModal.classList.add('flex');
+
+                playSchoolBellChime();
+                launchConfetti();
+            }
+
+            btnPresent.addEventListener('click', generateAndPresentBlackboard);
+
+            btnClosePresent.addEventListener('click', () => {
+                presentationModal.classList.add('hidden');
+                presentationModal.classList.remove('flex');
+            });
+
+            btnDownloadCard.addEventListener('click', () => {
+                if (!state.lastPresentedDataUrl) return;
+                const link = document.createElement('a');
+                const signerName = (signerInput.value.trim() || '溪海校友').replace(/[\\/:*?"<>|]/g, '');
+                link.download = `溪海七十展翼高飛_懷舊黑板_${signerName}.png`;
+                link.href = state.lastPresentedDataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('已開始下載您的「溪海七十」懷舊黑板留念照！', '📥');
+            });
+
+            // === 懷舊祝福黑板牆渲染與張貼 ===
+            function generateSampleBlackboardImage(text, signer, chalkColor = '#f8fafc') {
+                const c = document.createElement('canvas');
+                c.width = 380;
+                c.height = 540;
+                const g = c.getContext('2d');
+
+                // 檜木外框
+                g.fillStyle = '#633c1e';
+                g.fillRect(0, 0, 380, 540);
+                g.strokeStyle = '#361e0c';
+                g.lineWidth = 6;
+                g.strokeRect(3, 3, 374, 534);
+
+                // 題額
+                g.fillStyle = '#2b1709';
+                g.fillRect(70, 14, 240, 36);
+                g.strokeStyle = '#ca8a04';
+                g.lineWidth = 1.5;
+                g.strokeRect(70, 14, 240, 36);
+                g.fillStyle = '#fef08a';
+                g.font = '900 15px "Noto Serif TC", serif';
+                g.textAlign = 'center';
+                g.fillText('溪海七十・展翼高飛', 190, 37);
+
+                // 黑板面
+                paintBlackboardBackground(g, 28, 62, 324, 392);
+                g.strokeStyle = '#0e1612';
+                g.lineWidth = 2.5;
+                g.strokeRect(28, 62, 324, 392);
+
+                // 繪製粉筆示範字 (8字採右起雙行，4字採單行)
+                const chars = Array.from(text);
+                g.fillStyle = chalkColor;
+                g.textAlign = 'center';
+                g.textBaseline = 'middle';
+
+                if (chars.length >= 5) {
+                    const rows = Math.ceil(chars.length / 2);
+                    const slotH = 356 / rows;
+                    const fontSz = Math.min(72, Math.round(slotH * 0.78));
+                    g.font = `${fontSz}px "Ma Shan Zheng", "Noto Serif TC", serif`;
+                    chars.forEach((ch, idx) => {
+                        const colFromRight = Math.floor(idx / rows);
+                        const row = idx % rows;
+                        const cx = colFromRight === 0 ? 255 : 125;
+                        const cy = 80 + row * slotH + slotH / 2;
+                        g.fillText(ch, cx, cy);
+                    });
+                } else {
+                    const slotH = 356 / Math.max(1, chars.length);
+                    const fontSz = Math.min(78, Math.round(slotH * 0.8));
+                    g.font = `${fontSz}px "Ma Shan Zheng", "Noto Serif TC", serif`;
+                    chars.forEach((ch, idx) => {
+                        g.fillText(ch, 190, 80 + idx * slotH + slotH / 2);
+                    });
+                }
+
+                // 底部粉筆槽落款
+                g.fillStyle = '#3d220e';
+                g.fillRect(10, 464, 360, 66);
+                g.fillStyle = '#fef3c7';
+                g.font = '700 14px "Noto Serif TC", serif';
+                g.textAlign = 'left';
+                g.fillText(`祝福人：${signer}`, 28, 502);
+
+                drawVintageSeal(g, 306, 474, 42, '溪海七十', false);
+                return c.toDataURL('image/png');
+            }
+
+            function saveWallItems() {
+                try {
+                    // 只保留最近 12 則，避免瀏覽器儲存空間被無限制占用
+                    localStorage.setItem(WALL_STORAGE_KEY, JSON.stringify(wallItems.slice(0, 12)));
+                } catch (_) {
+                    showToast('瀏覽器儲存空間不足；本次祝福仍會暫時顯示', '⚠️');
+                }
+            }
+
+            function renderWallGrid() {
+                wallCountBadge.textContent = wallItems.length;
+                wallGrid.replaceChildren();
+
+                wallItems.forEach((item) => {
+                    if (!item.imageUrl) {
+                        item.imageUrl = generateSampleBlackboardImage(item.text, item.signer, item.chalkColor);
+                    }
+                    const card = document.createElement('article');
+                    card.className = 'bg-[#2c1e14]/90 border border-amber-700/55 rounded-2xl p-3 shadow-xl flex flex-col gap-2.5 transition hover:border-amber-400';
+
+                    const imageWrap = document.createElement('div');
+                    imageWrap.className = 'rounded-xl overflow-hidden bg-[#192620] border border-amber-800/50 flex items-center justify-center py-2';
+                    const image = document.createElement('img');
+                    image.src = item.imageUrl;
+                    image.alt = `${item.signer || '溪海校友'}的溪海七十黑板祝福`;
+                    image.loading = 'lazy';
+                    image.className = 'w-auto max-w-full h-64 object-contain block';
+                    imageWrap.appendChild(image);
+
+                    const meta = document.createElement('div');
+                    meta.className = 'flex items-center justify-between gap-2 px-1';
+                    const signer = document.createElement('span');
+                    signer.className = 'text-amber-100 font-bold text-sm min-w-0 truncate';
+                    signer.textContent = `✍️ ${item.signer || '溪海校友'}`;
+                    const time = document.createElement('span');
+                    time.className = 'text-amber-300/75 text-xs shrink-0';
+                    time.textContent = item.time || '';
+                    meta.append(signer, time);
+                    card.append(imageWrap, meta);
+                    wallGrid.appendChild(card);
+                });
+            }
+
+            btnPostWall.addEventListener('click', () => {
+                if (!state.lastPresentedDataUrl) return;
+                const signerName = signerInput.value.trim() || '溪海校友';
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 親筆板書`;
+
+                wallItems.unshift({
+                    signer: signerName,
+                    time: timeStr,
+                    text: '親筆祝福',
+                    chalkColor: state.inkColor,
+                    imageUrl: state.lastPresentedDataUrl
+                });
+                wallItems = wallItems.slice(0, 12);
+                saveWallItems();
+                renderWallGrid();
+                presentationModal.classList.add('hidden');
+                presentationModal.classList.remove('flex');
+                wallModal.classList.remove('hidden');
+                wallModal.classList.add('flex');
+                showToast('您的懷舊黑板祝福已張貼至祝福牆！', '🏫');
+            });
+
+            btnToggleWall.addEventListener('click', () => {
+                renderWallGrid();
+                wallModal.classList.remove('hidden');
+                wallModal.classList.add('flex');
+            });
+
+            btnCloseWall.addEventListener('click', () => {
+                wallModal.classList.add('hidden');
+                wallModal.classList.remove('flex');
+            });
+
+            // === 初始化啟動 ===
+            syncTracePanelVisibility();
+            updateInkIndicator();
+            updateScrollHeight();
+            resizeCanvases();
+            renderWallGrid();
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    drawGuideLayer();
+                    buildTraceMask();
+                });
+            }
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => resizeCanvases());
+                ro.observe(container);
+            }
+            window.addEventListener('resize', () => {
+                updateScrollHeight();
+                resizeCanvases();
+            });
+            window.addEventListener('load', () => {
+                updateScrollHeight();
+                resizeCanvases();
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initBlackboardApp);
+        } else {
+            initBlackboardApp();
+        }
+    </script>
+</body>
+</html>
