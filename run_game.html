@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>與飛機賽跑的溪海小農夫！｜溪海國小 70 週年互動遊戲</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for cheerful synthesized sound effects (no external audio URLs needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Playful, kid-friendly Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cream: #faf6ef;
+      --xihai-green: #366948;
+      --xihai-leaf: #4ade80;
+      --xihai-ochre: #f59e0b;
+      --xihai-sky: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #faf6ef 45%, #ecfdf5 100%);
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Game Canvas Wrapper */
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      height: 54vh;
+      min-height: 310px;
+      max-height: 460px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(54, 105, 72, 0.18), 0 0 0 5px #ffffff;
+      background: #bae6fd;
+      touch-action: manipulation;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Tactile Bubble Buttons for Kids */
+    .bubble-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      cursor: pointer;
+    }
+
+    .bubble-btn:active {
+      transform: translateY(4px) scale(0.97);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #15803d, 0 10px 20px rgba(21, 128, 61, 0.28);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-green:active {
+      box-shadow: 0 2px 0 #15803d, 0 4px 10px rgba(21, 128, 61, 0.25);
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(180, 83, 9, 0.26);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-amber:active {
+      box-shadow: 0 2px 0 #b45309, 0 4px 10px rgba(180, 83, 9, 0.22);
+    }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #0369a1, 0 10px 20px rgba(3, 105, 161, 0.24);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-sky:active {
+      box-shadow: 0 2px 0 #0369a1, 0 4px 10px rgba(3, 105, 161, 0.22);
+    }
+
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+      color: #366948;
+      box-shadow: 0 5px 0 #cbd5e1, 0 8px 16px rgba(15, 23, 42, 0.1);
+      border-color: #e2e8f0;
+    }
+    .btn-white:active {
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+
+    /* Overlay Panels inside Canvas Shell */
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(25, 45, 35, 0.52);
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      transition: opacity 0.22s ease;
+    }
+
+    .game-overlay.hidden-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      background: #faf6ef;
+      border: 4px solid #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.24);
+      width: 100%;
+      max-width: 520px;
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 1.25rem;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Badge Pill Animation */
+    .pillar-badge {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
+    }
+    .pillar-badge.unlocked {
+      transform: scale(1.06);
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    /* Avatar Selector Card */
+    .avatar-opt {
+      border: 3px solid #e5e7eb;
+      background: #ffffff;
+      border-radius: 1rem;
+      padding: 0.5rem 0.85rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .avatar-opt.selected {
+      border-color: #22c55e;
+      background: #dcfce7;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* Quiz Answer Button */
+    .quiz-choice {
+      width: 100%;
+      text-align: left;
+      padding: 0.7rem 1rem;
+      border-radius: 1rem;
+      border: 3px solid #e2e8f0;
+      background: #ffffff;
+      font-weight: 700;
+      color: #1f2937;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .quiz-choice:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: #f0f9ff;
+      transform: translateX(4px);
+    }
+    .quiz-choice.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .quiz-choice.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    /* Subtle floating banner animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-5">
+
+  <!-- MAIN GAME CONTAINER -->
+  <div class="w-full max-w-4xl mx-auto flex flex-col gap-3 sm:gap-4">
+
+    <!-- TOP HEADER -->
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur px-4 py-3 rounded-2xl shadow-sm border-2 border-emerald-100">
+      <div class="flex items-center gap-3">
+        <!-- School Eco-Airplane Emblem SVG (Hidden teacher trigger: tap 5 times) -->
+        <div id="secretTeacherTrigger" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md shrink-0 cursor-pointer" title="溪海國小 70 週年">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">溪海國小 70 週年</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">台美生態綠旗學校</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-black text-emerald-900 tracking-tight leading-tight mt-0.5">
+            與飛機賽跑的溪海小農夫！
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="currentPlayerBadge" class="hidden sm:flex items-center gap-1.5 bg-emerald-50 border-2 border-emerald-200 rounded-xl px-3 py-1.5">
+          <span class="text-sm">🧑‍🎓</span>
+          <div class="text-left">
+            <div class="text-[10px] font-bold text-emerald-700 leading-none">目前選手</div>
+            <div id="headerPlayerName" class="text-sm font-black text-emerald-950 leading-tight max-w-[110px] truncate">尚未登入</div>
+          </div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl px-3 py-1.5 text-center">
+          <div class="text-[11px] font-bold text-amber-700 leading-none">最高紀錄</div>
+          <div id="bestScoreDisplay" class="text-base sm:text-lg font-black text-amber-900 leading-tight">0</div>
+        </div>
+        <button id="leaderboardBtn" type="button" class="bubble-btn btn-amber px-3 py-2 text-sm" aria-label="查看排行榜">
+          <span>🏆</span>
+          <span class="hidden sm:inline">排行榜</span>
+        </button>
+        <button id="soundToggleBtn" type="button" class="bubble-btn btn-white px-3 py-2 text-sm" aria-label="切換音效">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundText">音效開</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD STATUS BAR (Above Canvas) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white/85 backdrop-blur px-3 py-2.5 rounded-2xl shadow-sm border border-emerald-100">
+      <!-- Hearts -->
+      <div class="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-100">
+        <span class="text-xs font-bold text-rose-700">活力</span>
+        <div id="heartsDisplay" class="text-base sm:text-lg tracking-wider leading-none">❤️❤️❤️</div>
+      </div>
+
+      <!-- Score & Distance -->
+      <div class="flex items-center justify-between bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-100">
+        <div>
+          <div class="text-[11px] font-bold text-sky-700 leading-none">分數</div>
+          <div id="scoreDisplay" class="text-base sm:text-lg font-black text-sky-950 leading-tight">0</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] font-bold text-sky-700 leading-none">奔跑距離</div>
+          <div id="distanceDisplay" class="text-sm sm:text-base font-black text-sky-900 leading-tight">0 m</div>
+        </div>
+      </div>
+
+      <!-- 4 Xihai Pillar Badges -->
+      <div class="col-span-2 flex items-center justify-between gap-1.5 bg-emerald-50/70 px-2.5 py-1.5 rounded-xl border border-emerald-100">
+        <div id="badge-read" class="pillar-badge flex-1 text-center py-1 px-1 rounded-lg border-2 border-gray-200 bg-white/80 text-gray-400 text-xs font-bold" title="收集 3 本書解鎖愛閱小博士">
+          📚 <span class="hidden md:inline">愛閱</span><span id="cnt-read" class="ml-0.5">0/3</span>
+        </div>
+        <div id="badge-eco" class="pillar-badge flex-1 text-center py-1 px-1 rounded-lg border-2 border-gray-200 bg-white/80 text-gray-400 text-xs font-bold" title="收集 3 個在地蔬果解鎖綠旗農夫">
+          🍓 <span class="hidden md:inline">食農</span><span id="cnt-eco" class="ml-0.5">0/3</span>
+        </div>
+        <div id="badge-tech" class="pillar-badge flex-1 text-center py-1 px-1 rounded-lg border-2 border-gray-200 bg-white/80 text-gray-400 text-xs font-bold" title="收集 3 個智慧水滴解鎖科技星">
+          💧 <span class="hidden md:inline">智慧</span><span id="cnt-tech" class="ml-0.5">0/3</span>
+        </div>
+        <div id="badge-global" class="pillar-badge flex-1 text-center py-1 px-1 rounded-lg border-2 border-gray-200 bg-white/80 text-gray-400 text-xs font-bold" title="收集 2 架友誼飛機解鎖國際星">
+          ✈️ <span class="hidden md:inline">國際</span><span id="cnt-global" class="ml-0.5">0/2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME CANVAS SHELL -->
+    <div class="canvas-shell" id="canvasShell">
+      <canvas id="gameCanvas" aria-label="與飛機賽跑的溪海小農夫遊戲畫面"></canvas>
+
+      <!-- STAGE BANNER TOAST -->
+      <div id="stageToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-emerald-800/90 text-white text-xs sm:text-sm font-bold shadow-lg opacity-0 transition-opacity duration-300 z-10 whitespace-nowrap">
+        🌱 歡迎來到溪海操場與花田！
+      </div>
+
+      <!-- OVERLAY 1: START MENU -->
+      <div id="startOverlay" class="game-overlay">
+        <div class="modal-card text-center">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+            ✈️ 飛機劃過天際，溪海孩子朝向未來奔跑！
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-emerald-900 mb-1">準備好一起奔跑了嗎？</h2>
+          <p class="text-xs sm:text-sm text-gray-600 mb-3">
+            點擊畫面或按空白鍵跳躍（可<b>二段跳</b>！），收集溪海校園寶物、躲開塑膠垃圾與石頭，挑戰解鎖四大徽章！
+          </p>
+
+          <!-- Student Name & Class Login Input -->
+          <div class="mb-3 text-left bg-white p-2.5 rounded-xl border-2 border-emerald-200">
+            <label for="studentNameInput" class="block text-xs font-black text-emerald-900 mb-1.5">
+              🧑‍🎓 請輸入班級與學生姓名：
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <div class="sm:col-span-2">
+                <input
+                  type="text"
+                  id="studentClassInput"
+                  list="xihaiClassList"
+                  maxlength="10"
+                  placeholder="班級（如 301）"
+                  autocomplete="off"
+                  class="w-full px-3 py-2 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none text-sm font-bold text-gray-800 bg-amber-50/40"
+                />
+                <datalist id="xihaiClassList">
+                  <option value="附設幼兒園"></option>
+                  <option value="101"></option>
+                  <option value="102"></option>
+                  <option value="201"></option>
+                  <option value="202"></option>
+                  <option value="203"></option>
+                  <option value="301"></option>
+                  <option value="302"></option>
+                  <option value="401"></option>
+                  <option value="402"></option>
+                  <option value="501"></option>
+                  <option value="502"></option>
+                  <option value="601"></option>
+                  <option value="602"></option>
+                  <option value="603"></option>
+                  <option value="老師／來賓"></option>
+                </datalist>
+              </div>
+              <div class="sm:col-span-3">
+                <input
+                  type="text"
+                  id="studentNameInput"
+                  maxlength="16"
+                  placeholder="學生姓名（例如：王小明）"
+                  autocomplete="off"
+                  class="w-full px-3 py-2 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none text-sm font-bold text-gray-800 bg-emerald-50/40"
+                />
+              </div>
+            </div>
+            <div id="nameErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1">
+              ⚠️ 請先輸入你的姓名，才能登上溪海排行榜喔！
+            </div>
+          </div>
+
+          <!-- Choose Character -->
+          <div class="mb-3">
+            <div class="text-xs font-bold text-gray-500 mb-1.5">選擇你的溪海小選手：</div>
+            <div class="flex justify-center gap-3">
+              <button type="button" id="avatarBoy" class="avatar-opt selected flex items-center gap-2" onclick="selectAvatar('boy')">
+                <span class="text-2xl">🧢</span>
+                <div class="text-left">
+                  <div class="text-sm font-black text-emerald-900">小海</div>
+                  <div class="text-[11px] text-gray-500">活力黃帽</div>
+                </div>
+              </button>
+              <button type="button" id="avatarGirl" class="avatar-opt flex items-center gap-2" onclick="selectAvatar('girl')">
+                <span class="text-2xl">🎀</span>
+                <div class="text-left">
+                  <div class="text-sm font-black text-emerald-900">小溪</div>
+                  <div class="text-[11px] text-gray-500">陽光綠帽</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mini Visual Guide -->
+          <div class="grid grid-cols-2 gap-2 text-left bg-white p-2.5 rounded-xl border border-amber-100 mb-4 text-xs">
+            <div class="flex items-center gap-1.5"><span>📚🍓💧✈️</span><span class="font-bold text-emerald-800">收集寶物得高分</span></div>
+            <div class="flex items-center gap-1.5"><span>🚩</span><span class="font-bold text-amber-700">生態綠旗無敵衝刺</span></div>
+            <div class="flex items-center gap-1.5"><span>🗑️🪨</span><span class="font-bold text-rose-700">跳過垃圾與大石頭</span></div>
+            <div class="flex items-center gap-1.5"><span>💡</span><span class="font-bold text-sky-700">答對校史題可復活</span></div>
+          </div>
+
+          <button type="button" id="startGameBtn" class="bubble-btn btn-green w-full sm:w-auto px-8 py-3 text-lg float-slow">
+            🏃 開始奔跑！
+          </button>
+        </div>
+      </div>
+
+      <!-- OVERLAY 2: XIHAI ECO & HISTORY QUIZ (Revive / Bonus) -->
+      <div id="quizOverlay" class="game-overlay hidden-overlay">
+        <div class="modal-card">
+          <div class="flex items-center justify-between mb-2">
+            <span id="quizBadge" class="text-xs font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800">💡 溪海小博士復活挑戰</span>
+            <span class="text-xs font-bold text-emerald-700">答對恢復 1 顆 ❤️ + 50 分！</span>
+          </div>
+          <h3 id="quizQuestion" class="text-base sm:text-lg font-black text-gray-900 mb-3 leading-snug">
+            題目載入中...
+          </h3>
+          <div id="quizChoices" class="flex flex-col gap-2 mb-3"></div>
+          <div id="quizFeedback" class="hidden rounded-xl p-2.5 text-xs sm:text-sm font-bold mb-3"></div>
+          <button type="button" id="quizContinueBtn" class="hidden bubble-btn btn-sky w-full py-2.5 text-base">
+            繼續奔跑！
+          </button>
+        </div>
+      </div>
+
+      <!-- OVERLAY 3: HOW TO PLAY / XIHAI ENCYCLOPEDIA -->
+      <div id="guideOverlay" class="game-overlay hidden-overlay">
+        <div class="modal-card">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xl font-black text-emerald-900">📖 溪海小百科與玩法說明</h3>
+            <button type="button" onclick="closeGuide()" class="text-gray-400 hover:text-gray-700 font-black text-xl px-2">✕</button>
+          </div>
+          <div class="space-y-2.5 text-xs sm:text-sm text-gray-700 mb-4">
+            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">
+              <strong class="text-emerald-900">🎮 操作方式：</strong>
+              點擊遊戲畫面、按下方「跳躍」大按鈕，或按鍵盤 <kbd class="px-1.5 py-0.5 bg-white rounded border font-bold">空白鍵</kbd> / <kbd class="px-1.5 py-0.5 bg-white rounded border font-bold">↑</kbd> 都可以跳躍。在空中再按一次就能使出<b>「二段跳」</b>喔！
+            </div>
+            <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-100">
+              <strong class="text-amber-900">🌱 校園寶物故事：</strong>
+              <ul class="list-disc pl-4 mt-1 space-y-1">
+                <li><b>📚 玉山圖書館書本</b>：愛閱溪海，曾獲教育部閱讀磐石獎！</li>
+                <li><b>🍓 乾王草莓 / 🥒 小黃瓜 / 🌾 桃園3號香米</b>：溪海食農與可食地景！</li>
+                <li><b>💧 智慧滴灌水滴</b>：IoT 感測土壤濕度，需要多少給多少！</li>
+                <li><b>✈️ 國際友誼飛機</b>：連結韓國梁山市新明初等學校姊妹校！</li>
+                <li><b>🚩 台美生態綠旗</b>：撿到後變身無敵衝刺，與飛機並肩齊飛！</li>
+              </ul>
+            </div>
+          </div>
+          <button type="button" onclick="closeGuide()" class="bubble-btn btn-green w-full py-2.5 text-base">
+            我知道了！
+          </button>
+        </div>
+      </div>
+
+      <!-- OVERLAY 4: GAME OVER / REPORT CARD -->
+      <div id="gameOverOverlay" class="game-overlay hidden-overlay">
+        <div class="modal-card text-center">
+          <div id="endEmoji" class="text-4xl mb-1">🌟</div>
+          <h2 id="endTitle" class="text-2xl font-black text-emerald-900 mb-1">表現很棒，溪海小農夫！</h2>
+          <div id="endRankText" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-black mb-1.5">
+            🏅 目前排名計算中...
+          </div>
+          <div id="saveStatusBadge" class="text-[11px] font-bold text-sky-700 mb-3">
+            ☁️ 正在儲存成績到排行榜...
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-3">
+            <div class="bg-white p-2.5 rounded-xl border-2 border-amber-200">
+              <div class="text-xs font-bold text-amber-700">本次總分</div>
+              <div id="finalScore" class="text-2xl font-black text-amber-900">0</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border-2 border-sky-200">
+              <div class="text-xs font-bold text-sky-700">奔跑距離</div>
+              <div id="finalDistance" class="text-2xl font-black text-sky-900">0 m</div>
+            </div>
+          </div>
+
+          <!-- Unlocked Badges Summary -->
+          <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 mb-4">
+            <div class="text-xs font-bold text-emerald-800 mb-1.5">本次獲得的溪海榮譽徽章：</div>
+            <div id="finalBadges" class="flex flex-wrap justify-center gap-1.5 text-xs font-bold"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 justify-center">
+            <button type="button" id="restartBtn" class="bubble-btn btn-green flex-1 py-2.5 text-base">
+              🔄 再跑一次！
+            </button>
+            <button type="button" id="switchStudentBtn" class="bubble-btn btn-sky px-4 py-2.5 text-sm">
+              👤 換下一位同學
+            </button>
+            <button type="button" onclick="openLeaderboard()" class="bubble-btn btn-amber px-4 py-2.5 text-sm">
+              🏆 排行榜
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 5: STUDENT LEADERBOARD (TOP 10) -->
+      <div id="leaderboardOverlay" class="game-overlay hidden-overlay">
+        <div class="modal-card">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-xl font-black text-emerald-900">🏆 溪海小農夫前 10 名排行榜</h3>
+              <span id="cloudSyncStatus" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">
+                ☁️ 雲端連線中...
+              </span>
+            </div>
+            <button type="button" onclick="closeLeaderboard()" class="text-gray-400 hover:text-gray-700 font-black text-xl px-2">✕</button>
+          </div>
+
+          <!-- Sort & Class Filter Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="sortScoreBtn" onclick="setLeaderboardSort('score')" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer">
+                依分數排序
+              </button>
+              <button type="button" id="sortDistBtn" onclick="setLeaderboardSort('distance')" class="px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer">
+                依距離排序
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="classFilterSelect" class="text-xs font-bold text-emerald-800">班級：</label>
+              <select
+                id="classFilterSelect"
+                onchange="setClassFilter(this.value)"
+                class="px-2.5 py-1 rounded-lg text-xs font-black bg-amber-50 text-amber-950 border-2 border-amber-300 focus:border-emerald-500 focus:outline-none cursor-pointer"
+              >
+                <option value="all">全部班級</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Logged-in Student Personal Record Summary -->
+          <div id="myStandingCard" class="hidden mb-2 px-3 py-2 rounded-xl bg-amber-50 border-2 border-amber-200 flex items-center justify-between gap-2 text-xs">
+            <div class="font-black text-amber-950 truncate" id="myStandingInfo"></div>
+            <div class="font-black text-emerald-800 shrink-0" id="myStandingScore"></div>
+          </div>
+
+          <!-- Ranked List (Top 10) -->
+          <div id="leaderboardList" class="bg-white rounded-xl border-2 border-emerald-100 divide-y divide-emerald-50 max-h-[190px] overflow-y-auto mb-2.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[10px] text-gray-400 font-mono mb-2.5">
+            <span class="break-all">裝置連線代碼：<span id="syncUserId">連線中...</span></span>
+            <span id="filteredCountLabel" class="font-sans font-bold text-emerald-700 shrink-0"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+              🛡️ 成績已鎖定保護（保留前 10 名）
+            </span>
+            <button type="button" onclick="closeLeaderboard()" class="bubble-btn btn-green px-6 py-2 text-sm">
+              返回遊戲
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 6: TEACHER ADMIN MODAL (HIDDEN ENTRY + PIN PROTECTED) -->
+      <div id="teacherOverlay" class="game-overlay hidden-overlay">
+        <div class="modal-card">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg sm:text-xl font-black text-emerald-900">🔒 教師專用管理面板</h3>
+            <button type="button" onclick="closeTeacherModal()" class="text-gray-400 hover:text-gray-700 font-black text-xl px-2">✕</button>
+          </div>
+
+          <!-- Step 1: PIN Verification -->
+          <div id="teacherPinSection">
+            <p class="text-xs sm:text-sm text-gray-600 mb-3">
+              此面板僅供老師管理比賽成績使用，請輸入教師密碼以解鎖匯出、刪除與密碼設定功能。
+            </p>
+            <div class="flex gap-2 mb-2">
+              <input
+                type="password"
+                id="teacherPinInput"
+                inputmode="numeric"
+                maxlength="12"
+                placeholder="請輸入教師密碼"
+                autocomplete="off"
+                class="flex-1 px-3 py-2 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none text-sm font-bold text-gray-800 bg-white"
+              />
+              <button type="button" onclick="verifyTeacherPin()" class="bubble-btn btn-green px-5 py-2 text-sm shrink-0">
+                解鎖
+              </button>
+            </div>
+            <div id="teacherPinError" class="hidden text-xs font-bold text-rose-600 mb-2">
+              ⚠️ 密碼錯誤，請再試一次！
+            </div>
+            <div class="text-[11px] text-slate-600 bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5">
+              🔐 學生遊玩畫面已完全隱藏管理與刪除功能；連續輸入錯誤 3 次將暫時鎖定 30 秒。
+            </div>
+          </div>
+
+          <!-- Step 2: Unlocked Teacher Controls -->
+          <div id="teacherPanelSection" class="hidden space-y-3">
+            <!-- Export CSV (Teacher Only) -->
+            <div class="bg-emerald-50 p-2.5 rounded-xl border-2 border-emerald-200 flex items-center justify-between gap-2">
+              <div class="text-xs font-black text-emerald-900">📊 匯出成績單（Excel CSV）</div>
+              <button type="button" onclick="exportLeaderboardCSV()" class="text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg cursor-pointer shrink-0">
+                📥 匯出成績單
+              </button>
+            </div>
+
+            <!-- Single Record Removal -->
+            <div class="bg-white p-2.5 rounded-xl border-2 border-emerald-100">
+              <div class="text-xs font-black text-emerald-900 mb-1.5">🧹 刪除單筆紀錄（可移除測試或亂打的姓名）</div>
+              <div id="teacherRecordList" class="divide-y divide-gray-100 max-h-[120px] overflow-y-auto text-xs"></div>
+            </div>
+
+            <!-- Batch Clear Controls -->
+            <div class="bg-rose-50 p-2.5 rounded-xl border-2 border-rose-200">
+              <div class="text-xs font-black text-rose-900 mb-1.5">⚠️ 批次清空成績（需二次確認）</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="clearClassBtn" onclick="requestTeacherClear('class')" class="text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                  🗑️ 清空目前篩選班級
+                </button>
+                <button type="button" id="clearAllCloudBtn" onclick="requestTeacherClear('all')" class="text-xs font-bold text-rose-700 bg-white hover:bg-rose-100 border border-rose-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                  🗑️ 清空全校所有成績
+                </button>
+              </div>
+            </div>
+
+            <!-- Change PIN -->
+            <div class="bg-sky-50 p-2.5 rounded-xl border-2 border-sky-200">
+              <div class="text-xs font-black text-sky-900 mb-1.5">🔑 修改教師管理密碼（建議活動前更改）</div>
+              <div class="flex gap-2">
+                <input
+                  type="password"
+                  id="newTeacherPinInput"
+                  maxlength="12"
+                  placeholder="輸入 4～12 碼新密碼"
+                  autocomplete="off"
+                  class="flex-1 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white text-xs font-bold focus:outline-none focus:border-sky-500"
+                />
+                <button type="button" onclick="updateTeacherPin()" class="text-xs font-black text-white bg-sky-600 hover:bg-sky-700 px-3 py-1.5 rounded-lg cursor-pointer shrink-0">
+                  儲存新密碼
+                </button>
+              </div>
+              <div id="pinChangeFeedback" class="hidden text-[11px] font-bold mt-1"></div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="closeTeacherModal()" class="bubble-btn btn-green px-5 py-2 text-sm">
+                🔒 鎖定並返回遊戲
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXTERNAL CONTROL BAR (Below Canvas, big touch targets) -->
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+      <button type="button" id="jumpActionBtn" class="bubble-btn btn-amber px-9 py-3.5 text-lg sm:text-xl flex-1 sm:flex-none sm:min-w-[220px]">
+        ⬆️ 跳躍 / 二段跳
+      </button>
+      <button type="button" id="pauseBtn" class="bubble-btn btn-sky px-5 py-3.5 text-sm sm:text-base">
+        ⏸️ 暫停
+      </button>
+      <button type="button" id="guideBtn" class="bubble-btn btn-white px-5 py-3.5 text-sm sm:text-base">
+        📖 玩法與小百科
+      </button>
+    </div>
+
+    <!-- FOOTER TIP -->
+    <footer class="text-center text-xs text-emerald-800/75 font-medium pb-2">
+      桃園市大園區溪海國民小學（1957 獨立設校 · 2027 七十週年）｜健康活力・感恩關懷・創新卓越
+    </footer>
+
+  </div>
+
+  <!-- MAIN GAME ENGINE SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. AUDIO SYSTEM (Tone.js Synthesized Sound Effects)
+    // =========================================================================
+    let soundEnabled = true;
+    let synth = null;
+
+    function ensureAudioReady() {
+      if (!soundEnabled || typeof Tone === 'undefined') return null;
+      try {
+        if (Tone.context && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.15 }
+          }).toDestination();
+          synth.volume.value = -8;
+        }
+        return synth;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playSound(type) {
+      const s = ensureAudioReady();
+      if (!s) return;
+      try {
+        const now = Tone.now();
+        if (type === 'jump') {
+          s.triggerAttackRelease('C5', '16n', now);
+          s.triggerAttackRelease('E5', '16n', now + 0.05);
+        } else if (type === 'doubleJump') {
+          s.triggerAttackRelease('E5', '16n', now);
+          s.triggerAttackRelease('A5', '16n', now + 0.05);
+        } else if (type === 'collect') {
+          s.triggerAttackRelease(['G5', 'C6'], '16n', now);
+        } else if (type === 'flag') {
+          s.triggerAttackRelease('C5', '16n', now);
+          s.triggerAttackRelease('E5', '16n', now + 0.07);
+          s.triggerAttackRelease('G5', '16n', now + 0.14);
+          s.triggerAttackRelease('C6', '8n', now + 0.21);
+        } else if (type === 'hit') {
+          s.triggerAttackRelease('G3', '8n', now);
+          s.triggerAttackRelease('Eb3', '8n', now + 0.08);
+        } else if (type === 'correct') {
+          s.triggerAttackRelease('E5', '16n', now);
+          s.triggerAttackRelease('G5', '16n', now + 0.08);
+          s.triggerAttackRelease('C6', '8n', now + 0.16);
+        } else if (type === 'gameover') {
+          s.triggerAttackRelease('G4', '8n', now);
+          s.triggerAttackRelease('E4', '8n', now + 0.14);
+          s.triggerAttackRelease('C4', '4n', now + 0.28);
+        }
+      } catch (err) {
+        // Ignore audio scheduling errors
+      }
+    }
+
+    // =========================================================================
+    // 2. XIHAI EDUCATIONAL DATA (Quizzes, Collectibles, Obstacles, Milestones)
+    // =========================================================================
+    const XIHAI_QUIZZES = [
+      {
+        q: '溪海國小在哪一年正式獨立設校，並將於 2027 年迎來七十週年？',
+        choices: ['1957 年（民國 46 年）', '1980 年（民國 69 年）', '2000 年（民國 89 年）'],
+        answer: 0,
+        explain: '溪海國小在民國 46 年（1957）6 月 20 日正式獨立設校！'
+      },
+      {
+        q: '溪海國小在 2023 年榮獲了哪一項國際環境教育最高認證？',
+        choices: ['海洋藍旗認證', '台美生態學校「綠旗」認證', '太空探索金旗認證'],
+        answer: 1,
+        explain: '民國 112 年 9 月，溪海國小取得台美生態學校「綠旗」認證！'
+      },
+      {
+        q: '溪海國小曾與哪一個國家的「梁山市新明初等學校」締結姊妹校並跨海交流？',
+        choices: ['日本', '韓國', '澳洲'],
+        answer: 1,
+        explain: '民國 106 年 6 月，溪海國小與韓國梁山市新明初等學校締結姊妹校！'
+      },
+      {
+        q: '溪海國小的「愛閱溪海」閱讀教育心臟基地，是 2010 年落成的哪一座圖書館？',
+        choices: ['玉山圖書館', '阿里山圖書館', '陽明山圖書館'],
+        answer: 0,
+        explain: '民國 99 年（2010）6 月落成的玉山圖書館，是溪海孩子最愛閱讀的空間！'
+      },
+      {
+        q: '中年級同學種植「乾王草莓」並用溫濕度計觀察，驚喜發現什麼天氣會讓草莓更紅更甜？',
+        choices: ['大太陽 40 度高溫', '冬天寒流低溫', '下大雨淹水'],
+        answer: 1,
+        explain: '同學長期記錄發現，寒流低溫反而催生出更紅潤甘甜的草莓！'
+      },
+      {
+        q: '溪海國小的「智慧農業系統」如何運用科技幫助植物澆水？',
+        choices: ['感測土壤濕度，乾燥時自動精準滴灌', '每天固定灑水十小時', '請機器人提水桶倒水'],
+        answer: 0,
+        explain: '透過 IoT 感測土壤濕度，需要多少水才給多少，既省水又聰明！'
+      },
+      {
+        q: '溪海國小推動「食米學園計畫」，讓同學認識大園在地栽種的哪一種香米？',
+        choices: ['桃園 3 號香米', '台北 99 號米', '花蓮 100 號米'],
+        answer: 0,
+        explain: '「桃園 3 號」香米是大園在地優質好米，大家還一起體驗手工割稻喔！'
+      },
+      {
+        q: '春季校園裡的香水百合與海芋花期結束後，溪海小朋友會怎麼處理花盆與土壤？',
+        choices: ['全部丟進垃圾車', '再利用土壤轉植有機小黃瓜', '把花盆藏在倉庫裡'],
+        answer: 1,
+        explain: '「起點是觀賞，終點是食物」，再利用花盆土壤種出香脆有機小黃瓜！'
+      }
+    ];
+
+    const ITEM_TYPES = [
+      { id: 'book',       pillar: 'read',   emoji: '📚', label: '愛閱書本',    points: 20, color: '#0284c7' },
+      { id: 'strawberry', pillar: 'eco',    emoji: '🍓', label: '乾王草莓',    points: 20, color: '#e11d48' },
+      { id: 'cucumber',   pillar: 'eco',    emoji: '🥒', label: '有機小黃瓜',  points: 20, color: '#16a34a' },
+      { id: 'rice',       pillar: 'eco',    emoji: '🌾', label: '桃園3號香米', points: 25, color: '#d97706' },
+      { id: 'water',      pillar: 'tech',   emoji: '💧', label: '智慧滴灌',    points: 25, color: '#0ea5e9' },
+      { id: 'plane',      pillar: 'global', emoji: '✈️', label: '國際友誼',    points: 30, color: '#6366f1' },
+      { id: 'flag',       pillar: 'flag',   emoji: '🚩', label: '生態綠旗',    points: 40, color: '#15803d' }
+    ];
+
+    const OBSTACLE_TYPES = [
+      { emoji: '🗑️', w: 36, h: 38, label: '垃圾桶' },
+      { emoji: '🪨', w: 38, h: 32, label: '大石頭' },
+      { emoji: '🛍️', w: 34, h: 36, label: '塑膠袋' }
+    ];
+
+    const MILESTONE_SIGNS = [
+      { dist: 50,  year: '1957', label: '溪海獨立設校' },
+      { dist: 160, year: '2010', label: '玉山圖書館' },
+      { dist: 280, year: '2017', label: '台韓姊妹校' },
+      { dist: 400, year: '2023', label: '生態綠旗認證' },
+      { dist: 520, year: '2027', label: '溪海 70 週年' }
+    ];
+
+    // =========================================================================
+    // 3. CANVAS SETUP & RESPONSIVE SIZING
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasShell = document.getElementById('canvasShell');
+
+    let W = 800;
+    let H = 380;
+    let groundY = 300;
+
+    function resizeCanvas() {
+      const rect = canvasShell.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(300, Math.floor(rect.width));
+      H = Math.max(260, Math.floor(rect.height));
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      groundY = Math.floor(H * 0.78);
+
+      if (player.onGround || player.y > groundY - player.h) {
+        player.y = groundY - player.h;
+      }
+      player.x = Math.max(44, Math.min(110, Math.floor(W * 0.14)));
+    }
+
+    // =========================================================================
+    // 4. GAME STATE & ENTITIES
+    // =========================================================================
+    const game = {
+      status: 'start', // 'start' | 'playing' | 'paused' | 'quiz' | 'gameover'
+      avatar: 'boy',
+      studentClass: '',
+      studentName: '',
+      score: 0,
+      bestScore: 0,
+      distance: 0,
+      hearts: 3,
+      maxHearts: 3,
+      stageIndex: 0,
+      baseSpeed: 235,
+      maxSpeed: 430,
+      speed: 235,
+      worldTime: 0,
+      invincibleTimer: 0,
+      hurtTimer: 0,
+      spawnObstacleTimer: 1.5,
+      spawnItemTimer: 0.75,
+      nextMilestoneIdx: 0,
+      badges: { read: 0, eco: 0, tech: 0, global: 0 },
+      quizUsedCount: 0,
+      usedQuizIndices: [],
+      leaderboard: [],
+      leaderboardSort: 'score',
+      leaderboardClassFilter: 'all',
+      teacherPin: '1957',
+      teacherUnlocked: false,
+      teacherPinAttempts: 0,
+      teacherLockUntil: 0,
+      teacherClearPending: null // null | 'class' | 'all'
+    };
+
+    const player = {
+      x: 84,
+      y: 244,
+      w: 44,
+      h: 56,
+      vy: 0,
+      onGround: true,
+      jumpsLeft: 2,
+      runCycle: 0
+    };
+
+    const plane = {
+      x: -160,
+      y: 54,
+      speed: 78,
+      bob: 0
+    };
+
+    let clouds = [];
+    let flowers = [];
+    let milestones = [];
+    let obstacles = [];
+    let items = [];
+    let particles = [];
+    let popups = [];
+
+    function initScenery() {
+      clouds = [];
+      for (let i = 0; i < 5; i++) {
+        clouds.push({
+          x: Math.random() * W,
+          y: 24 + Math.random() * (H * 0.26),
+          scale: 0.65 + Math.random() * 0.55,
+          speed: 14 + Math.random() * 18
+        });
+      }
+
+      flowers = [];
+      const kinds = ['lily', 'rice', 'grass'];
+      for (let i = 0; i < 16; i++) {
+        flowers.push({
+          x: (W / 16) * i + Math.random() * 30,
+          kind: kinds[i % kinds.length]
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. PLAYER CONTROLS, STUDENT LOGIN & TOASTS
+    // =========================================================================
+    let stageToastTimer = null;
+
+    function showStageToast(msg) {
+      const toast = document.getElementById('stageToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      if (stageToastTimer) clearTimeout(stageToastTimer);
+      stageToastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2400);
+    }
+
+    function selectAvatar(choice) {
+      game.avatar = choice === 'girl' ? 'girl' : 'boy';
+      const boyBtn = document.getElementById('avatarBoy');
+      const girlBtn = document.getElementById('avatarGirl');
+      if (boyBtn) boyBtn.classList.toggle('selected', game.avatar === 'boy');
+      if (girlBtn) girlBtn.classList.toggle('selected', game.avatar === 'girl');
+    }
+
+    function updateHeaderPlayer() {
+      const nameEl = document.getElementById('headerPlayerName');
+      const badgeEl = document.getElementById('currentPlayerBadge');
+      if (nameEl) {
+        const display = game.studentName
+          ? (game.studentClass ? `${game.studentClass} ${game.studentName}` : game.studentName)
+          : '尚未登入';
+        nameEl.textContent = display;
+      }
+      if (badgeEl && game.studentName) {
+        badgeEl.classList.remove('hidden');
+      }
+    }
+
+    function startGame() {
+      const nameInput = document.getElementById('studentNameInput');
+      const classInput = document.getElementById('studentClassInput');
+      const errEl = document.getElementById('nameErrorMsg');
+
+      if (game.status === 'start' || !game.studentName) {
+        const enteredName = nameInput ? nameInput.value.trim() : '';
+        const enteredClass = classInput ? classInput.value.trim() : '';
+        if (!enteredName) {
+          if (errEl) errEl.classList.remove('hidden');
+          if (nameInput) nameInput.focus();
+          return;
+        }
+        game.studentName = enteredName;
+        game.studentClass = enteredClass || '未分班';
+        if (errEl) errEl.classList.add('hidden');
+        updateHeaderPlayer();
+      }
+
+      ensureAudioReady();
+
+      game.status = 'playing';
+      game.score = 0;
+      game.distance = 0;
+      game.hearts = game.maxHearts;
+      game.stageIndex = 0;
+      game.speed = game.baseSpeed;
+      game.invincibleTimer = 0;
+      game.hurtTimer = 0;
+      game.spawnObstacleTimer = 1.4;
+      game.spawnItemTimer = 0.7;
+      game.nextMilestoneIdx = 0;
+      game.badges = { read: 0, eco: 0, tech: 0, global: 0 };
+      game.quizUsedCount = 0;
+      game.usedQuizIndices = [];
+
+      player.y = groundY - player.h;
+      player.vy = 0;
+      player.onGround = true;
+      player.jumpsLeft = 2;
+
+      obstacles = [];
+      items = [];
+      milestones = [];
+      particles = [];
+      popups = [];
+
+      document.getElementById('startOverlay').classList.add('hidden-overlay');
+      document.getElementById('gameOverOverlay').classList.add('hidden-overlay');
+      document.getElementById('quizOverlay').classList.add('hidden-overlay');
+      document.getElementById('leaderboardOverlay').classList.add('hidden-overlay');
+      document.getElementById('guideOverlay').classList.add('hidden-overlay');
+      document.getElementById('teacherOverlay').classList.add('hidden-overlay');
+      document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
+
+      updateHUD();
+      showStageToast(`🌱 ${game.studentName} 出發！第一站：溪海花田與操場`);
+    }
+
+    function switchStudent() {
+      game.status = 'start';
+      game.studentName = '';
+      const nameInput = document.getElementById('studentNameInput');
+      if (nameInput) nameInput.value = '';
+      const errEl = document.getElementById('nameErrorMsg');
+      if (errEl) errEl.classList.add('hidden');
+      updateHeaderPlayer();
+
+      document.getElementById('gameOverOverlay').classList.add('hidden-overlay');
+      document.getElementById('startOverlay').classList.remove('hidden-overlay');
+      if (nameInput) setTimeout(() => nameInput.focus(), 60);
+    }
+
+    function doJump() {
+      if (game.status !== 'playing') return;
+      if (player.jumpsLeft > 0) {
+        const isFirst = player.jumpsLeft === 2;
+        player.vy = isFirst ? -590 : -530;
+        player.onGround = false;
+        player.jumpsLeft -= 1;
+        playSound(isFirst ? 'jump' : 'doubleJump');
+        spawnParticles(
+          player.x + player.w / 2,
+          player.y + player.h,
+          isFirst ? '#fde047' : '#38bdf8',
+          isFirst ? 5 : 8
+        );
+      }
+    }
+
+    function togglePause() {
+      if (game.status === 'playing') {
+        game.status = 'paused';
+        document.getElementById('pauseBtn').innerHTML = '▶️ 繼續';
+        showStageToast('⏸️ 遊戲暫停中');
+      } else if (game.status === 'paused') {
+        game.status = 'playing';
+        document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
+      }
+    }
+
+    function openGuide() {
+      if (game.status === 'playing') {
+        game.status = 'paused';
+        document.getElementById('pauseBtn').innerHTML = '▶️ 繼續';
+      }
+      document.getElementById('guideOverlay').classList.remove('hidden-overlay');
+    }
+
+    function closeGuide() {
+      document.getElementById('guideOverlay').classList.add('hidden-overlay');
+      if (game.status === 'paused') {
+        game.status = 'playing';
+        document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
+      }
+    }
+
+    // =========================================================================
+    // 6. LEADERBOARD HELPERS, LOCAL BACKUP & TOP 10 RETENTION
+    // =========================================================================
+    const LOCAL_STORAGE_KEY = 'xihai_runner_leaderboard_v1';
+    const LOCAL_PIN_KEY = 'xihai_runner_teacher_pin_v1';
+    const TOP_RANK_LIMIT = 10;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadLocalLeaderboard() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            game.leaderboard = parsed;
+            syncBestScoreDisplay();
+          }
+        }
+        const savedPin = localStorage.getItem(LOCAL_PIN_KEY);
+        if (savedPin && savedPin.length >= 4) {
+          game.teacherPin = savedPin;
+        }
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function saveLocalLeaderboard() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(game.leaderboard));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function syncBestScoreDisplay() {
+      const topScore = game.leaderboard.reduce((max, item) => Math.max(max, Number(item.score) || 0), game.bestScore);
+      game.bestScore = topScore;
+      const el = document.getElementById('bestScoreDisplay');
+      if (el) el.textContent = game.bestScore;
+    }
+
+    function getSortedLeaderboard(sortBy = game.leaderboardSort, classFilter = game.leaderboardClassFilter) {
+      const filtered = classFilter === 'all'
+        ? [...game.leaderboard]
+        : game.leaderboard.filter(e => (e.className || '未分班') === classFilter);
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'distance') {
+          return (b.distance - a.distance) || (b.score - a.score);
+        }
+        return (b.score - a.score) || (b.distance - a.distance);
+      });
+      return filtered;
+    }
+
+    function updateSaveStatusBadge(text, colorClass) {
+      const el = document.getElementById('saveStatusBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-bold mb-3 ${colorClass || 'text-sky-700'}`;
+    }
+
+    function updateClassFilterOptions() {
+      const sel = document.getElementById('classFilterSelect');
+      if (!sel) return;
+
+      const counts = {};
+      game.leaderboard.forEach(e => {
+        const cls = e.className || '未分班';
+        counts[cls] = (counts[cls] || 0) + 1;
+      });
+      const classes = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+
+      const currentVal = game.leaderboardClassFilter;
+      let html = `<option value="all">全部班級（前 ${TOP_RANK_LIMIT} 名）</option>`;
+      classes.forEach(cls => {
+        html += `<option value="${escapeHtml(cls)}">${escapeHtml(cls)}（${Math.min(counts[cls], TOP_RANK_LIMIT)}人）</option>`;
+      });
+      sel.innerHTML = html;
+
+      if (currentVal !== 'all' && !counts[currentVal]) {
+        game.leaderboardClassFilter = 'all';
+        sel.value = 'all';
+      } else {
+        sel.value = currentVal;
+      }
+    }
+
+    function recordStudentScore(badgesCount) {
+      const cls = game.studentClass || '未分班';
+      const name = game.studentName || '溪海小農夫';
+      const dist = Math.floor(game.distance);
+      const record = {
+        className: cls,
+        name,
+        avatar: game.avatar,
+        score: game.score,
+        distance: dist,
+        badgesCount,
+        attempts: 1,
+        lastScore: game.score,
+        updatedAt: Date.now()
+      };
+
+      const existingIdx = game.leaderboard.findIndex(
+        e => e.name === name && (e.className || '未分班') === cls
+      );
+
+      let isNewBest = true;
+      if (existingIdx >= 0) {
+        const prev = game.leaderboard[existingIdx];
+        isNewBest =
+          record.score > prev.score ||
+          (record.score === prev.score && record.distance > prev.distance);
+        game.leaderboard[existingIdx] = {
+          ...prev,
+          avatar: isNewBest ? record.avatar : prev.avatar,
+          score: Math.max(prev.score, record.score),
+          distance: isNewBest ? record.distance : prev.distance,
+          badgesCount: Math.max(prev.badgesCount || 0, record.badgesCount),
+          attempts: (Number(prev.attempts) || 1) + 1,
+          lastScore: record.score,
+          updatedAt: Date.now()
+        };
+      } else {
+        game.leaderboard.push(record);
+      }
+
+      // Enforce Top 10 retention per class
+      const sameClassEntries = game.leaderboard
+        .filter(e => (e.className || '未分班') === cls)
+        .sort((a, b) => (b.score - a.score) || (b.distance - a.distance));
+      const otherClassEntries = game.leaderboard.filter(e => (e.className || '未分班') !== cls);
+      const keptClassEntries = sameClassEntries.slice(0, TOP_RANK_LIMIT);
+      game.leaderboard = [...otherClassEntries, ...keptClassEntries];
+
+      saveLocalLeaderboard();
+      syncBestScoreDisplay();
+
+      const allSorted = getSortedLeaderboard('score', 'all');
+      const allTop10 = allSorted.slice(0, TOP_RANK_LIMIT);
+      const rankInAll = allTop10.findIndex(e => e.name === name && (e.className || '未分班') === cls) + 1;
+      const inClassTop10 = keptClassEntries.some(e => e.name === name);
+      const inTop10 = rankInAll > 0;
+      const tenthScore = allTop10.length >= TOP_RANK_LIMIT ? allTop10[TOP_RANK_LIMIT - 1].score : 0;
+      const pointsToTop10 = inTop10 ? 0 : Math.max(1, tenthScore - game.score + 1);
+
+      updateSaveStatusBadge('☁️ 正在儲存成績到前 10 名排行榜...', 'text-sky-700');
+      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.saveScore === 'function') {
+        window.cloudLeaderboard.saveScore(record).then((res) => {
+          if (res && res.mode === 'cloud') {
+            if (res.inTop10 === false) {
+              updateSaveStatusBadge(
+                `💪 本次未進入班級前 ${TOP_RANK_LIMIT} 名，再多拿一點分數就能上榜喔！`,
+                'text-amber-700'
+              );
+            } else {
+              updateSaveStatusBadge(
+                isNewBest
+                  ? `✅ 成績已雲端儲存！🎉 恭喜創下個人新紀錄（保留前 ${TOP_RANK_LIMIT} 名）！`
+                  : `✅ 成績已雲端儲存（已保留前 ${TOP_RANK_LIMIT} 名與你的最高分）`,
+                'text-emerald-700'
+              );
+            }
+          } else if (res && res.mode === 'queued') {
+            updateSaveStatusBadge('⏳ 連線中，已排入自動儲存佇列...', 'text-amber-700');
+          } else {
+            updateSaveStatusBadge(
+              inClassTop10
+                ? (isNewBest
+                    ? `✅ 成績已儲存至前 ${TOP_RANK_LIMIT} 名排行榜！🎉 創下個人新紀錄！`
+                    : `✅ 成績已儲存至前 ${TOP_RANK_LIMIT} 名排行榜！`)
+                : `💪 本次未進入前 ${TOP_RANK_LIMIT} 名，再挑戰一次吧！`,
+              inClassTop10 ? 'text-emerald-700' : 'text-amber-700'
+            );
+          }
+        });
+      } else {
+        updateSaveStatusBadge(
+          inClassTop10
+            ? `✅ 成績已儲存至前 ${TOP_RANK_LIMIT} 名排行榜！`
+            : `💪 本次未進入前 ${TOP_RANK_LIMIT} 名，再挑戰一次吧！`,
+          inClassTop10 ? 'text-emerald-700' : 'text-amber-700'
+        );
+      }
+
+      updateClassFilterOptions();
+      return { rank: rankInAll, inTop10, inClassTop10, pointsToTop10 };
+    }
+
+    function openLeaderboard() {
+      if (game.status === 'playing') {
+        game.status = 'paused';
+        document.getElementById('pauseBtn').innerHTML = '▶️ 繼續';
+      }
+      updateClassFilterOptions();
+      renderLeaderboard();
+      document.getElementById('leaderboardOverlay').classList.remove('hidden-overlay');
+    }
+
+    function closeLeaderboard() {
+      document.getElementById('leaderboardOverlay').classList.add('hidden-overlay');
+      if (game.status === 'paused') {
+        game.status = 'playing';
+        document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
+      }
+    }
+
+    function setLeaderboardSort(sortBy) {
+      game.leaderboardSort = sortBy === 'distance' ? 'distance' : 'score';
+      const scoreBtn = document.getElementById('sortScoreBtn');
+      const distBtn = document.getElementById('sortDistBtn');
+      if (scoreBtn && distBtn) {
+        const isScore = game.leaderboardSort === 'score';
+        scoreBtn.className = isScore
+          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
+        distBtn.className = !isScore
+          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white border-2 border-emerald-600 cursor-pointer'
+          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-emerald-800 border-2 border-emerald-200 cursor-pointer';
+      }
+      renderLeaderboard();
+    }
+
+    function setClassFilter(val) {
+      game.leaderboardClassFilter = val || 'all';
+      renderLeaderboard();
+      if (game.teacherUnlocked) renderTeacherRecordList();
+    }
+
+    function renderLeaderboard() {
+      const listEl = document.getElementById('leaderboardList');
+      const countEl = document.getElementById('filteredCountLabel');
+      const myCardEl = document.getElementById('myStandingCard');
+      const myInfoEl = document.getElementById('myStandingInfo');
+      const myScoreEl = document.getElementById('myStandingScore');
+      if (!listEl) return;
+
+      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter);
+      const topList = sorted.slice(0, TOP_RANK_LIMIT);
+
+      if (countEl) {
+        countEl.textContent = game.leaderboardClassFilter === 'all'
+          ? `保留前 ${TOP_RANK_LIMIT} 名（目前 ${topList.length} 名）`
+          : `${game.leaderboardClassFilter} 前 ${TOP_RANK_LIMIT} 名（目前 ${topList.length} 名）`;
+      }
+
+      if (myCardEl && myInfoEl && myScoreEl) {
+        const myIdx = game.studentName
+          ? sorted.findIndex(
+              e => e.name === game.studentName && (e.className || '未分班') === (game.studentClass || '未分班')
+            )
+          : -1;
+        if (myIdx >= 0) {
+          const me = sorted[myIdx];
+          if (myIdx < TOP_RANK_LIMIT) {
+            myInfoEl.textContent = `⭐ 我的紀錄：第 ${myIdx + 1} 名（前 ${TOP_RANK_LIMIT} 強）｜${me.className || '未分班'} ${me.name}`;
+          } else {
+            const tenth = topList[TOP_RANK_LIMIT - 1];
+            const gap = tenth ? Math.max(1, tenth.score - me.score + 1) : 1;
+            myInfoEl.textContent = `⭐ 目前第 ${myIdx + 1} 名（距前 ${TOP_RANK_LIMIT} 名還差 ${gap} 分）｜${me.name}`;
+          }
+          myScoreEl.textContent = `${me.score} 分 / ${me.distance} m`;
+          myCardEl.classList.remove('hidden');
+        } else {
+          myCardEl.classList.add('hidden');
+        }
+      }
+
+      if (topList.length === 0) {
+        listEl.innerHTML = '<div class="py-8 text-center text-xs sm:text-sm font-bold text-gray-400">目前還沒有挑戰紀錄，快當第一位登上溪海前 10 名排行榜的小農夫吧！🌱</div>';
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      listEl.innerHTML = topList.map((entry, idx) => {
+        const rankBadge = idx < 3
+          ? `<span class="text-lg leading-none">${medals[idx]}</span>`
+          : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black">${idx + 1}</span>`;
+        const isMe = entry.name === game.studentName && (entry.className || '未分班') === (game.studentClass || '未分班');
+        const avatarIcon = entry.avatar === 'girl' ? '🎀' : '🧢';
+        const clsTag = escapeHtml(entry.className || '未分班');
+        const safeName = escapeHtml(entry.name);
+        const attempts = Number(entry.attempts) || 1;
+
+        return `
+          <div class="flex items-center justify-between px-3 py-2 ${isMe ? 'bg-amber-50/80' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 text-center shrink-0">${rankBadge}</div>
+              <span class="text-base shrink-0">${avatarIcon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">${clsTag}</span>
+                  <span class="text-sm font-black text-gray-900 truncate">${safeName}</span>
+                </div>
+                <div class="text-[11px] font-bold text-gray-500">
+                  🏅 徽章 ${entry.badgesCount || 0}/4 ・ 挑戰 ${attempts} 次
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <div class="text-sm font-black text-emerald-800">${entry.score} 分</div>
+              <div class="text-[11px] font-bold text-sky-700">${entry.distance} m</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Cloud Sync Callbacks invoked by the Firebase module
+    window.onCloudLeaderboardUpdated = function(entries) {
+      if (!Array.isArray(entries)) return;
+      game.leaderboard = entries;
+      saveLocalLeaderboard();
+      syncBestScoreDisplay();
+      updateClassFilterOptions();
+      renderLeaderboard();
+      if (game.teacherUnlocked) renderTeacherRecordList();
+    };
+
+    window.onCloudTeacherPinUpdated = function(pin) {
+      if (typeof pin === 'string' && pin.length >= 4) {
+        game.teacherPin = pin;
+        try { localStorage.setItem(LOCAL_PIN_KEY, pin); } catch (e) {}
+      }
+    };
+
+    // =========================================================================
+    // 7. HIDDEN TEACHER ADMIN PANEL & CSV EXPORT
+    // =========================================================================
+    function openTeacherModal() {
+      if (game.status === 'playing') {
+        game.status = 'paused';
+        document.getElementById('pauseBtn').innerHTML = '▶️ 繼續';
+      }
+      game.teacherUnlocked = false;
+      game.teacherClearPending = null;
+      resetTeacherClearButtons();
+
+      document.getElementById('teacherPinSection').classList.remove('hidden');
+      document.getElementById('teacherPanelSection').classList.add('hidden');
+      document.getElementById('teacherPinError').classList.add('hidden');
+      const pinInput = document.getElementById('teacherPinInput');
+      if (pinInput) {
+        pinInput.value = '';
+        setTimeout(() => pinInput.focus(), 60);
+      }
+      document.getElementById('teacherOverlay').classList.remove('hidden-overlay');
+    }
+
+    function closeTeacherModal() {
+      game.teacherUnlocked = false;
+      game.teacherClearPending = null;
+      resetTeacherClearButtons();
+      document.getElementById('teacherOverlay').classList.add('hidden-overlay');
+      if (game.status === 'paused') {
+        game.status = 'playing';
+        document.getElementById('pauseBtn').innerHTML = '⏸️ 暫停';
+      }
+    }
+
+    function verifyTeacherPin() {
+      const errEl = document.getElementById('teacherPinError');
+      const pinInput = document.getElementById('teacherPinInput');
+      const now = Date.now();
+
+      if (now < game.teacherLockUntil) {
+        const secs = Math.ceil((game.teacherLockUntil - now) / 1000);
+        errEl.textContent = `⏳ 輸入錯誤次數過多，請於 ${secs} 秒後再試。`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const entered = pinInput ? pinInput.value.trim() : '';
+      if (entered && entered === game.teacherPin) {
+        game.teacherUnlocked = true;
+        game.teacherPinAttempts = 0;
+        errEl.classList.add('hidden');
+        document.getElementById('teacherPinSection').classList.add('hidden');
+        document.getElementById('teacherPanelSection').classList.remove('hidden');
+        renderTeacherRecordList();
+      } else {
+        game.teacherPinAttempts += 1;
+        if (game.teacherPinAttempts >= 3) {
+          game.teacherLockUntil = Date.now() + 30000;
+          game.teacherPinAttempts = 0;
+          errEl.textContent = '🔒 連續輸入錯誤 3 次，已暫時鎖定 30 秒。';
+        } else {
+          errEl.textContent = `⚠️ 密碼錯誤，請再試一次！（還剩 ${3 - game.teacherPinAttempts} 次機會）`;
+        }
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function renderTeacherRecordList() {
+      const container = document.getElementById('teacherRecordList');
+      if (!container) return;
+      const sorted = getSortedLeaderboard('score', game.leaderboardClassFilter);
+      if (sorted.length === 0) {
+        container.innerHTML = '<div class="py-3 text-center text-gray-400 font-bold">目前無任何紀錄</div>';
+        return;
+      }
+      container.innerHTML = sorted.map((entry) => {
+        const cls = escapeHtml(entry.className || '未分班');
+        const name = escapeHtml(entry.name);
+        const safeClsArg = encodeURIComponent(entry.className || '未分班');
+        const safeNameArg = encodeURIComponent(entry.name);
+        return `
+          <div class="flex items-center justify-between py-1.5 px-1 gap-2">
+            <div class="truncate">
+              <span class="font-black text-emerald-800">[${cls}]</span>
+              <span class="font-bold text-gray-800">${name}</span>
+              <span class="text-gray-500">(${entry.score}分)</span>
+            </div>
+            <button type="button" onclick="deleteSingleRecord('${safeClsArg}', '${safeNameArg}')" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 shrink-0 cursor-pointer">
+              刪除
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteSingleRecord(encodedClass, encodedName) {
+      if (!game.teacherUnlocked) return;
+      const cls = decodeURIComponent(encodedClass);
+      const name = decodeURIComponent(encodedName);
+
+      game.leaderboard = game.leaderboard.filter(
+        e => !(e.name === name && (e.className || '未分班') === cls)
+      );
+      saveLocalLeaderboard();
+      syncBestScoreDisplay();
+      updateClassFilterOptions();
+      renderLeaderboard();
+      renderTeacherRecordList();
+
+      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.deleteRecord === 'function') {
+        await window.cloudLeaderboard.deleteRecord(cls, name);
+      }
+    }
+
+    function resetTeacherClearButtons() {
+      const classBtn = document.getElementById('clearClassBtn');
+      const allBtn = document.getElementById('clearAllCloudBtn');
+      if (classBtn) classBtn.textContent = '🗑️ 清空目前篩選班級';
+      if (allBtn) allBtn.textContent = '🗑️ 清空全校所有成績';
+    }
+
+    async function requestTeacherClear(scope) {
+      if (!game.teacherUnlocked) return;
+      const classBtn = document.getElementById('clearClassBtn');
+      const allBtn = document.getElementById('clearAllCloudBtn');
+
+      if (scope === 'class' && game.leaderboardClassFilter === 'all') {
+        showStageToast('⚠️ 請先在排行榜選擇單一班級，或按「清空全校所有成績」');
+        return;
+      }
+
+      if (game.teacherClearPending !== scope) {
+        game.teacherClearPending = scope;
+        resetTeacherClearButtons();
+        if (scope === 'class' && classBtn) {
+          classBtn.textContent = `⚠️ 再按一次確認清空「${game.leaderboardClassFilter}」`;
+        } else if (scope === 'all' && allBtn) {
+          allBtn.textContent = '⚠️ 再按一次確認清空全校成績';
+        }
+        return;
+      }
+
+      // Confirmed second click
+      game.teacherClearPending = null;
+      resetTeacherClearButtons();
+
+      if (scope === 'class') {
+        const targetClass = game.leaderboardClassFilter;
+        game.leaderboard = game.leaderboard.filter(e => (e.className || '未分班') !== targetClass);
+        if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearClass === 'function') {
+          await window.cloudLeaderboard.clearClass(targetClass);
+        }
+        showStageToast(`🧹 已清空「${targetClass}」成績`);
+      } else {
+        game.leaderboard = [];
+        game.bestScore = 0;
+        if (window.cloudLeaderboard && typeof window.cloudLeaderboard.clearAll === 'function') {
+          await window.cloudLeaderboard.clearAll();
+        }
+        showStageToast('🧹 已清空全校排行榜成績');
+      }
+
+      saveLocalLeaderboard();
+      syncBestScoreDisplay();
+      updateClassFilterOptions();
+      renderLeaderboard();
+      renderTeacherRecordList();
+    }
+
+    async function updateTeacherPin() {
+      if (!game.teacherUnlocked) return;
+      const input = document.getElementById('newTeacherPinInput');
+      const fb = document.getElementById('pinChangeFeedback');
+      const newPin = input ? input.value.trim() : '';
+      if (newPin.length < 4 || newPin.length > 12) {
+        fb.textContent = '⚠️ 請輸入 4～12 碼新密碼';
+        fb.className = 'text-[11px] font-bold mt-1 text-rose-600';
+        fb.classList.remove('hidden');
+        return;
+      }
+      game.teacherPin = newPin;
+      try { localStorage.setItem(LOCAL_PIN_KEY, newPin); } catch (e) {}
+      if (window.cloudLeaderboard && typeof window.cloudLeaderboard.saveTeacherPin === 'function') {
+        await window.cloudLeaderboard.saveTeacherPin(newPin);
+      }
+      input.value = '';
+      fb.textContent = '✅ 新密碼已儲存並同步！';
+      fb.className = 'text-[11px] font-bold mt-1 text-emerald-700';
+      fb.classList.remove('hidden');
+    }
+
+    function exportLeaderboardCSV() {
+      if (!game.teacherUnlocked) return;
+      const sorted = getSortedLeaderboard(game.leaderboardSort, game.leaderboardClassFilter).slice(0, TOP_RANK_LIMIT);
+      const headers = ['名次', '班級', '學生姓名', '最高分數', '奔跑距離(m)', '榮譽徽章數', '挑戰次數', '更新時間'];
+      const rows = sorted.map((e, i) => {
+        const dt = e.updatedAt ? new Date(e.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
+        return [
+          i + 1,
+          e.className || '未分班',
+          e.name || '',
+          e.score || 0,
+          e.distance || 0,
+          `${e.badgesCount || 0}/4`,
+          Number(e.attempts) || 1,
+          dt
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const scopeTag = game.leaderboardClassFilter === 'all' ? '全校前10名' : `${game.leaderboardClassFilter}_前10名`;
+      a.href = url;
+      a.download = `溪海國小_與飛機賽跑_${scopeTag}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStageToast('📥 成績單 CSV 已下載！');
+    }
+
+    // =========================================================================
+    // 8. HUD, PARTICLES, POPUPS, QUIZ & GAME OVER
+    // =========================================================================
+    function updateHUD() {
+      const heartsEl = document.getElementById('heartsDisplay');
+      if (heartsEl) {
+        heartsEl.textContent = '❤️'.repeat(Math.max(0, game.hearts)) + '🤍'.repeat(Math.max(0, game.maxHearts - game.hearts));
+      }
+      document.getElementById('scoreDisplay').textContent = game.score;
+      document.getElementById('distanceDisplay').textContent = `${Math.floor(game.distance)} m`;
+      if (game.score > game.bestScore) {
+        game.bestScore = game.score;
+        document.getElementById('bestScoreDisplay').textContent = game.bestScore;
+      }
+
+      const targets = { read: 3, eco: 3, tech: 3, global: 2 };
+      Object.keys(targets).forEach(key => {
+        const val = Math.min(game.badges[key], targets[key]);
+        const cntEl = document.getElementById(`cnt-${key}`);
+        const badgeEl = document.getElementById(`badge-${key}`);
+        if (cntEl) cntEl.textContent = `${val}/${targets[key]}`;
+        if (badgeEl) badgeEl.classList.toggle('unlocked', val >= targets[key]);
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 70 + Math.random() * 140;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7,
+          size: 3 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    function spawnPopup(x, y, text, color = '#15803d') {
+      popups.push({ x, y, text, color, life: 0.95 });
+    }
+
+    function triggerReviveQuiz() {
+      game.status = 'quiz';
+      game.quizUsedCount += 1;
+
+      const available = [];
+      for (let i = 0; i < XIHAI_QUIZZES.length; i++) {
+        if (!game.usedQuizIndices.includes(i)) available.push(i);
+      }
+      const qIdx = available.length > 0
+        ? available[Math.floor(Math.random() * available.length)]
+        : Math.floor(Math.random() * XIHAI_QUIZZES.length);
+      game.usedQuizIndices.push(qIdx);
+      const quiz = XIHAI_QUIZZES[qIdx];
+
+      document.getElementById('quizQuestion').textContent = quiz.q;
+      const choicesEl = document.getElementById('quizChoices');
+      const feedbackEl = document.getElementById('quizFeedback');
+      const continueBtn = document.getElementById('quizContinueBtn');
+
+      feedbackEl.classList.add('hidden');
+      continueBtn.classList.add('hidden');
+      choicesEl.innerHTML = '';
+
+      quiz.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-choice';
+        btn.textContent = `${['A', 'B', 'C'][idx]}. ${choiceText}`;
+        btn.onclick = () => {
+          const allBtns = choicesEl.querySelectorAll('button');
+          allBtns.forEach((b, bi) => {
+            b.disabled = true;
+            if (bi === quiz.answer) b.classList.add('correct');
+            else if (bi === idx) b.classList.add('wrong');
+          });
+
+          const isRight = idx === quiz.answer;
+          if (isRight) {
+            playSound('correct');
+            game.hearts = 1;
+            game.score += 50;
+            game.hurtTimer = 2.0;
+            obstacles = [];
+            feedbackEl.textContent = `🎉 答對了！${quiz.explain}（恢復 1 顆 ❤️ + 50 分）`;
+            feedbackEl.className = 'rounded-xl p-2.5 text-xs sm:text-sm font-bold mb-3 bg-emerald-100 text-emerald-900 border border-emerald-300';
+            continueBtn.textContent = '💪 恢復活力，繼續奔跑！';
+            continueBtn.onclick = () => {
+              document.getElementById('quizOverlay').classList.add('hidden-overlay');
+              game.status = 'playing';
+              updateHUD();
+            };
+          } else {
+            playSound('gameover');
+            feedbackEl.textContent = `💡 差一點點！正確答案：${quiz.explain}`;
+            feedbackEl.className = 'rounded-xl p-2.5 text-xs sm:text-sm font-bold mb-3 bg-amber-100 text-amber-900 border border-amber-300';
+            continueBtn.textContent = '📊 查看本次成績單';
+            continueBtn.onclick = () => {
+              document.getElementById('quizOverlay').classList.add('hidden-overlay');
+              finishGame();
+            };
+          }
+          feedbackEl.classList.remove('hidden');
+          continueBtn.classList.remove('hidden');
+        };
+        choicesEl.appendChild(btn);
+      });
+
+      document.getElementById('quizOverlay').classList.remove('hidden-overlay');
+    }
+
+    function finishGame() {
+      game.status = 'gameover';
+      playSound('gameover');
+
+      const earned = [];
+      if (game.badges.read >= 3) earned.push('📚 愛閱小博士');
+      if (game.badges.eco >= 3) earned.push('🍓 綠旗小農夫');
+      if (game.badges.tech >= 3) earned.push('💧 智慧科技星');
+      if (game.badges.global >= 2) earned.push('✈️ 國際友誼星');
+
+      const endEmojiEl = document.getElementById('endEmoji');
+      const endTitleEl = document.getElementById('endTitle');
+      if (endEmojiEl) {
+        endEmojiEl.textContent = earned.length >= 3 ? '🏆' : (game.score >= 200 ? '🌟' : '🌱');
+      }
+      if (endTitleEl) {
+        endTitleEl.textContent = earned.length === 4
+          ? `太強了！${game.studentName} 收集滿四大徽章！`
+          : `表現很棒，${game.studentName}！`;
+      }
+
+      document.getElementById('finalScore').textContent = game.score;
+      document.getElementById('finalDistance').textContent = `${Math.floor(game.distance)} m`;
+
+      const badgesContainer = document.getElementById('finalBadges');
+      badgesContainer.innerHTML = earned.length > 0
+        ? earned.map(b => `<span class="px-2.5 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800">${b}</span>`).join('')
+        : '<span class="text-gray-500">繼續加油，下次一定能解鎖徽章喔！🌱</span>';
+
+      const result = recordStudentScore(earned.length);
+      updateHUD();
+
+      const rankEl = document.getElementById('endRankText');
+      if (rankEl) {
+        if (result.inTop10) {
+          rankEl.textContent = `🏆 恭喜 ${game.studentName} 進入全校前 ${TOP_RANK_LIMIT} 名！目前第 ${result.rank} 名！`;
+        } else {
+          rankEl.textContent = `💪 ${game.studentName} 加油！距離全校前 ${TOP_RANK_LIMIT} 名還差 ${result.pointsToTop10} 分！`;
+        }
+      }
+
+      document.getElementById('gameOverOverlay').classList.remove('hidden-overlay');
+    }
+
+    // =========================================================================
+    // 9. PHYSICS & UPDATE LOOP
+    // =========================================================================
+    function updateGame(dt) {
+      game.worldTime += dt;
+
+      // Ambient airplane flying across the sky
+      plane.x += (plane.speed + (game.status === 'playing' ? 18 : 0)) * dt;
+      plane.bob = Math.sin(game.worldTime * 3) * 4;
+      if (plane.x > W + 240) {
+        plane.x = -220;
+        plane.y = 38 + Math.random() * 44;
+      }
+
+      // Clouds drift
+      clouds.forEach(c => {
+        c.x -= c.speed * dt;
+        if (c.x < -90) {
+          c.x = W + 70;
+          c.y = 24 + Math.random() * (H * 0.25);
+        }
+      });
+
+      if (game.status !== 'playing') return;
+
+      // Speed & stage progression
+      const boost = game.invincibleTimer > 0 ? 115 : 0;
+      const targetSpeed = Math.min(game.maxSpeed, game.baseSpeed + game.distance * 0.22);
+      game.speed = targetSpeed + boost;
+
+      const distDelta = (game.speed * dt) / 14;
+      game.distance += distDelta;
+
+      // Stage transitions
+      if (game.stageIndex === 0 && game.distance >= 200) {
+        game.stageIndex = 1;
+        showStageToast('📚 進入第二站：玉山圖書館與智慧農園！');
+      } else if (game.stageIndex === 1 && game.distance >= 450) {
+        game.stageIndex = 2;
+        showStageToast('✈️ 進入第三站：溪海 70 週年夕陽跑道！');
+      }
+
+      // Spawn milestone signs
+      if (
+        game.nextMilestoneIdx < MILESTONE_SIGNS.length &&
+        game.distance >= MILESTONE_SIGNS[game.nextMilestoneIdx].dist
+      ) {
+        const m = MILESTONE_SIGNS[game.nextMilestoneIdx];
+        milestones.push({ x: W + 40, year: m.year, label: m.label });
+        game.nextMilestoneIdx += 1;
+      }
+
+      // Timers
+      if (game.invincibleTimer > 0) game.invincibleTimer = Math.max(0, game.invincibleTimer - dt);
+      if (game.hurtTimer > 0) game.hurtTimer = Math.max(0, game.hurtTimer - dt);
+
+      // Player physics
+      player.vy += 1550 * dt;
+      player.y += player.vy * dt;
+      if (player.y >= groundY - player.h) {
+        player.y = groundY - player.h;
+        player.vy = 0;
+        player.onGround = true;
+        player.jumpsLeft = 2;
+      }
+      if (player.onGround) {
+        player.runCycle += dt * (game.speed / 24);
+      }
+
+      // Flowers & ground scenery scroll
+      flowers.forEach(f => {
+        f.x -= game.speed * 0.55 * dt;
+        if (f.x < -30) f.x = W + 20 + Math.random() * 40;
+      });
+
+      milestones.forEach(m => { m.x -= game.speed * 0.72 * dt; });
+      milestones = milestones.filter(m => m.x > -140);
+
+      // Spawn obstacles
+      game.spawnObstacleTimer -= dt;
+      if (game.spawnObstacleTimer <= 0) {
+        const obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        obstacles.push({
+          ...obsType,
+          x: W + 40,
+          y: groundY - obsType.h
+        });
+        const minGap = Math.max(1.05, 1.85 - game.distance * 0.0012);
+        game.spawnObstacleTimer = minGap + Math.random() * 0.9;
+      }
+
+      // Spawn collectible items
+      game.spawnItemTimer -= dt;
+      if (game.spawnItemTimer <= 0) {
+        // Rare flag chance (~8%)
+        const isFlag = Math.random() < 0.08 && game.invincibleTimer <= 0;
+        const pool = ITEM_TYPES.filter(it => it.id !== 'flag');
+        const itemType = isFlag
+          ? ITEM_TYPES.find(it => it.id === 'flag')
+          : pool[Math.floor(Math.random() * pool.length)];
+
+        const heights = [groundY - 46, groundY - 96, groundY - 140];
+        const yPos = heights[Math.floor(Math.random() * heights.length)];
+
+        items.push({
+          ...itemType,
+          x: W + 40,
+          y: yPos,
+          baseY: yPos,
+          phase: Math.random() * Math.PI * 2,
+          size: 34
+        });
+        game.spawnItemTimer = 0.75 + Math.random() * 0.65;
+      }
+
+      // Forgiving player hitbox
+      const px = player.x + 10;
+      const py = player.y + 8;
+      const pw = player.w - 20;
+      const ph = player.h - 12;
+
+      // Update & check items
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.x -= game.speed * dt;
+        it.y = it.baseY + Math.sin(game.worldTime * 5 + it.phase) * 5;
+
+        if (
+          px < it.x + it.size &&
+          px + pw > it.x &&
+          py < it.y + it.size &&
+          py + ph > it.y
+        ) {
+          game.score += it.points;
+          if (it.pillar === 'flag') {
+            game.invincibleTimer = 5.5;
+            playSound('flag');
+            spawnPopup(it.x, it.y - 8, '🚩 生態綠旗無敵衝刺！', '#15803d');
+            spawnParticles(it.x + 16, it.y + 16, '#4ade80', 14);
+          } else {
+            if (game.badges[it.pillar] !== undefined) {
+              game.badges[it.pillar] += 1;
+            }
+            playSound('collect');
+            spawnPopup(it.x, it.y - 6, `+${it.points} ${it.label}`, it.color);
+            spawnParticles(it.x + 16, it.y + 16, it.color, 7);
+          }
+          items.splice(i, 1);
+          updateHUD();
+        } else if (it.x < -60) {
+          items.splice(i, 1);
+        }
+      }
+
+      // Update & check obstacles
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.x -= game.speed * dt;
+
+        if (
+          px < ob.x + ob.w - 6 &&
+          px + pw > ob.x + 6 &&
+          py < ob.y + ob.h - 4 &&
+          py + ph > ob.y + 6
+        ) {
+          if (game.invincibleTimer > 0) {
+            // Smash obstacle during Green Flag dash!
+            game.score += 15;
+            spawnPopup(ob.x, ob.y - 10, '💥 清除垃圾 +15', '#15803d');
+            spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, '#facc15', 10);
+            playSound('collect');
+            obstacles.splice(i, 1);
+            updateHUD();
+          } else if (game.hurtTimer <= 0) {
+            game.hearts -= 1;
+            game.hurtTimer = 1.4;
+            playSound('hit');
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f43f5e', 10);
+            spawnPopup(player.x, player.y - 12, '哎呀！小心垃圾！', '#dc2626');
+            obstacles.splice(i, 1);
+            updateHUD();
+
+            if (game.hearts <= 0) {
+              if (game.quizUsedCount < 2) {
+                triggerReviveQuiz();
+              } else {
+                finishGame();
+              }
+              return;
+            }
+          }
+        } else if (ob.x < -60) {
+          obstacles.splice(i, 1);
+        }
+      }
+
+      // Particles & popups
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 320 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 42 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+
+      // Update distance & score HUD smoothly
+      document.getElementById('distanceDisplay').textContent = `${Math.floor(game.distance)} m`;
+    }
+
+    // =========================================================================
+    // 10. CANVAS RENDERING
+    // =========================================================================
+    function drawSkyAndScenery() {
+      const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+      if (game.stageIndex === 0) {
+        grad.addColorStop(0, '#7dd3fc');
+        grad.addColorStop(1, '#e0f2fe');
+      } else if (game.stageIndex === 1) {
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(1, '#fef9c3');
+      } else {
+        grad.addColorStop(0, '#fb923c');
+        grad.addColorStop(0.55, '#fde68a');
+        grad.addColorStop(1, '#fef3c7');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, groundY);
+
+      // Sun
+      ctx.save();
+      ctx.fillStyle = game.stageIndex === 2 ? '#f97316' : '#fde047';
+      ctx.beginPath();
+      ctx.arc(W - 68, 56, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Clouds
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      clouds.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.arc(18, -6, 22, 0, Math.PI * 2);
+        ctx.arc(38, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Distant hills
+      ctx.fillStyle = game.stageIndex === 2 ? '#86efac' : '#bbf7d0';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      for (let x = 0; x <= W + 60; x += 60) {
+        const y = groundY - 26 - Math.sin(x * 0.01 + game.worldTime * 0.4) * 14;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Airplane with "溪海 70 展翼飛" banner
+      drawAirplane(plane.x, plane.y + plane.bob);
+
+      // Milestone signs
+      milestones.forEach(m => {
+        ctx.save();
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(m.x + 28, groundY - 52, 6, 52);
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(m.x - 16, groundY - 82, 96, 36, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 11px "Fredoka", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(m.year, m.x + 32, groundY - 67);
+        ctx.fillStyle = '#166534';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillText(m.label, m.x + 32, groundY - 53);
+        ctx.restore();
+      });
+
+      // Ground & track
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(0, groundY, W, 14);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, groundY + 14, W, H - groundY - 14);
+
+      // Track lane dashes
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      const dashOffset = (game.distance * 18) % 64;
+      for (let x = -dashOffset; x < W + 64; x += 64) {
+        ctx.fillRect(x, groundY + 30, 32, 4);
+      }
+
+      // Flowers & crops along edge of track
+      flowers.forEach(f => {
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        const icon = f.kind === 'lily' ? '🌷' : (f.kind === 'rice' ? '🌾' : '🌱');
+        ctx.fillText(icon, f.x, groundY + 6);
+      });
+    }
+
+    function drawAirplane(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Trailing banner rope & cloth
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(-34, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-132, -13, 98, 26, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#15803d';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('溪海 70 展翼飛', -83, 0);
+
+      // Airplane fuselage
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(8, 0, 24, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tail fin
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.moveTo(-12, -4);
+      ctx.lineTo(-20, -16);
+      ctx.lineTo(-6, -7);
+      ctx.closePath();
+      ctx.fill();
+
+      // Wing
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(4, 2);
+      ctx.lineTo(-6, 14);
+      ctx.lineTo(14, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cockpit window
+      ctx.fillStyle = '#0ea5e9';
+      ctx.beginPath();
+      ctx.arc(20, -2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      ctx.save();
+
+      // Hurt blink effect
+      if (game.hurtTimer > 0 && Math.floor(game.hurtTimer * 12) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+
+      const cx = player.x + player.w / 2;
+      const cy = player.y + player.h / 2;
+
+      // Green Flag invincible aura
+      if (game.invincibleTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.28)';
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34 + Math.sin(game.worldTime * 14) * 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Ground shadow
+      const shadowScale = Math.max(0.4, 1 - (groundY - (player.y + player.h)) / 180);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY + 4, 18 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legs animation
+      const swing = player.onGround ? Math.sin(player.runCycle * 2) * 9 : 7;
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, player.y + 38);
+      ctx.lineTo(cx - 5 - swing, player.y + 53);
+      ctx.moveTo(cx + 5, player.y + 38);
+      ctx.lineTo(cx + 5 + swing, player.y + 53);
+      ctx.stroke();
+
+      // Shirt / Body
+      ctx.fillStyle = game.avatar === 'girl' ? '#f43f5e' : '#16a34a';
+      ctx.beginPath();
+      ctx.roundRect(cx - 13, player.y + 21, 26, 20, 8);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(cx, player.y + 13, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cap / Ribbon
+      if (game.avatar === 'girl') {
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(cx, player.y + 9, 13, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(cx - 12, player.y + 10, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(cx, player.y + 9, 13, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(cx, player.y + 6, 17, 4);
+      }
+
+      // Cheerful eyes
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath();
+      ctx.arc(cx + 5, player.y + 13, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawEntities() {
+      // Collectibles
+      items.forEach(it => {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(it.x + it.size / 2, it.y + it.size / 2, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.emoji, it.x + it.size / 2, it.y + it.size / 2 + 1);
+        ctx.restore();
+      });
+
+      // Obstacles
+      obstacles.forEach(ob => {
+        ctx.save();
+        ctx.font = '32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(ob.emoji, ob.x + ob.w / 2, ob.y + ob.h + 2);
+        ctx.restore();
+      });
+
+      // Particles
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Floating Score Popups
+      popups.forEach(pop => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+        ctx.font = '900 14px "Fredoka", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      });
+
+      // Invincible timer bar at top-right of canvas
+      if (game.invincibleTimer > 0 && game.status === 'playing') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.roundRect(W - 148, 12, 134, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        const ratio = Math.min(1, game.invincibleTimer / 5.5);
+        ctx.beginPath();
+        ctx.roundRect(W - 144, 16, 126 * ratio, 16, 8);
+        ctx.fill();
+        ctx.fillStyle = '#14532d';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🚩 綠旗無敵衝刺', W - 81, 28);
+        ctx.restore();
+      }
+    }
+
+    let lastFrameTime = 0;
+    function gameLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      updateGame(dt);
+
+      ctx.clearRect(0, 0, W, H);
+      drawSkyAndScenery();
+      drawEntities();
+      drawPlayer();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function bindEvents() {
+      window.addEventListener('resize', resizeCanvas);
+
+      // Start & Replay buttons
+      document.getElementById('startGameBtn').addEventListener('click', startGame);
+      document.getElementById('restartBtn').addEventListener('click', startGame);
+      document.getElementById('switchStudentBtn').addEventListener('click', switchStudent);
+
+      // External control bar buttons
+      document.getElementById('jumpActionBtn').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        doJump();
+      });
+      document.getElementById('pauseBtn').addEventListener('click', togglePause);
+      document.getElementById('guideBtn').addEventListener('click', openGuide);
+      document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+
+      // Sound toggle
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundText').textContent = soundEnabled ? '音效開' : '靜音';
+      });
+
+      // Canvas tap/click to jump
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        doJump();
+      });
+
+      // Enter key on student login inputs starts game
+      ['studentNameInput', 'studentClassInput'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              startGame();
+            }
+          });
+        }
+      });
+
+      // Enter key on Teacher PIN input verifies PIN
+      const pinInput = document.getElementById('teacherPinInput');
+      if (pinInput) {
+        pinInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            verifyTeacherPin();
+          }
+        });
+      }
+
+      // Hidden Teacher Entry: tap emblem 5 times quickly
+      let tapCount = 0;
+      let tapTimer = null;
+      const triggerEl = document.getElementById('secretTeacherTrigger');
+      if (triggerEl) {
+        triggerEl.addEventListener('click', () => {
+          tapCount += 1;
+          if (tapTimer) clearTimeout(tapTimer);
+          if (tapCount >= 5) {
+            tapCount = 0;
+            openTeacherModal();
+          } else {
+            tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+          }
+        });
+      }
+
+      // Keyboard controls (protected when typing in inputs)
+      window.addEventListener('keydown', (e) => {
+        // Hidden Teacher Shortcut: Ctrl + Shift + T
+        if (e.ctrlKey && e.shiftKey && (e.key === 'T' || e.key === 't')) {
+          e.preventDefault();
+          openTeacherModal();
+          return;
+        }
+
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+          return;
+        }
+
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          if (game.status === 'playing') {
+            doJump();
+          }
+        } else if (e.code === 'KeyP') {
+          togglePause();
+        }
+      });
+    }
+
+    window.onload = function() {
+      loadLocalLeaderboard();
+      resizeCanvas();
+      initScenery();
+      bindEvents();
+      updateHUD();
+      updateClassFilterOptions();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+
+  <!-- CROSS-DEVICE CLOUD LEADERBOARD SYNC MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+    const CLOUD_TOP_LIMIT = 10;
+
+    let db = null;
+    let currentUser = null;
+    let cloudAvailable = false;
+    let pendingSaves = [];
+
+    function setSyncBadge(text, bgClass) {
+      const badge = document.getElementById('cloudSyncStatus');
+      if (badge) {
+        badge.textContent = text;
+        badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${bgClass}`;
+      }
+    }
+
+    function makeStudentDocId(className, name) {
+      const key = `${(className || '未分班').trim()}__${(name || '').trim()}`;
+      return 'stu_' + Array.from(key).map(ch => ch.codePointAt(0).toString(16)).join('_').slice(0, 120);
+    }
+
+    async function writeScoreToFirestore(record) {
+      const className = record.className || '未分班';
+      const docId = makeStudentDocId(className, record.name);
+      const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId);
+      const existingSnap = await getDoc(docRef);
+
+      const allSnap = await getDocs(lbCol);
+      const classDocs = [];
+      allSnap.forEach((d) => {
+        const data = d.data() || {};
+        if ((data.className || '未分班') === className) {
+          classDocs.push({
+            docId: d.id,
+            score: Number(data.score) || 0,
+            distance: Number(data.distance) || 0
+          });
+        }
+      });
+      classDocs.sort((a, b) => (b.score - a.score) || (b.distance - a.distance));
+
+      if (existingSnap.exists()) {
+        const prev = existingSnap.data() || {};
+        const prevScore = Number(prev.score) || 0;
+        const prevDist = Number(prev.distance) || 0;
+        const prevBadges = Number(prev.badgesCount) || 0;
+        const prevAttempts = Number(prev.attempts) || 1;
+        const isBetter =
+          record.score > prevScore ||
+          (record.score === prevScore && record.distance > prevDist);
+
+        await setDoc(docRef, {
+          className,
+          name: record.name,
+          avatar: isBetter ? record.avatar : (prev.avatar || record.avatar),
+          score: Math.max(prevScore, record.score),
+          distance: isBetter ? record.distance : prevDist,
+          badgesCount: Math.max(prevBadges, record.badgesCount),
+          attempts: prevAttempts + 1,
+          lastScore: record.score,
+          updatedAt: Date.now()
+        });
+        return { inTop10: true };
+      }
+
+      if (classDocs.length >= CLOUD_TOP_LIMIT) {
+        const tenth = classDocs[CLOUD_TOP_LIMIT - 1];
+        const beatsTenth =
+          record.score > tenth.score ||
+          (record.score === tenth.score && record.distance > tenth.distance);
+        if (!beatsTenth) {
+          return { inTop10: false };
+        }
+      }
+
+      await setDoc(docRef, {
+        className,
+        name: record.name,
+        avatar: record.avatar,
+        score: record.score,
+        distance: record.distance,
+        badgesCount: record.badgesCount,
+        attempts: 1,
+        lastScore: record.score,
+        updatedAt: record.updatedAt || Date.now()
+      });
+
+      const updatedClassDocs = [
+        ...classDocs,
+        { docId, score: record.score, distance: record.distance }
+      ].sort((a, b) => (b.score - a.score) || (b.distance - a.distance));
+
+      const toRemove = updatedClassDocs.slice(CLOUD_TOP_LIMIT);
+      if (toRemove.length > 0) {
+        await Promise.all(
+          toRemove.map((item) =>
+            deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', item.docId))
+          )
+        );
+      }
+      return { inTop10: true };
+    }
+
+    window.cloudLeaderboard = {
+      async saveScore(record) {
+        if (!record || !record.name) return { ok: false, mode: 'local' };
+        if (!cloudAvailable) return { ok: true, mode: 'local' };
+        if (!currentUser || !db) {
+          pendingSaves.push(record);
+          return { ok: true, mode: 'queued' };
+        }
+        try {
+          const result = await writeScoreToFirestore(record);
+          return { ok: true, mode: 'cloud', inTop10: result.inTop10 };
+        } catch (err) {
+          console.error('Failed to save score to cloud:', err);
+          return { ok: false, mode: 'local' };
+        }
+      },
+
+      async deleteRecord(className, name) {
+        if (!cloudAvailable || !currentUser || !db) return;
+        try {
+          const docId = makeStudentDocId(className, name);
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', docId));
+        } catch (err) {
+          console.error('Failed to delete cloud record:', err);
+        }
+      },
+
+      async clearClass(targetClass) {
+        if (!cloudAvailable || !currentUser || !db) return;
+        try {
+          const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+          const snap = await getDocs(lbCol);
+          const tasks = [];
+          snap.forEach(d => {
+            const data = d.data() || {};
+            if ((data.className || '未分班') === targetClass) {
+              tasks.push(deleteDoc(d.ref));
+            }
+          });
+          await Promise.all(tasks);
+        } catch (err) {
+          console.error('Failed to clear class:', err);
+        }
+      },
+
+      async clearAll() {
+        if (!cloudAvailable || !currentUser || !db) return;
+        try {
+          const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+          const snap = await getDocs(lbCol);
+          const tasks = [];
+          snap.forEach(d => tasks.push(deleteDoc(d.ref)));
+          await Promise.all(tasks);
+        } catch (err) {
+          console.error('Failed to clear all:', err);
+        }
+      },
+
+      async saveTeacherPin(newPin) {
+        if (!cloudAvailable || !currentUser || !db) return;
+        try {
+          const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacher');
+          await setDoc(cfgRef, { pin: newPin, updatedAt: Date.now() });
+        } catch (err) {
+          console.error('Failed to save teacher PIN:', err);
+        }
+      }
+    };
+
+    async function initCloudSync() {
+      const uidEl = document.getElementById('syncUserId');
+      if (!rawConfig) {
+        setSyncBadge('💾 本機保存模式', 'bg-amber-100 text-amber-800');
+        if (uidEl) uidEl.textContent = '本機裝置儲存';
+        return;
+      }
+
+      try {
+        const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+        cloudAvailable = true;
+
+        if (initialAuthToken) {
+          const cred = await signInWithCustomToken(auth, initialAuthToken);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (uidEl) uidEl.textContent = currentUser ? currentUser.uid.slice(0, 12) : '已連線';
+        setSyncBadge('☁️ 已跨裝置同步', 'bg-emerald-100 text-emerald-800');
+
+        // Flush any queued scores saved before auth finished
+        if (pendingSaves.length > 0) {
+          const toFlush = [...pendingSaves];
+          pendingSaves = [];
+          for (const rec of toFlush) {
+            await writeScoreToFirestore(rec);
+          }
+        }
+
+        // Realtime leaderboard subscription
+        const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+        onSnapshot(lbCol, (snap) => {
+          const list = [];
+          snap.forEach(d => {
+            const data = d.data();
+            if (data && data.name) list.push(data);
+          });
+          if (typeof window.onCloudLeaderboardUpdated === 'function') {
+            window.onCloudLeaderboardUpdated(list);
+          }
+        }, (err) => {
+          console.error('Leaderboard listener error:', err);
+        });
+
+        // Realtime teacher PIN subscription
+        const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'teacher');
+        onSnapshot(cfgRef, (snap) => {
+          if (snap.exists() && snap.data().pin && typeof window.onCloudTeacherPinUpdated === 'function') {
+            window.onCloudTeacherPinUpdated(snap.data().pin);
+          }
+        });
+      } catch (err) {
+        console.error('Cloud sync init failed, using local mode:', err);
+        cloudAvailable = false;
+        setSyncBadge('💾 本機保存模式', 'bg-amber-100 text-amber-800');
+        if (uidEl) uidEl.textContent = '本機裝置儲存';
+      }
+    }
+
+    initCloudSync();
+  </script>
+</body>
+</html>
